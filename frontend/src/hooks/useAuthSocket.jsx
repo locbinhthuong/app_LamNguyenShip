@@ -67,7 +67,9 @@ export const useAuthSocket = () => {
   const { showToast } = useToast();
 
   useEffect(() => {
+    let removeVerificationListener = () => {};
     const setupSocket = () => {
+      removeVerificationListener();
       const token = localStorage.getItem('customerToken') || localStorage.getItem('shopToken');
       const activeMode = localStorage.getItem('activeMode') || localStorage.getItem('customerRole') || 'CUSTOMER';
       const role = activeMode.toLowerCase();
@@ -150,7 +152,7 @@ export const useAuthSocket = () => {
         });
 
         // Lắng nghe realtime khi Admin xác minh tài khoản
-        socket.on('user_verification_updated', (data) => {
+        const handleVerificationUpdated = (data) => {
           try {
             const saved = JSON.parse(localStorage.getItem('customerData') || '{}');
             saved.verificationStatus = data.verificationStatus;
@@ -166,7 +168,11 @@ export const useAuthSocket = () => {
           }
 
           window.dispatchEvent(new CustomEvent('user_verification_updated_event', { detail: data }));
-        });
+        };
+        socket.on('user_verification_updated', handleVerificationUpdated);
+        removeVerificationListener = () => {
+          socket.off('user_verification_updated', handleVerificationUpdated);
+        };
       }
     };
 
@@ -180,6 +186,7 @@ export const useAuthSocket = () => {
     window.addEventListener('api_unauthorized', handleAuthChange);
 
     return () => {
+      removeVerificationListener();
       window.removeEventListener('auth_change', handleAuthChange);
       window.removeEventListener('api_unauthorized', handleAuthChange);
     };

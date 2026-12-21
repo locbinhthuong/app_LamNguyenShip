@@ -28,18 +28,15 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
         setCurrentStatus(data.verificationStatus);
         setRejectReason(data.rejectReason || '');
         if (data.verificationStatus === 'VERIFIED') {
-          showToast('🎉 Tài khoản của bạn đã được xác minh thành công! Bạn có thể sử dụng dịch vụ ngay.', 'success', 6000);
           if (onVerifiedSuccess) onVerifiedSuccess(data);
           onClose();
-        } else if (data.verificationStatus === 'REJECTED') {
-          showToast(`⚠️ Yêu cầu bị từ chối: ${data.rejectReason || 'Vui lòng liên hệ Admin'}`, 'error', 6000);
         }
       }
     };
 
     window.addEventListener('user_verification_updated_event', handleVerificationUpdated);
     return () => window.removeEventListener('user_verification_updated_event', handleVerificationUpdated);
-  }, [onClose, onVerifiedSuccess, showToast]);
+  }, [onClose, onVerifiedSuccess]);
 
   const handleSubmitRequest = async (e) => {
     e.preventDefault();

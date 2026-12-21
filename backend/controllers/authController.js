@@ -949,7 +949,7 @@ const authController = {
         await user.save();
 
         if (req.io) {
-          req.io.to('admin_room').emit('new_verification_request', {
+          req.io.to('admins').emit('new_verification_request', {
             userId: user._id,
             name: user.name,
             phone: user.phone,

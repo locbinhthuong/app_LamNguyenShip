@@ -144,7 +144,7 @@ const userController = {
       await user.save();
 
       if (req.io) {
-        req.io.to('admin_room').emit('new_verification_request', {
+        req.io.to('admins').emit('new_verification_request', {
           userId: user._id,
           name: user.name,
           phone: user.phone,
@@ -209,8 +209,9 @@ const userController = {
             ? '🎉 Tài khoản của bạn đã được Admin xác minh thành công! Bạn có thể sử dụng tất cả dịch vụ ngay bây giờ.'
             : `⚠️ Yêu cầu xác minh bị từ chối: ${user.rejectReason}`
         };
-        req.io.to(`customer_${user._id}`).emit('user_verification_updated', payload);
-        req.io.to(`shop_${user._id}`).emit('user_verification_updated', payload);
+        // A customer socket joins both rooms; a union delivers only once per socket.
+        req.io.to(`customer_${user._id}`).to(`shop_${user._id}`)
+          .emit('user_verification_updated', payload);
       }
 
       res.status(200).json({

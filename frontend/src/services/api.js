@@ -144,17 +144,7 @@ export const connectSocket = (token, role, options = {}) => {
     socket.on('order_status_changed', options.onOrderStatusChanged);
   }
 
-  socket.on('user_verification_updated', (data) => {
-    // Cập nhật customerData trong localStorage
-    try {
-      const saved = JSON.parse(localStorage.getItem('customerData') || '{}');
-      saved.verificationStatus = data.verificationStatus;
-      saved.rejectReason = data.rejectReason;
-      localStorage.setItem('customerData', JSON.stringify(saved));
-    } catch (e) {}
-
-    window.dispatchEvent(new CustomEvent('user_verification_updated_event', { detail: data }));
-  });
+  // Verification updates are handled once by useAuthSocket.
 
   return socket;
 };

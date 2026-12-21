@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Bell, CheckCircle, XCircle, Info, X } from 'lucide-react';
 
 const ToastContext = createContext();
@@ -64,9 +64,9 @@ export const ToastProvider = ({ children }) => {
     }
   };
 
-  const showToast = (message, type = 'info', duration = 4000) => {
+  const showToast = useCallback((message, type = 'info', duration = 4000) => {
     setToast({ message, type, id: Date.now(), duration });
-  };
+  }, []);
 
   useEffect(() => {
     // Removed internal broken audio logic because useAdminSocket.jsx handles sound playback properly
