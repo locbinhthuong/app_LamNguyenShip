@@ -8,10 +8,23 @@ on:
       - 'driver-app/**'
       - '.github/workflows/build-driver.yml'
   workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        type: choice
+        default: both
+        options:
+          - both
+          - ios
+
+concurrency:
+  group: driver-release
+  cancel-in-progress: false
 
 jobs:
   build-android:
     name: Build Android APK
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -56,6 +69,7 @@ jobs:
   build-ios:
     name: Build iOS App
     runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -64,6 +78,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Check App Store Connect and reserve next build number
+        env:
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: ruby scripts/prepare-driver-testflight.rb
 
       - name: Install & Build Web
         working-directory: ./driver-app
@@ -146,33 +167,15 @@ jobs:
           path: ${{ runner.temp }}/export/*.ipa
           retention-days: 7
 
-      - name: Upload to App Store Connect
-        env:
-          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
-          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
-          APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+      - name: Upload to TestFlight and wait for Apple processing
         run: |
-          IPA_PATH=$(find $RUNNER_TEMP/export -name "*.ipa" | head -n 1)
-          
-          echo "Uploading $IPA_PATH to App Store Connect using fastlane..."
-          cat <<EOF > generate_api_key.rb
-          require 'json'
-          require 'base64'
-          require 'fileutils'
-          raw_secret = ENV['APP_STORE_CONNECT_API_KEY_P8_BASE64']
-          key_content = raw_secret.include?('BEGIN PRIVATE KEY') ? raw_secret : Base64.decode64(raw_secret)
-          
-          File.write('api_key.json', {
-            key_id: ENV['APP_STORE_CONNECT_API_KEY_KEY_ID'],
-            issuer_id: ENV['APP_STORE_CONNECT_API_KEY_ISSUER_ID'],
-            key: key_content,
-            in_house: false
-          }.to_json)
+          set -euo pipefail
+          IPA_PATH=$(find "$RUNNER_TEMP/export" -name '*.ipa' -print -quit)
+          test -n "$IPA_PATH"
+          echo "Uploading Driver $DRIVER_IOS_VERSION ($DRIVER_IOS_BUILD) to TestFlight"
+          fastlane pilot upload --api_key_path "$DRIVER_ASC_KEY_PATH" --ipa "$IPA_PATH" --changelog "Đồng bộ người trả ship và đối soát tiền; chụp 1–2 ảnh xác nhận giao hàng, admin xem ảnh và tự xóa sau 72 giờ."
+          echo "Apple processed Driver $DRIVER_IOS_VERSION ($DRIVER_IOS_BUILD)." >> "$GITHUB_STEP_SUMMARY"
 
-          FileUtils.mkdir_p(File.expand_path('~/.appstoreconnect/private_keys'))
-          File.write(File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{ENV['APP_STORE_CONNECT_API_KEY_KEY_ID']}.p8"), key_content)
-          EOF
-          ruby generate_api_key.rb
-          
-          fastlane pilot upload --api_key_path api_key.json --ipa "$IPA_PATH" --skip_waiting_for_build_processing true || \
-          xcrun altool --upload-package "$IPA_PATH" --type ios --apple-id "6764137870" --bundle-id "vn.lamnguyenship.driver" --bundle-short-version-string "1.8.37" --bundle-version "127" --apiKey "$APP_STORE_CONNECT_API_KEY_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_API_KEY_ISSUER_ID"
+      - name: Remove temporary App Store credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/driver-asc-api-key.json"
