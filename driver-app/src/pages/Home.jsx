@@ -5,6 +5,8 @@ import ConfirmModal from '../components/ConfirmModal';
 import DriverProfileModal from '../components/DriverProfileModal';
 import WeeklyScheduleModal from '../components/WeeklyScheduleModal';
 import DriverOrderMap from '../components/DriverOrderMap';
+import { DriverHeader, DriverNav, TetBanner, OfflineCard } from '../components/DriverShell';
+import DriverOrderSummary from '../components/DriverOrderSummary';
 import { getAvailableOrders, acceptOrder, pickedUpOrder, completeOrder, getMyOrders, updateMyProfile, getFullImageUrl, getDriverRevenue, updateDriverLocationApi, reportRain, getRainConfig } from '../services/api';
 import { Package, Bike, Key, Car, Building2, Landmark, Wrench, ShoppingCart, MapPin, Map, CheckCircle2, Gift, Home as HomeIcon, ClipboardList, Wallet, BarChart3, User, Flag, Navigation, Phone, MessageSquare, AlertCircle, RefreshCw, X, ShieldAlert, Inbox, Truck, Moon, Hourglass, CloudRain } from 'lucide-react';
 import api from '../services/api';
@@ -247,7 +249,7 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
           <button
             onClick={(e) => { e.stopPropagation(); onAccept(); }}
             disabled={loading}
-            className="bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-bold py-3 w-full text-[15px] rounded-xl shadow-md transition-all uppercase tracking-wider disabled:opacity-50"
+            className="driver-primary w-full disabled:opacity-50"
           >
             {loading ? 'ĐANG NHẬN ĐƠN...' : 'NHẬN ĐƠN NGAY'}
           </button>
@@ -264,10 +266,10 @@ function ActiveOrderCard({ order, onAction, loading }) {
     const getNextAction = () => {
     switch (order.status) {
       case 'ACCEPTED':
-        return { label: order.serviceType === 'DAT_XE' ? 'Đã đón khách' : order.serviceType === 'MUA_HO' ? 'Đã mua hàng' : order.serviceType === 'ALOFOOD' ? 'Đã lấy đồ ăn' : 'Đã lấy hàng', action: 'pickup', color: 'bg-slate-700 hover:bg-slate-600 text-white' };
+        return { label: order.serviceType === 'DAT_XE' ? 'Đã đón khách' : order.serviceType === 'MUA_HO' ? 'Đã mua hàng' : order.serviceType === 'ALOFOOD' ? 'Đã lấy đồ ăn' : 'Đã lấy hàng', action: 'pickup', color: 'bg-[#aa3900] hover:bg-[#8b2e00] text-white' };
       case 'PICKED_UP':
       case 'DELIVERING':
-        return { label: order.serviceType === 'DAT_XE' ? 'Đã trả khách' : 'Hoàn thành', action: 'complete', color: 'bg-slate-800 hover:bg-slate-700 text-white' };
+        return { label: order.serviceType === 'DAT_XE' ? 'Đã trả khách' : 'Hoàn thành', action: 'complete', color: 'bg-[#aa3900] hover:bg-[#8b2e00] text-white' };
       default:
         return null;
     }
@@ -908,7 +910,7 @@ export default function Home() {
         if (completedOrder) {
           setHistoryOrders(prev => [completedOrder, ...prev.filter(o => o._id !== orderId)].slice(0, 15));
         }
-        showNotification('Hoàn thành đơn hàng!');
+        navigate(`/order/${orderId}`, { state: { from: '/', showCompletion: true } });
         // Đồng bộ doanh thu và hồ sơ ngầm không chặn UI
         getDriverRevenue().then(revRes => {
           if (revRes?.success && revRes.data) {
@@ -978,7 +980,7 @@ export default function Home() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-50 overflow-hidden relative">
+    <div className="driver-redesign driver-home h-full flex flex-col overflow-hidden relative">
       {/* Toast */}
       {showToast && (
         <div className={`fixed safe-top left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-white font-medium ${
@@ -988,163 +990,28 @@ export default function Home() {
         </div>
       )}
 
-      {/* Header Siêu Gọn - Đã chuyển sang nền trắng */}
-      <div className="shrink-0 bg-white px-3 py-3.5 safe-pt relative z-20 shadow-sm border-b border-slate-100 flex items-center justify-between gap-2">
-        {/* Logo rút gọn */}
-        <img src="/logoALOSHIPP.png" alt="AloShipp Logo" className="h-8 w-auto object-contain shrink-0 hidden sm:block" />
-        <img src="/logoALOSHIPP.png" alt="AloShipp Logo" className="h-7 w-auto object-contain shrink-0 sm:hidden" />
-        
-        {/* Tên Tài xế */}
-        <div 
-          onClick={() => navigate('/profile')}
-          className="flex items-center gap-2 bg-slate-50 p-1 pr-3.5 rounded-full cursor-pointer hover:bg-slate-100 transition-all border border-slate-200 shadow-sm flex-1 min-w-0 max-w-[170px] sm:max-w-[220px]"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden border border-white relative shadow-sm shrink-0">
-            {driver?.avatar ? (
-              <img src={getFullImageUrl(driver.avatar)} alt="Avatar" className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-xs sm:text-sm font-bold text-blue-500">
-                {driver?.name?.charAt(0).toUpperCase() || '👤'}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col justify-center overflow-hidden flex-1">
-            <p className="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate w-full">{driver?.name || 'Tài xế'}</p>
-            <p className="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate w-full">{driver?.driverCode || 'Hồ sơ'}</p>
-          </div>
+      <DriverHeader onToggle={toggleOnline} busy={isOnlineToggling} statusLabel={driver?.isOnline ? (gpsStatus === 'TRACKING' ? 'Đang nhận đơn' : gpsStatus === 'FINDING' ? 'Đang dò GPS' : 'Lỗi GPS') : 'Đang nghỉ'} />
+      <div className="driver-home-overview">
+        <TetBanner />
+        <div className="driver-home-stats">
+          <button onClick={() => navigate('/my-orders?tab=history')}><small>Đã hoàn thành <CheckCircle2 size={14} /></small><strong>{dailyStats.orders}</strong> <span>hôm nay</span></button>
+          <button className="driver-income" onClick={() => navigate('/earnings?tab=revenue')}><small>Thu nhập hôm nay <span>›</span></small><strong>{dailyStats.fee.toLocaleString('vi-VN')} đ</strong></button>
         </div>
-
-        {/* Nút Trạng Thái Online/Offline */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowScheduleModal(true)}
-            className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-bold text-blue-700 shadow-sm hover:bg-blue-100 flex items-center gap-1 active:scale-95 transition"
-            title="Đăng ký & Xem lịch tuần"
-          >
-            <span>📅</span> Lịch ca
-          </button>
-          <button
-            type="button"
-            disabled={isOnlineToggling}
-            onClick={toggleOnline}
-            className={`rounded-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-bold transition-all flex items-center shadow-sm ${
-              driver?.idleLockedUntil && new Date(driver.idleLockedUntil).getTime() > Date.now()
-                ? 'bg-red-600 text-white border border-red-700'
-                : driver?.isOnline 
-                  ? (gpsStatus === 'TRACKING' ? 'bg-green-500 text-white border border-green-600' 
-                     : gpsStatus === 'FINDING' ? 'bg-yellow-400 text-yellow-900 border border-yellow-500 animate-pulse'
-                     : 'bg-red-500 text-white border border-red-600') 
-                  : 'bg-slate-800 text-white border border-slate-900 shadow-md'
-            } ${isOnlineToggling ? 'opacity-70 cursor-wait' : ''}`}
-          >
-            {driver?.idleLockedUntil && new Date(driver.idleLockedUntil).getTime() > Date.now() ? (
-              '🔒 Đang khóa'
-            ) : driver?.isOnline ? (
-              <>
-                {gpsStatus === 'TRACKING' ? '🟢 Online' : gpsStatus === 'FINDING' ? '⏳ Đang dò...' : '🔴 Lỗi GPS'}
-              </>
-            ) : '⚫ Offline'}
-          </button>
+        <div className="driver-home-tools">
+          <button onClick={() => setShowScheduleModal(true)}><ClipboardList size={14} />Lịch ca</button>
+          <button onClick={handleReportRain} disabled={reportingRain || rainReportedRecently}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 0).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
         </div>
       </div>
-
-      {/* Thống kê đơn ngày & Nút Báo Mưa / Trạng thái Mưa (Gọn 1 hàng) */}
-      <div className="shrink-0 w-full bg-white px-3 py-2 border-b border-slate-200 flex items-center justify-between gap-2 z-10">
-        {/* Bên trái: 2 ô Đã hoàn thành & Điểm thưởng tạm */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
-          <div className="flex-1 rounded-xl bg-blue-50/70 py-1 px-1.5 text-center border border-blue-200/80 shadow-xs flex flex-col justify-center min-w-0">
-            <p className="text-[7.5px] font-bold tracking-wider mb-0.5 text-slate-500 truncate">ĐÃ HOÀN THÀNH</p>
-            <div className="flex items-baseline justify-center gap-0.5">
-              <p className="text-sm sm:text-base font-black text-blue-600 leading-none">{dailyStats.orders}</p>
-              <p className="text-[7.5px] text-slate-400 font-medium">hôm nay</p>
-            </div>
-          </div>
-          <div className="flex-1 rounded-xl bg-emerald-50/70 py-1 px-1.5 text-center border border-emerald-200/80 shadow-xs flex flex-col justify-center min-w-0">
-            <p className="text-[7.5px] font-bold tracking-wider mb-0.5 text-slate-500 truncate">ĐIỂM THƯỞNG (TẠM)</p>
-            <div className="flex items-baseline justify-center gap-0.5">
-              <p className="text-sm sm:text-base font-black text-emerald-600 leading-none truncate">
-                {dailyStats.fee.toLocaleString()}
-              </p>
-              <p className="text-[7.5px] text-emerald-600/80 font-bold">đ</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bên phải: Nút Báo Mưa hoặc Trạng Thái Đang Mưa */}
-        <div className="shrink-0">
-          {rainConfig.isEnabled ? (
-            <button
-              type="button"
-              onClick={() => showNotification(`🌧️ Chế độ mưa đang BẬT! Phụ phí +${(Number(rainConfig?.amount) || 5000).toLocaleString('vi-VN')}đ đã được cộng trực tiếp vào tiền ship mỗi đơn.`, 'info')}
-              className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/25 flex flex-col items-end justify-center active:scale-95 transition-all text-right border border-blue-400/30"
-            >
-              <div className="flex items-center gap-1">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-tight flex items-center gap-0.5 text-white">
-                  <CloudRain size={12} className="animate-bounce" /> ĐANG MƯA
-                </span>
-              </div>
-              <span className="text-[8.5px] font-extrabold text-sky-100 leading-tight">
-                +{(Number(rainConfig?.amount) || 5000).toLocaleString('vi-VN')}đ/đơn
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleReportRain}
-              disabled={reportingRain || rainReportedRecently}
-              className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-xs ${
-                rainReportedRecently
-                  ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-blue-500/20 active:scale-95'
-              }`}
-            >
-              <CloudRain size={14} />
-              <span>{reportingRain ? 'Đang gửi...' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="shrink-0 sticky top-0 z-20 flex bg-white border-b border-slate-200">
-        <button
-          type="button"
-          onClick={() => switchToTab('available')}
-          className={`flex flex-1 items-center justify-center gap-1.5 py-3 text-xs font-bold transition-all sm:text-sm ${
-            filter === 'available' ? 'border-b-2 border-blue-600 bg-blue-50/50 text-blue-600' : 'text-slate-500'
-          }`}
-        >
-          <Inbox size={16} /> Chờ nhận ({availableOrders.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => switchToTab('active')}
-          className={`flex flex-1 items-center justify-center gap-1.5 py-3 text-xs font-bold transition-all sm:text-sm ${
-            filter === 'active' ? 'border-b-2 border-blue-600 bg-blue-50/50 text-blue-600' : 'text-slate-500'
-          }`}
-        >
-          <Truck size={16} /> Đang giao ({myActiveOrders.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => switchToTab('history')}
-          className={`flex flex-1 items-center justify-center gap-1.5 py-3 text-xs font-bold transition-all sm:text-sm ${
-            filter === 'history' ? 'border-b-2 border-blue-600 bg-blue-50/50 text-blue-600' : 'text-slate-500'
-          }`}
-        >
-          <ClipboardList size={16} /> Lịch sử
-        </button>
+      <div className="driver-tabs" role="tablist" aria-label="Đơn hàng trang chủ">
+        <button role="tab" aria-selected={filter === 'available'} onClick={() => switchToTab('available')}><Inbox size={15} />Chờ nhận ({availableOrders.length})</button>
+        <button role="tab" aria-selected={filter === 'active'} onClick={() => switchToTab('active')}><Truck size={15} />Đang giao ({myActiveOrders.length})</button>
+        <button role="tab" aria-selected={filter === 'history'} onClick={() => switchToTab('history')}><ClipboardList size={15} />Lịch sử</button>
       </div>
 
       {/* Swipeable Content Container - Khóa trục dọc/ngang độc lập, không xung đột 2 thanh cuộn */}
       <div 
         ref={scrollRef}
-        className="flex-1 w-full overflow-hidden relative mb-[72px]"
+        className="flex-1 min-h-0 w-full overflow-hidden relative mb-[84px]"
         onTouchStart={handleTabTouchStart}
         onTouchMove={handleTabTouchMove}
         onTouchEnd={handleTabTouchEnd}
@@ -1175,16 +1042,7 @@ export default function Home() {
               <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : !driver?.isOnline ? (
-            <div className="mx-auto max-w-lg sm:max-w-xl pb-6">
-              <div className="text-center py-12 bg-slate-100 rounded-2xl mt-4 border border-slate-200 flex flex-col items-center">
-                <Moon size={48} strokeWidth={1} className="mb-3 text-slate-400" />
-                <p className="font-black text-slate-700 text-lg uppercase tracking-wide">Bạn đang Nghỉ / Offline</p>
-                <p className="text-sm mt-2 text-slate-500 max-w-[250px] mx-auto">
-                  Không thể nhìn thấy đơn hàng khi đang Offline.<br/><br/>
-                  Hãy bật nút <b className="text-slate-800 bg-slate-200 px-2 py-1 rounded">Mở Nhận Đơn</b> phía trên để tiếp tục Cày cuốc!
-                </p>
-              </div>
-            </div>
+            <div className="mx-auto max-w-lg sm:max-w-xl pb-6"><OfflineCard onToggle={toggleOnline} busy={isOnlineToggling} /></div>
           ) : viewMode === 'map' ? (
             /* VIEW BẢN ĐỒ VỪA VẶN HOÀN TOÀN KHUNG NHÌN, KHÔNG BỊ CUỘN TRANG */
             <div className="w-full h-full relative no-swipe overflow-hidden">
@@ -1289,31 +1147,9 @@ export default function Home() {
             ) : historyOrders.length > 0 ? (
               <>
                 <p className="text-slate-500 text-sm mb-3 font-medium">Lịch sử đơn (Gần đây nhất)</p>
-                {historyOrders.map(order => (
-                  <div key={order._id} className="bg-slate-200/50 rounded-2xl p-4 mb-3 border border-slate-200" onClick={() => navigate(`/order/${order._id}`)}>
-                     <div className="flex justify-between items-start mb-2">
-                       <div className="flex flex-col gap-1">
-                         <span className="font-bold text-slate-600 text-xs">{order.orderCode || order._id.slice(-8).toUpperCase()}</span>
-                         <div className="flex flex-wrap items-center gap-1">
-                           {getOrderSourceBadge(order)}
-                           {getFeePaidByBadge(order)}
-                         </div>
-                       </div>
-                       <span className="text-[10px] font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">{order.status === 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy'}</span>
-                     </div>
-                     <p className="text-xs text-slate-500 truncate mb-1 flex items-center gap-1"><MapPin size={12}/> {order.pickupAddress}</p>
-                     <p className="text-xs text-slate-500 truncate mb-2 flex items-center gap-1"><Flag size={12}/> {order.deliveryAddress}</p>
-                     <div className="flex justify-between items-center mt-2 border-t border-slate-300 pt-2">
-                        <div className="flex flex-col">
-                           <span className="text-slate-600 text-xs font-bold">Cước: {((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</span>
-                           {order.packageDetails?.bulkyFee > 0 && <span className="text-[9px] text-orange-600 font-bold mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
-                        </div>
-                        <span className="text-[10px] text-slate-500">{new Date(order.updatedAt || order.createdAt).toLocaleDateString('vi-VN')}</span>
-                     </div>
-                  </div>
-                ))}
+                {historyOrders.map(order => <DriverOrderSummary key={order._id} order={order} from="/" />)}
                 <button onClick={() => navigate('/my-orders')} className="w-full text-center py-3 text-blue-600 font-bold bg-blue-50 rounded-xl mt-2 active:bg-blue-100">
-                  Xem toàn bộ thống kê
+                  Xem toàn bộ lịch sử đơn
                 </button>
               </>
             ) : (
@@ -1328,27 +1164,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Bottom Nav */}
-      <div className="bottom-nav-safe">
-        <div className="mx-auto flex max-w-xl justify-around py-3 bg-white border-t border-slate-200">
-          <Link to="/" className="flex flex-col items-center text-slate-800">
-            <HomeIcon size={24} strokeWidth={1.5} />
-            <span className="text-xs mt-1 font-bold">Trang chủ</span>
-          </Link>
-          <Link to="/my-orders" className="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-colors">
-            <ClipboardList size={24} strokeWidth={1.5} />
-            <span className="text-xs mt-1 font-medium">Đơn của tôi</span>
-          </Link>
-          <Link to="/earnings" className="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-colors">
-            <BarChart3 size={24} strokeWidth={1.5} />
-            <span className="text-xs mt-1 font-medium">Thống kê</span>
-          </Link>
-          <Link to="/profile" className="flex flex-col items-center text-slate-400 hover:text-slate-600 transition-colors">
-            <User size={24} strokeWidth={1.5} />
-            <span className="text-xs mt-1 font-medium">Thông tin cá nhân</span>
-          </Link>
-        </div>
-      </div>
+      <DriverNav />
 
       <WeeklyScheduleModal 
         isOpen={showScheduleModal} 

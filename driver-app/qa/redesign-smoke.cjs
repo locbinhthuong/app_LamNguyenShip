@@ -1,0 +1,181 @@
+/* Local browser verification; all API requests are intercepted with fixtures. */
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const base = process.env.QA_BASE_URL || 'https://driver-ui.test';
+const output = path.join(__dirname, 'screenshots');
+fs.mkdirSync(output, { recursive: true });
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--no-proxy-server'] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['geolocation'], geolocation: { latitude: 10.03, longitude: 105.77 } });
+  const driver = { _id: 'driver-qa', name: 'Tài xế kiểm thử', driverCode: 'TX194196', vehicleType: 'Xe máy', isOnline: false, status: 'active', commissionRate: 15, stats: {}, driverType: 'FULLTIME' };
+  const common = { serviceType: 'GIAO_HANG', customerName: 'Khách kiểm thử', customerPhone: '0900000000', receiverName: 'Chị Sui Hằng', receiverPhone: '0900000001', senderName: 'Chộn Lộn Xộn · Cn Trần Nam Phú', senderPhone: '0900000002', pickupAddress: '390F Trần Nam Phú, Tân An, TP Cần Thơ', deliveryAddress: '89 Nguyễn Hiền, khu dân cư 91B', deliveryFee: 45000, codAmount: 245000, adminBonus: 7000, kpiBonus: 1000, createdBy: 'dispatcher', createdAt: '2026-12-23T01:00:00Z', updatedAt: '2026-12-23T01:00:00Z', items: ['Trà sữa x 2'], note: 'Gọi điện trước khi đến sảnh tòa nhà.', feePaidBy: 'RECEIVER' };
+  const orders = [
+    { ...common, _id: 'active-1', orderCode: 'AS-84920', status: 'ACCEPTED', assignedTo: driver._id, acceptedAt: new Date().toISOString() },
+    { ...common, _id: 'complete-1', orderCode: 'AS-84915', status: 'COMPLETED', assignedTo: driver._id, deliveredAt: new Date().toISOString() },
+    { ...common, _id: 'cancelled-1', orderCode: 'AS-84910', status: 'CANCELLED', assignedTo: driver._id },
+  ];
+  const pending = { ...common, _id: 'pending-1', orderCode: 'AS-84921', status: 'PENDING', assignedTo: null, adminBonus: 0, kpiBonus: 0 };
+  let walletFailure = false;
+  let myOrdersFailure = false;
+  let withdrawalCount = 0;
+  const errors = [];
+  await context.addInitScript(({ driver }) => {
+    localStorage.setItem('driver_token', 'local-qa-fixture');
+    localStorage.setItem('driver_info', JSON.stringify(driver));
+    localStorage.setItem('location_disclosure_accepted', 'true');
+  }, { driver });
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    const endpoint = url.pathname;
+    if (endpoint.startsWith('/api/')) {
+      let data = {};
+      if (endpoint === '/api/auth/driver/me') data = driver;
+      else if (endpoint === '/api/auth/driver/status') { driver.isOnline = route.request().postDataJSON().isOnline; data = driver; }
+      else if (endpoint === '/api/orders/available') data = driver.isOnline && pending.status === 'PENDING' ? [pending] : [];
+      else if (endpoint === '/api/orders/my') {
+        if (myOrdersFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Lỗi tải đơn kiểm thử' }) });
+        data = orders;
+      } else if (/^\/api\/orders\/[^/]+(?:\/(accept|pickup|complete))?$/.test(endpoint)) {
+        const [, , , id, action] = endpoint.split('/');
+        data = id === pending._id ? pending : orders.find(order => order._id === id);
+        if (action === 'accept') { data.status = 'ACCEPTED'; data.assignedTo = driver._id; data.acceptedAt = new Date().toISOString(); orders.push(data); }
+        if (action === 'pickup') { data.status = 'PICKED_UP'; data.pickedUpAt = new Date().toISOString(); }
+        if (action === 'complete') { data.status = 'COMPLETED'; data.deliveredAt = new Date().toISOString(); }
+      } else if (endpoint === '/api/revenue/driver/me') data = { dailyOrders: 18, dailyFee: 650000, weeklyFee: 1200000, monthlyFee: 3000000, totalFee: 6000000, chartData: [] };
+      else if (endpoint === '/api/wallets/driver/me') {
+        if (walletFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false }) });
+        data = { availableBalance: 435000, pendingAmount: 50000, transactions: [
+          { _id: 'tx-1', type: 'DEPOSIT', status: 'SUCCESS', amount: 50000, description: 'Thưởng nóng đơn #AS-84915', createdAt: new Date().toISOString() },
+          { _id: 'tx-2', type: 'WITHDRAW_REQUEST', status: 'PENDING', amount: -50000, createdAt: new Date().toISOString() },
+          { _id: 'tx-3', type: 'WITHDRAW_SUCCESS', status: 'SUCCESS', amount: -300000, bankInfo: { bankName: 'Techcombank' }, createdAt: new Date().toISOString() },
+        ] };
+      } else if (endpoint === '/api/wallets/driver/request-withdraw') { withdrawalCount++; data = {}; }
+      else if (endpoint === '/api/debts/driver/me') data = { transactions: [], unpaidDays: [], pendingDays: [] };
+      else if (endpoint === '/api/announcements') data = [];
+      else if (endpoint.startsWith('/api/config/')) data = { value: {} };
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    }
+    if (url.origin === new URL(base).origin) {
+      if (process.env.QA_BASE_URL) return route.continue();
+      const root = path.resolve(__dirname, '../dist');
+      let file = path.resolve(root, '.' + decodeURIComponent(endpoint));
+      if (!file.startsWith(root + path.sep) && file !== root) return route.abort();
+      if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(root, 'index.html');
+      const type = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }[path.extname(file)] || 'application/octet-stream';
+      return route.fulfill({ contentType: type, body: fs.readFileSync(file) });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.on('pageerror', err => { errors.push(err.message); console.error('BROWSER ERROR:', err.message); });
+  page.on('dialog', dialog => dialog.accept());
+  const go = async route => {
+    await page.goto(base + route);
+    try { await page.locator('.driver-redesign').waitFor({ timeout: 12000 }); }
+    catch (error) { console.log('PAGE:', await page.locator('body').innerText()); await page.screenshot({ path: path.join(output, 'failure.png') }); throw error; }
+    await page.waitForTimeout(400);
+    await page.locator('#splash-screen').waitFor({ state: 'hidden' });
+  };
+  const screenshot = async name => page.screenshot({ path: path.join(output, `${name}.png`), fullPage: false });
+
+  await go('/');
+  await page.getByRole('button', { name: 'Bật nhận đơn', exact: true }).waitFor();
+  await screenshot('01-home-offline');
+  await page.getByRole('button', { name: 'Bật nhận đơn', exact: true }).click();
+  await page.getByRole('tab', { name: /Chờ nhận/ }).click();
+  await page.getByText('AS-84921', { exact: true }).waitFor();
+  await page.waitForTimeout(3100);
+  await screenshot('01-home-online');
+
+  await go('/my-orders');
+  await page.getByRole('tab', { name: /Lịch sử/ }).waitFor();
+  assert.equal(await page.locator('.driver-order-summary').count(), 2);
+  await page.getByLabel('Lọc trạng thái lịch sử').selectOption('CANCELLED');
+  assert.equal(await page.locator('.driver-order-summary').count(), 1);
+  await page.getByLabel('Lọc trạng thái lịch sử').selectOption('all');
+  await page.getByLabel('Tìm đơn hàng').fill('AS-84915');
+  assert.equal(await page.locator('.driver-order-summary').count(), 1);
+  await page.getByLabel('Tìm đơn hàng').fill('');
+  await screenshot('05-order-history');
+  await page.getByRole('tab', { name: /Đang giao/ }).click();
+  assert.equal(await page.locator('.driver-order-summary').count(), 1);
+  await screenshot('05-active-orders');
+  await page.getByRole('link', { name: 'Xem chi tiết' }).click();
+  await page.getByRole('heading', { name: 'Chi tiết đơn hàng' }).waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(await page.getByRole('link', { name: 'Chỉ đường', exact: true }).count(), 2);
+  assert.equal(await page.getByRole('link', { name: 'Gọi khách', exact: true }).getAttribute('href'), 'tel:0900000001');
+  const actionRect = await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).boundingBox();
+  assert.ok(actionRect.y >= 0 && actionRect.y + actionRect.height < 844, 'Primary action stays within the viewport');
+  await screenshot('02-order-detail');
+  await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
+  await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
+  await page.getByRole('heading', { name: 'Giao hàng thành công!' }).waitFor();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('#animated-page-scroll-container').evaluate(element => element.scrollTop), 0, 'Completion opens at the top');
+  assert.equal(await page.getByText('+8.000 đ', { exact: true }).count(), 1);
+  await screenshot('03-order-completed');
+  await page.getByRole('button', { name: 'Xem lại chi tiết đơn' }).click();
+  await page.getByRole('button', { name: 'Xem xác nhận hoàn thành' }).waitFor();
+
+  await go('/earnings');
+  await page.getByText('435.000 đ', { exact: true }).waitFor();
+  await screenshot('04-rewards');
+  await page.getByRole('button', { name: 'Rút tiền về ngân hàng', exact: true }).click();
+  await page.getByPlaceholder('VD: 100.000').fill('100000');
+  await page.getByPlaceholder('VD: MBBank, Vietcombank...').fill('MBBank');
+  await page.getByPlaceholder('Chỉ nhập số').fill('123456789');
+  await page.getByPlaceholder('TÊN KHÔNG DẤU').fill('TAI XE KIEM THU');
+  await page.getByRole('button', { name: 'Gửi yêu cầu rút tiền' }).click();
+  await page.getByRole('heading', { name: 'Rút tiền về ngân hàng' }).waitFor({ state: 'hidden' });
+  assert.equal(withdrawalCount, 1);
+  await page.getByRole('tab', { name: 'Thu nhập & bù điểm' }).click();
+  await page.getByText('ĐIỂM TRỪ CẦN BÙ').waitFor();
+
+  await go('/order/pending-1');
+  await page.getByRole('button', { name: 'Nhận đơn này', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
+  await go('/');
+  await page.getByRole('tab', { name: /Đang giao/ }).click();
+  await page.getByRole('button', { name: 'Hoàn thành', exact: true }).click();
+  await page.getByRole('heading', { name: 'Giao hàng thành công!' }).waitFor();
+  assert.equal(pending.status, 'COMPLETED', 'Home completion updates the selected order');
+
+  orders.push({ ...common, _id: 'batch-1', status: 'ACCEPTED', assignedTo: driver._id, serviceType: 'DON_GHEP', batchedDeliveries: [
+    { receiverName: 'Điểm một', receiverPhone: '0900000011', deliveryAddress: 'Địa chỉ một', codAmount: 100000, fee: 20000, extraSurcharge: 5000, feePaidBy: 'SENDER' },
+    { receiverName: 'Điểm hai', receiverPhone: '0900000012', deliveryAddress: 'Địa chỉ hai', codAmount: 200000, fee: 30000, feePaidBy: 'RECEIVER' },
+  ] });
+  await go('/order/batch-1');
+  assert.equal(await page.locator('.driver-stop').count(), 3);
+  const settlements = page.locator('.driver-stop-settlement');
+  assert.ok((await settlements.nth(0).innerText()).includes('75.000 đ'), 'Sender-paid batch advance');
+  assert.ok((await settlements.nth(1).innerText()).includes('230.000 đ'), 'Receiver-paid batch collection');
+
+  walletFailure = true;
+  await go('/earnings');
+  await page.getByRole('alert').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Rút tiền về ngân hàng', exact: true }).isDisabled(), true);
+  walletFailure = false;
+  myOrdersFailure = true;
+  await go('/my-orders');
+  await page.getByRole('alert').waitFor();
+  myOrdersFailure = false;
+
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of ['/', '/my-orders', '/earnings', '/order/active-1']) {
+      await go(route);
+      const overflow = await page.evaluate(() => document.querySelector('.driver-redesign').scrollWidth > window.innerWidth + 1);
+      assert.equal(overflow, false, `Horizontal overflow: ${route} at ${width}`);
+    }
+  }
+  assert.deepEqual(errors, [], 'No uncaught browser errors');
+  const result = { passed: true, viewportWidths: [320, 390, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
+  fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result, null, 2));
+  await browser.close();
+})().catch(error => { console.error(error); process.exit(1); });

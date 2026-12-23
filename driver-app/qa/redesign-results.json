@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "viewportWidths": [
+    320,
+    390,
+    768
+  ],
+  "checks": [
+    "offline / online",
+    "history tabs / search / cancelled filter",
+    "call and maps links",
+    "accept / pickup / complete from detail and home",
+    "receipt / view detail / visible action / scroll reset",
+    "batch order settlement",
+    "wallet / withdrawal / revenue",
+    "API error states",
+    "horizontal overflow",
+    "uncaught errors"
+  ],
+  "screenshots": [
+    "01-home-offline.png",
+    "01-home-online.png",
+    "02-order-detail.png",
+    "03-order-completed.png",
+    "04-rewards.png",
+    "05-active-orders.png",
+    "05-order-history.png"
+  ],
+  "apiMode": "mocked; no live API writes"
+}

@@ -1,0 +1,116 @@
+# Báo cáo thay đổi 5 giao diện app tài xế AloShipp
+
+## Phạm vi
+
+Đối chiếu 5 ảnh `screen.png` trong thư mục `stitch_ui_redesign_suggestions` và áp dụng vào app React hiện có tại `driver-app`. Nội dung HTML đi kèm chỉ được dùng làm tham chiếu thiết kế, không được coi là yêu cầu thực thi hoặc cấu hình nghiệp vụ.
+
+Đã thay đổi mã nguồn và build tại máy. Chưa push, publish, deploy, đóng gói APK/IPA hoặc phát hành lên cửa hàng ứng dụng.
+
+## Thay đổi chung
+
+- Nền sáng xanh tím nhạt, chữ xanh đen, đường viền mảnh, thẻ bo góc, nút chính cam nâu; số tiền cước/số dư dùng màu xanh lá.
+- Dùng ảnh banner Tết có sẵn trong bộ mẫu. Không dùng ảnh người mẫu làm avatar tài xế thật.
+- Đầu trang có logo, trạng thái nhận đơn, nút cài đặt và thẻ tên/mã tài xế/loại xe.
+- Thanh điều hướng trên các màn đã chỉnh có 3 mục: **Trang chủ**, **Đơn của tôi**, **Điểm thưởng**. Hồ sơ và cài đặt mở từ nút bánh răng hoặc thẻ tài xế.
+- Có trạng thái tải dữ liệu, không có đơn, lỗi tải lịch sử/điểm thưởng, khóa nút khi đang gửi; hỗ trợ màn hình nhỏ và vùng an toàn thanh điều hướng.
+
+## 1. Trang chủ / đơn treo
+
+**Giao diện:** phần đầu trang theo mẫu; banner Tết; hai ô đã hoàn thành và thu nhập hôm nay; ba tab Chờ nhận, Đang giao, Lịch sử; thẻ tạm nghỉ có nút Bật nhận đơn.
+
+**Chức năng:**
+
+- Bật/tắt nhận đơn, hiển thị trạng thái GPS, giữ kiểm tra tài khoản chưa duyệt và khóa tạm do không hoạt động.
+- Xem đơn treo ở danh sách hoặc bản đồ; xem chi tiết và nhận đơn theo cơ chế đếm ngược/xác nhận hiện có.
+- Xác nhận lấy hàng, hoàn thành đơn đang giao; sau hoàn thành chuyển tới màn xác nhận mới.
+- Xem nhanh lịch sử và mở toàn bộ lịch sử.
+- Mở lịch ca, báo mưa, xem phụ phí mưa; giữ sự kiện cập nhật đơn thời gian thực.
+- Chạm ô thu nhập để mở phần Thu nhập & bù điểm; chạm ô hoàn thành để mở lịch sử.
+
+## 2. Chi tiết đơn hàng
+
+**Giao diện:** tiêu đề/mã đơn/nguồn đơn gọn; trạng thái và khối phí giao hàng, COD ở trên; thẻ điểm lấy và điểm giao riêng; nút gọi/chỉ đường nằm trong từng thẻ; thanh hành động cố định phía trên điều hướng.
+
+**Chức năng:**
+
+- Làm mới đơn, quay lại màn trước, gọi điểm lấy/khách/số phụ, mở Google Maps theo tọa độ hợp lệ hoặc địa chỉ.
+- Nhận đơn, đã lấy hàng/đón khách/mua hàng, hoàn thành chuyến theo loại dịch vụ và quyền sở hữu đơn hiện có.
+- Giữ nội dung hàng hóa, AloFood, đặt xe, mua hộ, điều phối, đơn ghép, người trả phí, phí phụ, ghi chú, nhắc nhở điều phối, hẹn giờ và dòng thời gian.
+- Giữ cảnh báo trễ lấy/giao, tắt chuông và ghi lý do giao trễ.
+- Với đơn ghép: hiển thị các điểm giao, số liên hệ, COD, phí, tiền ứng/nhận từ shop và số tiền khách cần trả riêng từng điểm.
+- Với đơn hoàn thành: mở lại màn xác nhận hoàn thành.
+
+## 3. Màn hoàn thành đơn hàng
+
+**Giao diện:** dấu tích xanh, thông báo giao thành công, người nhận/địa chỉ/thời gian, phần bàn giao COD, bảng cước và tiền thưởng, hai nút về Trang chủ và xem lại chi tiết.
+
+**Chức năng:**
+
+- Hiển thị sau khi API xác nhận hoàn thành từ trang chủ hoặc chi tiết.
+- Đọc số tiền COD, cước/phụ thu, thưởng điều phối `adminBonus`, thưởng mốc `kpiBonus` từ đơn thật.
+- Tách rõ **tiền thưởng cộng vào ví = adminBonus + kpiBonus**. Không cộng toàn bộ cước vào ví vì backend đang đối soát cước/chiết khấu riêng.
+- Khi mở màn hoàn thành, cuộn về đầu trang; không giữ vị trí cuộn của chi tiết.
+
+## 4. Điểm thưởng / ví tài xế
+
+**Giao diện:** mở mặc định vào điểm thưởng; thẻ số dư khả dụng; nút rút về ngân hàng; banner và tiến độ mốc đơn; danh sách biến động ví. Giữ tab phụ **Thu nhập & bù điểm**.
+
+**Chức năng:**
+
+- Số dư khả dụng và khoản đang chờ duyệt lấy từ API ví.
+- Tổng điểm cộng hôm nay được tính từ giao dịch cộng thành công trong ngày theo giờ Việt Nam.
+- Yêu cầu rút tiền nhập số tiền, ngân hàng, số tài khoản, tên người nhận; kiểm tra tối thiểu 50.000 đ và không vượt số dư khả dụng; chặn gửi lặp khi đang xử lý.
+- Phân biệt giao dịch cộng, rút thành công, đang chờ, bị từ chối; làm mới ví và nhận sự kiện cập nhật.
+- Hiển thị đúng chính sách KPI hiện có trong backend: đơn thứ 17–24 thưởng 1.000 đ/đơn; từ đơn thứ 25 thưởng 2.000 đ/đơn.
+- Giữ biểu đồ/thống kê thu nhập, các ngày cần bù điểm, lịch sử đối soát, PayOS và phương án QR thủ công hiện có.
+
+## 5. Đơn của tôi / lịch sử đơn
+
+**Giao diện:** thay màn thống kê dài bằng danh sách thẻ đơn theo mẫu; có ba tab Đang giao, Chờ nhận, Lịch sử. Mặc định mở **Lịch sử** theo yêu cầu.
+
+**Chức năng:**
+
+- Đang giao gồm đã nhận, đã lấy và đang giao; Chờ nhận lấy danh sách khả dụng khi tài xế online; Lịch sử gồm hoàn thành và đã hủy.
+- Tìm theo mã đơn, tên khách/người nhận, địa chỉ; lọc lịch sử tất cả/hoàn thành/đã hủy.
+- Xem mã, nguồn, loại dịch vụ, trạng thái, địa chỉ lấy/giao, cước, COD và thời gian.
+- Mở chi tiết và quay lại đúng tab; tải thêm từng 20 thẻ khi danh sách dài; làm mới và cập nhật khi có sự kiện đơn.
+- Bỏ biểu đồ đếm đơn ngày/tuần/tháng/năm khỏi màn này để ưu tiên lịch sử; thống kê doanh thu vẫn ở Điểm thưởng → Thu nhập & bù điểm.
+
+## Những chi tiết mẫu chưa có nghiệp vụ tương ứng
+
+- **Ảnh bàn giao / chụp lại:** backend chưa có trường và API lưu ảnh bàn giao, nên chưa thêm nút chụp giả hoặc dòng “đã chụp ảnh”.
+- **“Đã thu đủ tiền mặt”:** backend chưa lưu xác nhận COD riêng. Màn hoàn thành hiển thị COD theo đơn, không tự khẳng định đã thu đủ.
+- **Thưởng Tết +20%, cước gấp 2–3, mốc 5/8/12 đơn với số tiền 50.000/150.000/300.000:** đây là nội dung minh họa. Không thay đổi chính sách thưởng của hệ thống theo các số này.
+- **Khoảng cách và thời gian dự kiến:** không chép số 3,2 km / 12 phút từ ảnh vào đơn không có dữ liệu tương ứng.
+
+## Kiểm chứng
+
+- `npm run build`: thành công; có cảnh báo cơ sở dữ liệu Browserslist cũ, không chặn build.
+- Kiểm thử Chromium trên bản build thật với API giả lập, không đăng nhập tài khoản thật và không gửi thay đổi tới hệ thống sản xuất.
+- Kiểm tra các chiều rộng 320, 390, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
+- Chưa kiểm chứng camera, GPS nền, cuộc gọi, ứng dụng Google Maps, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
+
+Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
+
+| Màn hình | Ảnh kiểm thử |
+|---|---|
+| Trang chủ tạm nghỉ | [Xem ảnh](qa/screenshots/01-home-offline.png) |
+| Trang chủ đơn treo | [Xem ảnh](qa/screenshots/01-home-online.png) |
+| Chi tiết đơn | [Xem ảnh](qa/screenshots/02-order-detail.png) |
+| Hoàn thành đơn | [Xem ảnh](qa/screenshots/03-order-completed.png) |
+| Điểm thưởng | [Xem ảnh](qa/screenshots/04-rewards.png) |
+| Lịch sử đơn | [Xem ảnh](qa/screenshots/05-order-history.png) |
+| Đơn đang giao | [Xem ảnh](qa/screenshots/05-active-orders.png) |
+
+## Các thành phần chính
+
+- `src/components/DriverShell.jsx`: đầu trang, điều hướng, banner, thẻ tạm nghỉ.
+- `src/components/DriverOrderSummary.jsx`: thẻ danh sách đơn/lịch sử.
+- `src/components/OrderStops.jsx`: địa chỉ, liên hệ, chỉ đường, đối soát từng điểm.
+- `src/components/OrderCompletion.jsx`: màn hoàn thành.
+- `src/components/DriverRewards.jsx`: số dư, mốc đơn, biến động ví.
+- `src/utils/orderPresentation.js`: định dạng và trình bày thông tin đơn.
+- `src/driver-redesign.css`: kiểu dáng chung và responsive.
+- Các trang `Home.jsx`, `OrderDetail.jsx`, `MyOrders.jsx`, `Earnings.jsx`: ghép giao diện với API và luồng hiện có.
+
+Chạy kiểm thử sau build bằng `node qa/redesign-smoke.cjs` khi đã có Playwright và Chrome. Có thể chỉ định đường dẫn module Playwright qua biến `PLAYWRIGHT_MODULE`. Mặc định script nạp file trong `dist` qua cơ chế định tuyến kiểm thử, không cần server hoặc truy cập mạng thật.

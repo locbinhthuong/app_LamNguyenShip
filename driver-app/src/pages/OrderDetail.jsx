@@ -3,6 +3,10 @@ import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getOrderById, acceptOrder, pickedUpOrder, completeOrder, cancelOrder, updateOrderLateReason } from '../services/api';
 import ConfirmModal from '../components/ConfirmModal';
+import { DriverNav } from '../components/DriverShell';
+import OrderCompletion from '../components/OrderCompletion';
+import OrderStops from '../components/OrderStops';
+import { money, orderCode, orderFee, orderBonus, orderStatus, orderSource, serviceLabel } from '../utils/orderPresentation';
 import { Package, Bike, Wrench, ShoppingCart, MapPin, CheckCircle2, Gift, Phone, Map, Car, Key, Building2, Zap, Droplet, Wallet, Diamond, Trophy, Scale, AlertTriangle, ArrowLeft, RefreshCw, FileText, DollarSign } from 'lucide-react';
 
 // Bật UI cảnh báo thời gian đi đơn (15p lấy hàng / 35p giao hàng) trên App Tài xế
@@ -46,6 +50,11 @@ export default function OrderDetail() {
   const [confirmAccept, setConfirmAccept] = useState(false);
   const mapRef = useRef(null);
   const [order, setOrder] = useState(null);
+  const [showCompletion, setShowCompletion] = useState(Boolean(location.state?.showCompletion));
+  useEffect(() => { setShowCompletion(Boolean(location.state?.showCompletion)); }, [id, location.state?.showCompletion]);
+  useEffect(() => {
+    document.getElementById('animated-page-scroll-container')?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id, showCompletion]);
   const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -119,7 +128,7 @@ export default function OrderDetail() {
     if (scrollParent) scrollParent.style.overflowY = 'auto';
     if (detailContainerRef.current) {
       detailContainerRef.current.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
-      detailContainerRef.current.style.transform = 'translate3d(0px, 0, 0)';
+      detailContainerRef.current.style.transform = '';
     }
     swipeStateRef.current = { startX: null, startY: null, startTime: 0, lastX: 0, axis: null };
   };
@@ -379,6 +388,7 @@ export default function OrderDetail() {
       }
       showNotification('Cập nhật thành công!');
       if (action === 'complete') {
+        setShowCompletion(true);
         loadProfile();
       }
     } catch (err) {
@@ -463,6 +473,8 @@ export default function OrderDetail() {
     </div>
   );
 
+  if (showCompletion && order.status === 'COMPLETED') return <OrderCompletion order={order} onBack={handleBack} onViewDetail={() => setShowCompletion(false)} />;
+
   const elapsedPickupMins = order.acceptedAt
     ? Math.max(0, Math.floor((nowTick - new Date(order.acceptedAt).getTime()) / 60000))
     : 0;
@@ -475,12 +487,11 @@ export default function OrderDetail() {
   return (
     <div 
       ref={detailContainerRef}
-      className="min-h-screen bg-slate-50 pb-36 sm:pb-40"
+      className="driver-redesign driver-detail min-h-screen pb-44"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
-      style={{ willChange: 'transform' }}
     >
       {showToast && (
         <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-white font-medium ${
@@ -490,68 +501,19 @@ export default function OrderDetail() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-white p-4 safe-pt">
-        <div className="mb-4 flex flex-wrap items-start gap-3">
-          <button type="button" onClick={handleBack} className="shrink-0 text-slate-800 p-1 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
-            <ArrowLeft size={20} />
-          </button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-base font-bold text-slate-800 sm:text-lg">
-              {order.serviceType === 'GIAO_HANG' ? 'Đơn Giao Hàng' :
-               order.serviceType === 'DON_GHEP' ? 'Đơn Ghép' :
-               order.serviceType === 'DAT_XE' ? (order.subServiceType === 'XE_OM' ? 'Chở Khách Xe Máy' : order.subServiceType === 'LAI_HO_OTO' ? 'Lái Hộ Ô Tô' : 'Lái Hộ Xe Máy') :
-               order.serviceType === 'MUA_HO' ? 'Mua Hàng Hộ' :
-               order.serviceType === 'ALOFOOD' ? 'Đơn AloFood' :
-               order.serviceType === 'DIEU_PHOI' ? 'Dịch Vụ Điều Phối' : 'Chi tiết đơn hàng'}
-            </h1>
-            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              <span className="truncate text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded uppercase border border-blue-100">
-                {order.orderCode || id?.slice(-8).toUpperCase()}
-              </span>
-              {order.createdBy && !order.customerId ? (
-                <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[11px] font-extrabold border border-purple-200 inline-flex items-center gap-1">
-                  🎧 ĐƠN ĐIỀU PHỐI LÊN ĐƠN
-                </span>
-              ) : (
-                <span className="bg-sky-100 text-sky-700 px-2 py-0.5 rounded text-[11px] font-extrabold border border-sky-200 inline-flex items-center gap-1">
-                  📱 ĐƠN KHÁCH ĐẶT QUA APP • Liên hệ xác nhận đơn
-                </span>
-              )}
-              {order.serviceType !== 'DON_GHEP' && order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && (
-                order.feePaidBy === 'SENDER' ? (
-                  <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-extrabold border border-amber-300 inline-flex items-center gap-1">
-                    🏪 Shop trả ship
-                  </span>
-                ) : (
-                  <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[11px] font-extrabold border border-emerald-200 inline-flex items-center gap-1">
-                    👤 Khách trả ship
-                  </span>
-                )
-              )}
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-2 shrink-0">
-            <span className="rounded-full bg-blue-500 px-2 py-1 text-xs font-bold text-white sm:px-3 sm:text-sm">
-              {STATUS_LABELS[order.status] || order.status}
-            </span>
-            <button onClick={loadOrder} className="text-[10px] bg-slate-100 px-2 py-1.5 rounded-lg text-slate-600 font-bold hover:bg-slate-200 active:scale-95 transition-all flex items-center gap-1 border border-slate-200">
-               <RefreshCw size={12}/> LÀM MỚI ĐƠN
-            </button>
-          </div>
-        </div>
-
-        {/* Progress */}
-        {STATUS_STEPS.includes(order.status) && (
-          <div className="flex gap-1 mb-4">
-            {STATUS_STEPS.map((step, i) => (
-              <div key={step} className={`flex-1 h-2 rounded-full ${i <= currentStep ? 'bg-green-500' : 'bg-slate-700'}`} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="mx-auto max-w-lg space-y-4 p-4 sm:max-w-xl">
+      <header className="driver-detail-header safe-pt">
+        <button type="button" onClick={handleBack} className="driver-icon-button" aria-label="Quay lại"><ArrowLeft size={20} /></button>
+        <div><h1>Chi tiết đơn hàng</h1><small>#{orderCode(order)} · {orderSource(order)}</small></div>
+        <button onClick={loadOrder} className="driver-icon-button" aria-label="Làm mới đơn"><RefreshCw size={18} /></button>
+      </header>
+      <div className="driver-content space-y-4">
+        <section className="driver-card driver-fee-summary">
+          <div className="driver-section-heading"><span className={`driver-badge status-${order.status.toLowerCase()}`}>{orderStatus[order.status] || order.status}</span><span>{serviceLabel(order)}</span></div>
+          <dl><div><dt>Phí giao hàng</dt><dd>{orderFee(order) > 0 ? money(orderFee(order)) : 'Thỏa thuận'}</dd></div><div><dt>Thu hộ (COD)</dt><dd>{money(order.codAmount)}</dd></div></dl>
+          {orderBonus(order) > 0 && <div className="driver-bonus-note"><Gift size={17} /><span>Thưởng đơn hàng</span><strong>+{money(orderBonus(order))}</strong></div>}
+          {!['DAT_XE', 'DIEU_PHOI', 'DON_GHEP'].includes(order.serviceType) && <p className="driver-help">{order.feePaidBy === 'SENDER' ? 'Shop trả phí giao hàng' : 'Khách trả phí giao hàng'}</p>}
+          {order.status === 'COMPLETED' && <button className="driver-secondary w-full mt-3" onClick={() => setShowCompletion(true)}>Xem xác nhận hoàn thành</button>}
+        </section>
         {/* CẢNH BÁO GIAI ĐOẠN 1: QUÁ 15 PHÚT CHƯA BẤM ĐÃ LẤY HÀNG */}
         {showPickupWarning && (
           <div className="bg-amber-50 rounded-2xl p-4 border-2 border-amber-400 shadow-md">
@@ -681,179 +643,7 @@ export default function OrderDetail() {
           </div>
         )}
 
-        {/* Addresses */}
-        <div className="card">
-          <div className="flex items-start gap-3 mb-4">
-            <span className="w-8 h-8 shrink-0 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 font-bold">
-              {order.serviceType === 'DAT_XE' ? <MapPin size={16}/> : <Package size={16}/>}
-            </span>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <p className="text-xs text-slate-500 font-bold uppercase">
-                  {order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐÓN KHÁCH' : order.serviceType === 'DIEU_PHOI' ? 'NƠI GẶP MẶT / GIAO DỊCH' : order.serviceType === 'MUA_HO' ? 'MUA HÀNG TẠI' : order.serviceType === 'ALOFOOD' ? 'LẤY ĐỒ ĂN TẠI' : 'Lấy Hàng Tại'}
-                </p>
-                <a 
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${order.pickupCoordinates?.lat && order.pickupCoordinates.lat !== 10.045 && order.pickupCoordinates.lat !== 10.050 ? `${order.pickupCoordinates.lat},${order.pickupCoordinates.lng}` : encodeURIComponent(order.pickupAddress)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-[11px] font-extrabold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full border border-blue-100 transition-colors"
-                >
-                  <Map size={12}/> DẪN ĐƯỜNG
-                </a>
-              </div>
-              <p className="text-slate-800 font-bold text-sm leading-snug">{order.pickupAddress || 'Chưa xác định'}</p>
-
-              {order.serviceType === 'DON_GHEP' && (order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : null)) && (
-                 <a href={`tel:${order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : '')}`} className="inline-flex bg-orange-100 text-orange-700 font-black tracking-wider px-3 py-1.5 rounded-lg active:scale-95 transition-transform items-center gap-1.5 border border-orange-200 text-xs mt-3"><Phone size={12}/> Gọi Lấy Hàng: {order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : '')}</a>
-              )}
-            </div>
-          </div>
-          {order.serviceType !== 'DIEU_PHOI' && order.serviceType !== 'DON_GHEP' && (
-            <>
-              <div className="border-l-2 border-dashed border-slate-600 ml-4 h-4 mb-4" />
-              <div className="flex items-start gap-3">
-                <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 font-bold"><MapPin size={16}/></span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-xs text-slate-500 font-bold uppercase">
-                      {order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐẾN (TRẢ KHÁCH)' : order.serviceType === 'ALOFOOD' ? 'GIAO ĐỒ ĂN CHO KHÁCH' : 'Giao Hàng (Đến)'}
-                    </p>
-                    <a 
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${order.deliveryCoordinates?.lat && order.deliveryCoordinates.lat !== 10.045 && order.deliveryCoordinates.lat !== 10.050 ? `${order.deliveryCoordinates.lat},${order.deliveryCoordinates.lng}` : encodeURIComponent(order.deliveryAddress)}`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-[11px] font-extrabold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full border border-blue-100 transition-colors"
-                    >
-                      <Map size={12}/> DẪN ĐƯỜNG
-                    </a>
-                  </div>
-                  <p className="text-slate-800 font-medium text-sm leading-snug">{order.deliveryAddress || 'Chưa xác định'}</p>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* ĐƠN GHÉP (DON_GHEP) - HIỂN THỊ DANH SÁCH ĐIỂM GIAO */}
-          {order.serviceType === 'DON_GHEP' && order.batchedDeliveries?.map((d, index) => (
-             <div key={index}>
-               <div className="border-l-2 border-dashed border-purple-300 ml-4 h-4 mb-4" />
-               <div className="flex items-start gap-3">
-                 <span className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold"><MapPin size={16}/></span>
-                 <div className="flex-1 min-w-0">
-                   <div className="flex items-center justify-between gap-2 mb-1">
-                     <p className="text-xs text-purple-600 font-bold uppercase flex items-center gap-1">Điểm Thứ {index + 1} {d.receiverName && <span className="text-[10px] text-slate-500 normal-case font-medium">- {d.receiverName}</span>}</p>
-                     <a 
-                       href={`https://www.google.com/maps/dir/?api=1&destination=${d.deliveryCoordinates?.lat && d.deliveryCoordinates.lat !== 10.045 ? `${d.deliveryCoordinates.lat},${d.deliveryCoordinates.lng}` : encodeURIComponent(d.deliveryAddress)}`} 
-                       target="_blank" 
-                       rel="noopener noreferrer"
-                       className="flex items-center gap-1 text-[11px] font-extrabold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full border border-blue-100 transition-colors"
-                     >
-                       <Map size={12}/> DẪN ĐƯỜNG
-                     </a>
-                   </div>
-                   <p className="text-slate-800 font-medium text-sm leading-snug mb-2">{d.deliveryAddress || 'Chưa xác định'}</p>
-                   {d.note && (
-                     <div className="bg-amber-50/70 p-2 rounded-lg border border-amber-100 mb-2">
-                       <p className="text-[10px] font-bold text-amber-700 uppercase mb-0.5 flex items-center gap-1"><AlertTriangle size={10}/> LƯU Ý ĐIỂM NÀY:</p>
-                       <p className="text-xs text-amber-900 font-medium whitespace-pre-wrap">{d.note}</p>
-                     </div>
-                   )}
-                   <div className="flex flex-col gap-2 mt-2">
-                     <div className="flex flex-wrap items-center gap-2">
-                       {d.receiverPhone && (
-                          <a href={`tel:${d.receiverPhone}`} className="inline-flex bg-blue-100 text-blue-700 font-black tracking-wider px-3 py-1.5 rounded-lg active:scale-95 transition-transform items-center gap-1.5 border border-blue-200 text-xs"><Phone size={12}/> Gọi Khách: {d.receiverPhone}</a>
-                       )}
-                     </div>
-                     
-                     {(() => {
-                       const pointShipFee = (d.fee || 0) + (d.extraSurcharge || 0);
-                       const pointCustomerAmount = d.feePaidBy === 'SENDER' ? (d.codAmount || 0) : ((d.codAmount || 0) + pointShipFee);
-                       const shopAdvance = d.feePaidBy === 'SENDER' ? ((d.codAmount || 0) - pointShipFee) : (d.codAmount || 0);
-                       
-                       return (
-                         <div className="flex flex-col gap-2 mt-2 border-t border-slate-100 pt-3">
-                           {/* Khối Tài Xế Ứng/Đưa Shop */}
-                           {shopAdvance !== 0 && (
-                             <div className="bg-blue-50 border border-blue-100 p-2.5 rounded-xl flex flex-col gap-1.5 relative overflow-hidden">
-                               <div className="absolute -right-3 -bottom-4 text-blue-100 opacity-30"><Wallet size={60}/></div>
-                               <div className="flex justify-between items-center relative z-10">
-                                 <span className="text-[11px] font-bold text-blue-700 uppercase">
-                                   {shopAdvance > 0 ? 'Ứng Cho Shop:' : 'Nhận Từ Shop:'}
-                                 </span>
-                                 <span className="text-lg font-black text-blue-700">{Math.abs(shopAdvance).toLocaleString()}đ</span>
-                               </div>
-                               {shopAdvance > 0 && d.feePaidBy === 'SENDER' && (
-                                 <div className="text-[10px] text-blue-600 font-medium border-t border-blue-100/50 pt-1.5 relative z-10">
-                                   (COD {d.codAmount?.toLocaleString()}đ - Phí Ship {pointShipFee.toLocaleString()}đ)
-                                 </div>
-                               )}
-                             </div>
-                           )}
-
-                           {/* Khối Khách Cần Trả */}
-                           <div className="bg-red-50 border border-red-100 p-2.5 rounded-xl flex flex-col gap-1.5 relative overflow-hidden">
-                             <div className="absolute -right-3 -bottom-4 text-red-100 opacity-40"><DollarSign size={60}/></div>
-                             <div className="flex justify-between items-center relative z-10">
-                               <span className="text-[11px] font-bold text-red-700 uppercase">Khách Cần Trả:</span>
-                               <span className="text-lg font-black text-red-600">{pointCustomerAmount.toLocaleString()}đ</span>
-                             </div>
-                             <div className="flex gap-2 text-[10px] text-slate-500 font-medium flex-wrap border-t border-red-100/60 pt-1.5 relative z-10">
-                               <span>• Thu hộ (COD): {d.codAmount?.toLocaleString() || 0}đ</span>
-                               <span>• Ship ({d.feePaidBy === 'SENDER' ? 'Shop trả' : 'Khách trả'}): {pointShipFee > 0 ? `${pointShipFee.toLocaleString()}đ` : '0đ'}</span>
-                             </div>
-                           </div>
-                         </div>
-                       );
-                     })()}
-                   </div>
-                 </div>
-               </div>
-             </div>
-          ))}
-        </div>
-
-        {/* Liên Hệ */}
-        {order.serviceType !== 'DON_GHEP' && (
-        <div className="card">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1">
-            <Phone size={14}/> LIÊN HỆ GIAO NHẬN
-          </p>
-          <div className="flex flex-col gap-3">
-            
-            {order.serviceType === 'DAT_XE' ? (
-              <div className="flex items-center justify-between mx-[-12px] px-3 pb-2">
-                <span className="font-bold text-slate-500 text-[11px] uppercase bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><MapPin size={12}/> ĐÓN KHÁCH</span>
-                <a href={`tel:${order.senderPhone || order.pickupPhone || order.customerPhone}`} className="bg-blue-100 text-blue-700 font-black tracking-wider px-4 py-2 rounded-xl active:scale-95 transition-transform flex items-center gap-2 border border-blue-200 text-sm"><Phone size={14}/> {order.senderPhone || order.pickupPhone || order.customerPhone}</a>
-              </div>
-            ) : order.serviceType === 'MUA_HO' ? (
-              <div className="flex items-center justify-between mx-[-12px] px-3 pb-2">
-                <span className="font-bold text-slate-500 text-[11px] uppercase bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><Phone size={12}/> LIÊN HỆ KHÁCH</span>
-                <a href={`tel:${order.receiverPhone || order.senderPhone || order.pickupPhone || order.customerPhone}`} className="bg-orange-100 text-orange-700 font-black tracking-wider px-4 py-2 rounded-xl active:scale-95 transition-transform flex items-center gap-2 border border-orange-200 text-sm"><Phone size={14}/> {order.receiverPhone || order.senderPhone || order.pickupPhone || order.customerPhone}</a>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mx-[-12px] px-3 pb-3 border-b border-slate-100">
-                  <span className="font-bold text-slate-500 text-[11px] uppercase bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><MapPin size={12}/> ĐIỂM ĐI</span>
-                  {(order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : null)) ? (
-                    <a href={`tel:${order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : '')}`} className="bg-orange-100 text-orange-700 font-black tracking-wider px-4 py-2 rounded-xl active:scale-95 transition-transform flex items-center gap-2 border border-orange-200 text-sm"><Phone size={14}/> {order.senderPhone || order.pickupPhone || (!order.createdBy ? order.customerPhone : '')}</a>
-                  ) : (
-                    <span className="text-xs text-slate-400 italic">Không có SĐT</span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between mx-[-12px] px-3 pt-1 pb-2">
-                  <span className="font-bold text-slate-500 text-[11px] uppercase bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><MapPin size={12}/> ĐIỂM ĐẾN</span>
-                  {(order.receiverPhone || (order.createdBy ? order.customerPhone : null)) ? (
-                    <a href={`tel:${order.receiverPhone || (order.createdBy ? order.customerPhone : '')}`} className="bg-blue-100 text-blue-700 font-black tracking-wider px-4 py-2 rounded-xl active:scale-95 transition-transform flex items-center gap-2 border border-blue-200 text-sm"><Phone size={14}/> {order.receiverPhone || (order.createdBy ? order.customerPhone : '')}</a>
-                  ) : (
-                    <span className="text-xs text-slate-400 italic">Không có SĐT</span>
-                  )}
-                </div>
-              </>
-            )}
-
-          </div>
-        </div>
-        )}
+        <OrderStops order={order} />
 
         {/* Order Info */}
         <div className="card">
@@ -1164,11 +954,8 @@ export default function OrderDetail() {
         )}
       </div>
 
-      <div className="bottom-nav-safe p-4">
-        <div className="mx-auto max-w-xl space-y-2">
-          {getActionButton()}
-        </div>
-      </div>
+      <div className="driver-detail-actions"><div>{getActionButton()}</div></div>
+      <DriverNav active="/my-orders" />
 
       <ConfirmModal 
         isOpen={confirmAccept}
