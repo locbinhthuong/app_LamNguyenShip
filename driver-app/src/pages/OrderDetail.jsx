@@ -456,13 +456,13 @@ export default function OrderDetail() {
   const currentStep = STATUS_STEPS.indexOf(order?.status === 'DELIVERING' ? 'PICKED_UP' : order?.status);
 
   if (loading) return (
-    <div className="flex justify-center items-center min-h-screen bg-surface-50">
+    <div className="flex justify-center items-center min-h-screen bg-transparent">
       <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );
 
   if (!order) return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-surface-50 p-6 text-center gap-4">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-transparent p-6 text-center gap-4">
       <p className="text-surface-600 font-bold">Đơn hàng không còn khả dụng hoặc đã được nhận.</p>
       <button
         type="button"

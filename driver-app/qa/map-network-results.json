@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "actualLoadedTiles": 9,
+  "errors": [],
+  "data": "Orders and driver mocked; Google map tiles loaded over network"
+}

@@ -924,7 +924,7 @@ function AppContent() {
   return (
     <>
       {forceUpdateConfig && <ForceUpdateModal config={forceUpdateConfig} />}
-      <div className="h-[100dvh] w-full relative overflow-hidden bg-surface-50">
+      <div className="driver-app-shell h-[100dvh] w-full relative overflow-hidden">
       <AnimatePresence initial={false} custom={direction}>
         <Routes location={location} key={location.pathname}>
           <Route path="/login" element={driver ? <Navigate to="/" /> : <AnimatedPage direction={direction}><Login /></AnimatedPage>} />

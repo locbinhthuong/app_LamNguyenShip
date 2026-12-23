@@ -4,19 +4,19 @@
 
 Đối chiếu 5 ảnh `screen.png` trong thư mục `stitch_ui_redesign_suggestions` và áp dụng vào app React hiện có tại `driver-app`. Nội dung HTML đi kèm chỉ được dùng làm tham chiếu thiết kế, không được coi là yêu cầu thực thi hoặc cấu hình nghiệp vụ.
 
-Bản khôi phục `15a2abe` là mốc của lần cập nhật này. Theo yêu cầu tiếp theo, mở rộng bộ thiết kế của 5 ảnh sang toàn app, đặc biệt Doanh thu và Thông tin cá nhân. Giữ các màn, chức năng, trường nhập và quy tắc nghiệp vụ đã khôi phục. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
+Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đối chiếu. Lần cập nhật mới nhất thu gọn trang chủ và sửa bản đồ theo ảnh phản hồi của người dùng. Theo yêu cầu tiếp theo, mở rộng bộ thiết kế của 5 ảnh sang toàn app, đặc biệt Doanh thu và Thông tin cá nhân. Giữ các màn, chức năng, trường nhập và quy tắc nghiệp vụ đã khôi phục. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
 
 ## Thay đổi chung
 
 - Nền sáng xanh tím nhạt, chữ xanh đen, đường viền mảnh, thẻ bo góc, nút chính cam nâu; số tiền cước/số dư dùng màu xanh lá.
-- Dùng ảnh banner Tết có sẵn trong bộ mẫu. Không dùng ảnh người mẫu làm avatar tài xế thật.
-- Đầu trang có logo, trạng thái nhận đơn, nút cài đặt và thẻ tên/mã tài xế/loại xe.
-- Khôi phục thanh điều hướng **4 mục như app cũ**: Trang chủ, Đơn của tôi, Thống kê, Thông tin cá nhân. Mục Thống kê mở mặc định vào doanh thu; từ tab Tài Khoản mở giao diện Điểm thưởng theo mẫu. Hồ sơ vẫn mở được từ thanh điều hướng, bánh răng hoặc thẻ tài xế.
+- Bỏ khung/banner Chúc Mừng Năm Mới. Dùng ảnh Tết có sẵn làm nền mờ chung phía sau toàn app, không chiếm chiều cao nội dung; thẻ thông tin giữ nền đặc để dễ đọc. Không dùng ảnh người mẫu làm avatar tài xế thật.
+- Đầu trang gọn một hàng: logo, avatar/tên/mã tài xế và nút trạng thái. Bỏ nhãn Tài xế · Tết, bánh răng cài đặt và hàng hồ sơ riêng; giữ nguyên nhãn/màu/luồng bật tắt online, offline, khóa và GPS. Loại xe và thông tin đầy đủ vẫn có ở trang cá nhân.
+- Khôi phục thanh điều hướng **4 mục như app cũ**: Trang chủ, Đơn của tôi, Thống kê, Thông tin cá nhân. Mục Thống kê mở mặc định vào doanh thu; từ tab Tài Khoản mở giao diện Điểm thưởng theo mẫu. Hồ sơ mở từ thanh điều hướng hoặc chạm avatar/tên tài xế.
 - Có trạng thái tải dữ liệu, không có đơn, lỗi tải lịch sử/điểm thưởng, khóa nút khi đang gửi; hỗ trợ màn hình nhỏ và vùng an toàn thanh điều hướng.
 
 ## 1. Trang chủ / đơn treo
 
-**Giao diện:** phần đầu trang theo mẫu; banner Tết; hai ô đã hoàn thành và thu nhập hôm nay; ba tab Chờ nhận, Đang giao, Lịch sử; thẻ tạm nghỉ có nút Bật nhận đơn.
+**Giao diện:** đầu trang gọn một hàng. Hai ô đã hoàn thành và thu nhập hôm nay thu nhỏ; cột Lịch ca/Báo mưa nằm cùng hàng, hai nút xếp dọc. Giữ ba tab Chờ nhận, Đang giao, Lịch sử và thẻ tạm nghỉ. Vùng đơn/bản đồ cao hơn 500 px ở viewport 390 × 844, không bị banner chiếm chỗ.
 
 **Chức năng:**
 
@@ -55,7 +55,7 @@ Bản khôi phục `15a2abe` là mốc của lần cập nhật này. Theo yêu 
 
 ## 4. Điểm thưởng / ví tài xế
 
-**Giao diện:** trang **Thống kê doanh thu** vẫn là mặc định. Dùng đầu trang chung, hai tab Doanh thu / Tài khoản, số tiền hôm nay màu xanh lá, biểu đồ cột cam, thẻ số liệu nền sáng. Giữ thống kê tuần/tháng/tổng, điểm trừ cần bù và lịch sử đối soát. Tab Tài khoản giữ thẻ số dư, banner, tiến độ mốc đơn và biến động ví theo ảnh. Form đổi điểm, hộp thoại PayOS/QR dùng cùng màu, viền, bo góc và nút cam; hỗ trợ cuộn trên màn hình thấp.
+**Giao diện:** trang **Thống kê doanh thu** vẫn là mặc định. Dùng đầu trang chung, hai tab Doanh thu / Tài khoản, số tiền hôm nay màu xanh lá, biểu đồ cột cam, thẻ số liệu nền sáng. Giữ thống kê tuần/tháng/tổng, điểm trừ cần bù và lịch sử đối soát. Tab Tài khoản giữ thẻ số dư, tiến độ mốc đơn và biến động ví; bỏ ảnh banner trang ví vì đã có nền Tết toàn app. Form đổi điểm, hộp thoại PayOS/QR dùng cùng màu, viền, bo góc và nút cam; hỗ trợ cuộn trên màn hình thấp.
 
 **Chức năng:**
 
@@ -77,6 +77,16 @@ Bản khôi phục `15a2abe` là mốc của lần cập nhật này. Theo yêu 
 - Xem mã, nguồn, loại dịch vụ, trạng thái, địa chỉ lấy/giao, cước, COD và thời gian.
 - Mở chi tiết và quay lại đúng tab; tải thêm từng 20 thẻ khi danh sách dài; làm mới và cập nhật khi có sự kiện đơn.
 - Không bỏ thống kê đơn: số liệu ưu tiên API doanh thu, dự phòng tính từ danh sách đơn như bản cũ. Có bộ lọc Tất cả để xem toàn bộ đơn của tài xế.
+
+## Sửa lỗi bản đồ trắng
+
+- Tái hiện được lỗi `ReferenceError: orderCooldowns is not defined` khi chuyển sang Bản đồ; lỗi làm React bỏ toàn bộ nội dung trong `#root`.
+- Bỏ tham chiếu biến chưa khai báo. Danh sách và thẻ đơn trên bản đồ dùng chung hàm/hook đếm thời gian đọc đơn 10 giây, giữ ngoại lệ đơn ưu tiên như trước.
+- Kiểm tra tọa độ hữu hạn, đúng phạm vi; đơn thiếu/sai tọa độ vẫn xem được ở danh sách, có thông báo trên bản đồ.
+- Cụm điểm lấy lấy dữ liệu mới khi đơn cập nhật hoặc được nhận; giữ chuyển từng đơn, chi tiết, nhận đơn, làm mới và về vị trí tài xế.
+- Marker tài xế không chặn thao tác chạm điểm lấy trùng vị trí. Dọn marker/observer khi đóng mở bản đồ.
+- Có thông báo và nút thử lại khi không tải được nền bản đồ; vẫn quay lại danh sách được.
+- Đã kiểm tra ảnh nền Google thực qua mạng, vị trí tài xế, marker điểm lấy và mở thẻ đơn. Dữ liệu đơn/tài xế dùng fixture; không nhận đơn sản xuất.
 
 ## Những chi tiết mẫu chưa có nghiệp vụ tương ứng
 
@@ -109,12 +119,12 @@ Bản khôi phục `15a2abe` là mốc của lần cập nhật này. Theo yêu 
 
 - `npm run build`: thành công; có cảnh báo cơ sở dữ liệu Browserslist cũ, không chặn build.
 - Kiểm thử Chromium trên bản build thật với API giả lập, không đăng nhập tài khoản thật và không gửi thay đổi tới hệ thống sản xuất.
-- Kiểm tra các chiều rộng 320, 390, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
+- Kiểm tra các chiều rộng 320, 390, 440, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
 - Kiểm tra hồi quy: 4 mục điều hướng, vào hồ sơ/cấp bậc và form sửa hồ sơ, mở lịch ca, biểu đồ và 4 số đếm đơn, bộ lọc Tất cả, doanh thu mặc định, khung liên hệ và tiến trình giao hàng.
 - So với `15a2abe`, các thay đổi tập trung vào trình bày: class/style, phần đầu trang và điều hướng dùng chung. Các hàm xử lý nghiệp vụ được giữ nguyên. Kiểm thử thêm việc lưu hồ sơ và dữ liệu gửi, đầy đủ trường sửa/đăng ký, điều khoản/hỗ trợ, hủy đăng xuất/xóa tài khoản, PayOS lỗi chuyển sang phương án thủ công, gửi yêu cầu bù điểm đúng ngày/số tiền, và cuộn chính sách bảo mật.
-- Chưa kiểm chứng camera, GPS nền, cuộc gọi, ứng dụng Google Maps, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
+- Chưa kiểm chứng camera, GPS nền, cuộc gọi, mở ứng dụng Google Maps bên ngoài, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
 
-Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
+Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Kiểm tra tải nền bản đồ thực nằm ở [qa/map-network-results.json](qa/map-network-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
 
 | Màn hình | Ảnh kiểm thử |
 |---|---|
@@ -135,10 +145,13 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 | Đăng nhập | [Xem ảnh](qa/screenshots/12-login.png) |
 | Đăng ký | [Xem ảnh](qa/screenshots/13-register.png) |
 | Cấp bậc ở màn hình 320 px | [Xem ảnh](qa/screenshots/14-profile-tier-320.png) |
+| Trang chủ thu gọn | [Xem ảnh](qa/screenshots/15-home-compact.png) |
+| Bản đồ với nền Google thực | [Xem ảnh](qa/screenshots/16-map-live-tiles.png) |
+| Thẻ đơn trên bản đồ | [Xem ảnh](qa/screenshots/17-map-order.png) |
 
 ## Các thành phần chính
 
-- `src/components/DriverShell.jsx`: đầu trang, điều hướng, banner, thẻ tạm nghỉ.
+- `src/components/DriverShell.jsx`: đầu trang gọn, điều hướng và thẻ tạm nghỉ.
 - `src/components/DriverOrderSummary.jsx`: thẻ danh sách đơn/lịch sử.
 - `src/components/OrderStatistics.jsx`: khôi phục biểu đồ 7 ngày và thống kê ngày/tuần/tháng/năm từ bản cũ.
 - `src/components/OrderContacts.jsx`: khôi phục khung liên hệ giao nhận từ bản cũ.

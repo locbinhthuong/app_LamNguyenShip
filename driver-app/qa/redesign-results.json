@@ -3,6 +3,7 @@
   "viewportWidths": [
     320,
     390,
+    440,
     768
   ],
   "checks": [
@@ -18,6 +19,8 @@
     "uncaught errors",
     "restored profile navigation / order statistics / all filter / revenue overview / contacts / progress",
     "profile save payload / all fields / terms and support / logout and deletion cancel",
+    "compact header / stacked schedule and rain / shared Tet backdrop",
+    "map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry",
     "weekly schedule",
     "debt payment / PayOS fallback / manual request payload",
     "login and registration forms / privacy content"
@@ -39,7 +42,12 @@
     "11-withdraw-form.png",
     "12-login.png",
     "13-register.png",
-    "14-profile-tier-320.png"
+    "14-profile-tier-320.png",
+    "15-home-compact.png",
+    "16-map-live-tiles.png",
+    "17-map-order.png",
+    "18-home-compact-320.png",
+    "18-home-compact-440.png"
   ],
   "apiMode": "mocked; no live API writes"
 }

@@ -19,6 +19,8 @@ fs.mkdirSync(output, { recursive: true });
   ];
   const pending = { ...common, _id: 'pending-1', orderCode: 'AS-84921', status: 'PENDING', assignedTo: null, adminBonus: 0, kpiBonus: 0 };
   let walletFailure = false;
+  let availableOverride = null;
+  let tileFailure = false;
   let myOrdersFailure = false;
   let withdrawalCount = 0;
   let profileSaveCount = 0;
@@ -42,13 +44,13 @@ fs.mkdirSync(output, { recursive: true });
         data = driver;
       }
       else if (endpoint === '/api/auth/driver/status') { driver.isOnline = route.request().postDataJSON().isOnline; data = driver; }
-      else if (endpoint === '/api/orders/available') data = driver.isOnline && pending.status === 'PENDING' ? [pending] : [];
+      else if (endpoint === '/api/orders/available') data = driver.isOnline ? (availableOverride === null ? (pending.status === 'PENDING' ? [pending] : []) : availableOverride.filter(order => order.status === 'PENDING')) : [];
       else if (endpoint === '/api/orders/my') {
         if (myOrdersFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Lỗi tải đơn kiểm thử' }) });
         data = orders;
       } else if (/^\/api\/orders\/[^/]+(?:\/(accept|pickup|complete))?$/.test(endpoint)) {
         const [, , , id, action] = endpoint.split('/');
-        data = id === pending._id ? pending : orders.find(order => order._id === id);
+        data = id === pending._id ? pending : (orders.find(order => order._id === id) || availableOverride?.find(order => order._id === id));
         if (action === 'accept') { data.status = 'ACCEPTED'; data.assignedTo = driver._id; data.acceptedAt = new Date().toISOString(); orders.push(data); }
         if (action === 'pickup') { data.status = 'PICKED_UP'; data.pickedUpAt = new Date().toISOString(); }
         if (action === 'complete') { data.status = 'COMPLETED'; data.deliveredAt = new Date().toISOString(); }
@@ -72,6 +74,10 @@ fs.mkdirSync(output, { recursive: true });
       } else if (endpoint === '/api/announcements') data = [];
       else if (endpoint.startsWith('/api/config/')) data = { value: {} };
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    }
+    if (/^mt[0-3]\.google\.com$/.test(url.hostname) && endpoint.startsWith('/vt/')) {
+      if (tileFailure) return route.abort();
+      return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#eff4ff"/><path d="M0 128H256M128 0V256" stroke="#c4c5d7"/><text x="20" y="30" fill="#434655">QA tile (mock)</text></svg>' });
     }
     if (url.origin === new URL(base).origin) {
       if (process.env.QA_BASE_URL) return route.continue();
@@ -140,6 +146,66 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByText('AS-84921', { exact: true }).waitFor();
   await page.waitForTimeout(3100);
   await screenshot('01-home-online');
+  assert.equal(await page.locator('.driver-season, .driver-tet-banner, .lucide-settings').count(), 0);
+  const top = await page.locator('.driver-topline').boundingBox();
+  assert.ok(top.height <= 45, 'Compact header stays on one row');
+  assert.ok((await page.locator('.driver-home-orders').boundingBox()).height > 500, 'Orders receive the reclaimed space');
+  assert.ok(await page.locator('.driver-app-shell').evaluate(el => getComputedStyle(el, '::before').backgroundImage.includes('tet-driver-banner.png')));
+  const toolsBox = await page.locator('.driver-home-tools').boundingBox();
+  const incomeBox = await page.locator('.driver-income').boundingBox();
+  assert.ok(Math.abs(toolsBox.y - incomeBox.y) < 2 && Math.abs(toolsBox.height - incomeBox.height) < 2);
+  const scheduleBox = await page.getByRole('button', { name: 'Lịch ca', exact: true }).boundingBox();
+  const rainBox = await page.getByRole('button', { name: 'Báo mưa', exact: true }).boundingBox();
+  assert.ok(rainBox.y > scheduleBox.y && Math.abs(rainBox.x - scheduleBox.x) < 1);
+  await page.getByRole('button', { name: 'Báo mưa', exact: true }).click();
+  await page.getByRole('button', { name: 'Báo mưa ngay', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+
+  // Regression: clicking Map used to throw `orderCooldowns is not defined` and unmount #root.
+  availableOverride = [];
+  await go('/');
+  tileFailure = true;
+  await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+  await page.getByRole('alert').filter({ hasText: 'Không tải được nền bản đồ' }).waitFor();
+  tileFailure = false;
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.leaflet-tile-loaded').length > 0);
+  await page.getByRole('alert').filter({ hasText: 'Không tải được nền bản đồ' }).waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+    await page.getByRole('region', { name: 'Bản đồ đơn hàng' }).waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('.leaflet-tile-loaded').length > 0);
+    assert.ok((await page.locator('.driver-order-map').boundingBox()).height > 500);
+    assert.equal(await page.locator('.driver-nav a').count(), 4);
+    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  }
+  await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+
+  const mapOrder = { ...pending, _id: 'map-1', orderCode: 'MAP-1', pickupCoordinates: { lat: '10.03', lng: '105.77' } };
+  const freshMapOrder = { ...mapOrder, _id: 'map-2', orderCode: 'MAP-2', updatedAt: new Date().toISOString() };
+  availableOverride = [mapOrder, freshMapOrder, { ...pending, _id: 'bad-map-1', pickupCoordinates: { lat: 'invalid', lng: '105.77' } }, { ...pending, _id: 'bad-map-2', pickupCoordinates: { lat: 100, lng: 190 } }, { ...pending, _id: 'bad-map-3', pickupCoordinates: { lat: '', lng: '' } }];
+  await page.getByRole('button', { name: 'Làm mới đơn' }).click();
+  await page.getByText('2 ĐƠN QUANH BẠN').waitFor();
+  await page.getByText(/3 đơn chưa có tọa độ hợp lệ/).waitFor();
+  assert.equal(await page.locator('[class*="cluster-pin-"]').count(), 1);
+  await page.locator('[class*="cluster-pin-"]').click();
+  await page.getByText('Đơn 1/2').waitFor();
+  await page.getByRole('button', { name: 'Đơn tiếp theo' }).click();
+  await page.getByText('Đơn 2/2').waitFor();
+  assert.equal(await page.getByRole('button', { name: /ĐỌC ĐƠN HÀNG/ }).isDisabled(), true);
+  await page.getByRole('button', { name: '✅ NHẬN ĐƠN NÀY', exact: true }).waitFor({ timeout: 12000 });
+  await page.getByRole('button', { name: '✅ NHẬN ĐƠN NÀY', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  await page.getByText('1 ĐƠN QUANH BẠN').waitFor();
+  assert.equal(freshMapOrder.status, 'ACCEPTED');
+  await page.locator('[class*="cluster-pin-"]').click();
+  await page.getByText('#MAP-1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Đóng chi tiết trên bản đồ' }).click();
+  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  orders.splice(orders.findIndex(order => order._id === 'map-2'), 1);
+  availableOverride = null;
+
 
   await go('/my-orders');
   await page.getByRole('tab', { name: /Lịch sử/ }).waitFor();
@@ -246,12 +312,20 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByRole('alert').waitFor();
   myOrdersFailure = false;
 
-  for (const width of [320, 390, 768]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const width of [320, 390, 440, 768]) {
+    await page.setViewportSize({ width, height: width === 440 ? 956 : 844 });
     for (const route of ['/', '/my-orders', '/earnings', '/earnings?tab=wallet', '/profile', '/order/active-1']) {
       await go(route);
       const overflow = await page.evaluate(() => [...document.querySelectorAll('#root, #animated-page-scroll-container, .driver-content')].some(element => element.scrollWidth > element.clientWidth + 1));
       assert.equal(overflow, false, `Horizontal overflow: ${route} at ${width}`);
+      if (route === '/' && [320, 440].includes(width)) {
+        await screenshot(`18-home-compact-${width}`);
+        await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+        await page.getByRole('region', { name: 'Bản đồ đơn hàng' }).waitFor();
+        const bounds = await page.locator('.driver-order-map').boundingBox();
+        assert.ok(bounds.height > 400, 'Map retains room on small screens');
+        await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+      }
       if (route === '/profile' && width === 320) {
         await page.locator('.driver-tier-card').scrollIntoViewIfNeeded();
         await screenshot('14-profile-tier-320');
@@ -278,8 +352,8 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByRole('heading', { name: /6. Trung Tâm Hỗ Trợ/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.locator('.driver-privacy').evaluate(element => element.scrollTop > 0), 'Privacy policy can scroll to support details');
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  const result = { passed: true, viewportWidths: [320, 390, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'restored profile navigation / order statistics / all filter / revenue overview / contacts / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
-  result.checks.push('profile save payload / all fields / terms and support / logout and deletion cancel', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
+  const result = { passed: true, viewportWidths: [320, 390, 440, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'restored profile navigation / order statistics / all filter / revenue overview / contacts / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
+  result.checks.push('profile save payload / all fields / terms and support / logout and deletion cancel', 'compact header / stacked schedule and rain / shared Tet backdrop', 'map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
   fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   await browser.close();

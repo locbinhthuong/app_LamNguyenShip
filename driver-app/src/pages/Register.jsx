@@ -43,7 +43,7 @@ export default function Register() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-surface-50">
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-transparent">
       <div className="w-full max-w-sm bg-white p-6 rounded-2xl transition-all border border-surface-200">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center mb-4">

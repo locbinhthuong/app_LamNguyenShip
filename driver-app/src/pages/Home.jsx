@@ -5,7 +5,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import DriverProfileModal from '../components/DriverProfileModal';
 import WeeklyScheduleModal from '../components/WeeklyScheduleModal';
 import DriverOrderMap from '../components/DriverOrderMap';
-import { DriverHeader, DriverNav, TetBanner, OfflineCard } from '../components/DriverShell';
+import { DriverHeader, DriverNav, OfflineCard } from '../components/DriverShell';
 import DriverOrderSummary from '../components/DriverOrderSummary';
 import { getAvailableOrders, acceptOrder, pickedUpOrder, completeOrder, getMyOrders, updateMyProfile, getFullImageUrl, getDriverRevenue, updateDriverLocationApi, reportRain, getRainConfig } from '../services/api';
 import { Package, Bike, Key, Car, Building2, Landmark, Wrench, ShoppingCart, MapPin, Map, CheckCircle2, Gift, Home as HomeIcon, ClipboardList, Wallet, BarChart3, User, Flag, Navigation, Phone, MessageSquare, AlertCircle, RefreshCw, X, ShieldAlert, Inbox, Truck, Moon, Hourglass, CloudRain } from 'lucide-react';
@@ -13,6 +13,7 @@ import api from '../services/api';
 import { requestFirebaseToken } from '../utils/firebase';
 import { Capacitor } from '@capacitor/core';
 import { useGps } from '../context/GpsContext';
+import { useOrderCooldown } from '../utils/orderTiming';
 
 const STATUS_CONFIG = {
   ACCEPTED: { label: 'Đã nhận', color: 'bg-brand-500', textColor: 'text-brand-400' },
@@ -85,51 +86,11 @@ const getCardDriverReminder = (reminder) => {
     .trim();
 };
 
-const calcOrderCooldown = (ord) => {
-  if (!ord) return 0;
-  // Chỉ khi đơn đang ở trạng thái ĐƠN ƯU TIÊN (gán riêng trong pendingAssignTo / isVipAssigning) mới bỏ đếm 10s.
-  // Khi đơn đã chuyển thành ĐƠN TREO (pendingAssignTo rỗng) thì bắt buộc đếm 10s đồng đều cho TẤT CẢ tài xế (cả Fulltime & Part-time)!
-  if (
-    ord.isVipAssigning ||
-    (ord.pendingAssignTo && ord.pendingAssignTo.length > 0)
-  ) {
-    return 0;
-  }
-  const orderTime = new Date(ord.updatedAt || ord.createdAt).getTime();
-  let elapsedMs;
-  if (typeof ord.serverTime === 'number' && typeof ord._receivedPerfNow === 'number') {
-    const serverElapsedAtReceive = Math.max(0, ord.serverTime - orderTime);
-    const localElapsedSinceReceive = Math.max(0, performance.now() - ord._receivedPerfNow);
-    elapsedMs = serverElapsedAtReceive + localElapsedSinceReceive;
-  } else {
-    const currentServerTime = Date.now() + (window.serverTimeOffset || 0);
-    elapsedMs = Math.max(0, currentServerTime - orderTime);
-  }
-  const remainingMs = 10000 - elapsedMs;
-  if (remainingMs <= 0) return 0;
-  const secs = Math.ceil(remainingMs / 1000);
-  return secs > 10 ? 10 : secs;
-};
 
 function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
   const navigate = useNavigate();
 
-  const [cooldown, setCooldown] = useState(() => calcOrderCooldown(order, isFulltimeDriver));
-
-  useEffect(() => {
-    const initial = calcOrderCooldown(order, isFulltimeDriver);
-    setCooldown(initial);
-    if (initial <= 0) return;
-
-    const timer = setInterval(() => {
-      const next = calcOrderCooldown(order, isFulltimeDriver);
-      setCooldown(prev => (prev !== next ? next : prev));
-      if (next <= 0) {
-        clearInterval(timer);
-      }
-    }, 100);
-    return () => clearInterval(timer);
-  }, [order._id, order.updatedAt, order.createdAt, order.serverTime, order._receivedPerfNow, order.autoAssignNearest, order.isVipAssigning, order.pendingAssignTo, isFulltimeDriver]);
+  const cooldown = useOrderCooldown(order);
 
   const handleAccept = async () => {
     await onAccept(order._id);
@@ -992,14 +953,13 @@ export default function Home() {
 
       <DriverHeader onToggle={toggleOnline} busy={isOnlineToggling} statusLabel={driver?.idleLockedUntil && new Date(driver.idleLockedUntil).getTime() > Date.now() ? 'Đang khóa' : driver?.isOnline ? (gpsStatus === 'TRACKING' ? 'Đang nhận đơn' : gpsStatus === 'FINDING' ? 'Đang dò GPS' : 'Lỗi GPS') : 'Đang nghỉ'} />
       <div className="driver-home-overview">
-        <TetBanner />
         <div className="driver-home-stats">
           <button onClick={() => navigate('/my-orders?tab=history')}><small>Đã hoàn thành <CheckCircle2 size={14} /></small><strong>{dailyStats.orders}</strong> <span>hôm nay</span></button>
           <button className="driver-income" onClick={() => navigate('/earnings?tab=revenue')}><small>Thu nhập hôm nay <span>›</span></small><strong>{dailyStats.fee.toLocaleString('vi-VN')} đ</strong></button>
-        </div>
-        <div className="driver-home-tools">
-          <button onClick={() => setShowScheduleModal(true)}><ClipboardList size={14} />Lịch ca</button>
-          <button onClick={handleReportRain} disabled={!rainConfig.isEnabled && (reportingRain || rainReportedRecently)}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 5000).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
+          <div className="driver-home-tools">
+            <button onClick={() => setShowScheduleModal(true)}><ClipboardList size={14} />Lịch ca</button>
+            <button onClick={handleReportRain} disabled={!rainConfig.isEnabled && (reportingRain || rainReportedRecently)}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 5000).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
+          </div>
         </div>
       </div>
       <div className="driver-tabs" role="tablist" aria-label="Đơn hàng trang chủ">
@@ -1011,7 +971,7 @@ export default function Home() {
       {/* Swipeable Content Container - Khóa trục dọc/ngang độc lập, không xung đột 2 thanh cuộn */}
       <div 
         ref={scrollRef}
-        className="flex-1 min-h-0 w-full overflow-hidden relative mb-[84px]"
+        className="driver-home-orders flex-1 min-h-0 w-full overflow-hidden relative"
         onTouchStart={handleTabTouchStart}
         onTouchMove={handleTabTouchMove}
         onTouchEnd={handleTabTouchEnd}
@@ -1032,7 +992,7 @@ export default function Home() {
         <div
           className={`driver-tab-panel w-1/3 h-full shrink-0 ${
             viewMode === 'map' && driver?.isOnline
-              ? 'overflow-hidden p-0 relative'
+              ? 'driver-map-panel overflow-hidden p-0 relative'
               : 'overflow-y-auto overflow-x-hidden px-4 py-3'
           }`}
           style={viewMode === 'map' && driver?.isOnline ? { touchAction: 'none' } : { WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', touchAction: 'pan-y' }}
@@ -1048,7 +1008,6 @@ export default function Home() {
             <div className="w-full h-full relative no-swipe overflow-hidden">
               <DriverOrderMap
                 orders={availableOrders}
-                orderCooldowns={orderCooldowns}
                 driverCoords={currentCoords || (driver?.currentLocation?.lat ? { lat: Number(driver.currentLocation.lat), lng: Number(driver.currentLocation.lng) } : null)}
                 onAcceptOrder={(orderId) => {
                   driver?.isPriority5s ? handleAccept(orderId) : setConfirmAcceptOrder(orderId);

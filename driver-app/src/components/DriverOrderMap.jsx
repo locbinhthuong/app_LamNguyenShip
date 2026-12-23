@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useOrderCooldown } from '../utils/orderTiming';
+import { normalizeMapCoordinates } from '../utils/mapCoordinates';
 import { MapPin, Navigation, RefreshCw, X, Package, ShoppingCart, Bike, ChevronLeft, ChevronRight, ShieldAlert, CheckCircle, Flame } from 'lucide-react';
 
 function getDistanceKm(lat1, lon1, lat2, lon2) {
@@ -23,7 +25,6 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 
 export default function DriverOrderMap({ 
   orders = [], 
-  orderCooldowns = {},
   driverCoords = null, 
   onAcceptOrder = null, 
   onRefresh = null,
@@ -36,14 +37,18 @@ export default function DriverOrderMap({
   const driverMarkerRef = useRef(null);
 
   // Cụm điểm lấy đang được chọn & chỉ số đơn đang xem trong cụm
-  const [selectedCluster, setSelectedCluster] = useState(null);
+  const [selectedClusterId, setSelectedClusterId] = useState(null);
   const [activeOrderIdx, setActiveOrderIdx] = useState(0);
   const [acceptingId, setAcceptingId] = useState(null);
+  const [tileStatus, setTileStatus] = useState('loading');
+  const [tileRetry, setTileRetry] = useState(0);
+  const tileLayerRef = useRef(null);
+  const normalizedDriverCoords = useMemo(() => normalizeMapCoordinates(driverCoords), [driverCoords]);
 
   // Lọc chỉ những đơn có toạ độ điểm lấy hợp lệ
   const validOrders = useMemo(() => {
     return orders.filter(
-      o => o?.pickupCoordinates?.lat != null && o?.pickupCoordinates?.lng != null
+      o => normalizeMapCoordinates(o?.pickupCoordinates) !== null
     );
   }, [orders]);
 
@@ -76,9 +81,11 @@ export default function DriverOrderMap({
     return list;
   }, [validOrders]);
 
+  const selectedCluster = clusters.find(cluster => cluster.id === selectedClusterId) || null;
+
   // Tạo / Cập nhật marker vị trí của tài xế
   const updateDriverMarker = useCallback((coords) => {
-    if (!mapInstance.current || !coords?.lat || !coords?.lng) return;
+    if (!mapInstance.current || !coords) return;
 
     const latLng = [coords.lat, coords.lng];
 
@@ -102,7 +109,7 @@ export default function DriverOrderMap({
         iconAnchor: [22, 22]
       });
 
-      driverMarkerRef.current = L.marker(latLng, { icon, zIndexOffset: 1000 }).addTo(mapInstance.current);
+      driverMarkerRef.current = L.marker(latLng, { icon, zIndexOffset: 1000, interactive: false, keyboard: false }).addTo(mapInstance.current);
     } else {
       driverMarkerRef.current.setLatLng(latLng);
     }
@@ -185,7 +192,7 @@ export default function DriverOrderMap({
         const marker = L.marker([lat, lng], { icon: customIcon, zIndexOffset: isSelected ? 500 : 100 })
           .addTo(mapInstance.current)
           .on('click', () => {
-            setSelectedCluster(cluster);
+            setSelectedClusterId(cluster.id);
             setActiveOrderIdx(0);
             if (mapInstance.current) {
               mapInstance.current.panTo([lat, lng], { animate: true, duration: 0.4 });
@@ -205,8 +212,9 @@ export default function DriverOrderMap({
     if (!mapRef.current || mapInstance.current) return;
 
     // Chọn toạ độ khởi đầu
-    const defaultLat = driverCoords?.lat || (validOrders[0]?.pickupCoordinates?.lat) || 10.762622;
-    const defaultLng = driverCoords?.lng || (validOrders[0]?.pickupCoordinates?.lng) || 106.660172;
+    const initialCoords = normalizedDriverCoords || normalizeMapCoordinates(validOrders[0]?.pickupCoordinates) || { lat: 10.762622, lng: 106.660172 };
+    const defaultLat = initialCoords.lat;
+    const defaultLng = initialCoords.lng;
 
     const map = L.map(mapRef.current, {
       center: [defaultLat, defaultLng],
@@ -217,12 +225,21 @@ export default function DriverOrderMap({
 
     // Google Maps Tile Layer
     const subdomains = ['mt0', 'mt1', 'mt2', 'mt3'];
-    L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
+    const tiles = L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
       subdomains,
       attribution: '&copy; Google Maps',
       maxZoom: 21,
       maxNativeZoom: 20
-    }).addTo(map);
+    });
+    let loadedTiles = 0;
+    let failedTiles = 0;
+    const handleTileLoad = () => { loadedTiles++; setTileStatus('ready'); };
+    const handleTileError = () => { failedTiles++; };
+    const handleLoad = () => { if (failedTiles > 0 && loadedTiles === 0) setTileStatus('error'); };
+    tiles.on('loading', () => { loadedTiles = 0; failedTiles = 0; });
+    tiles.on('tileload', handleTileLoad).on('tileerror', handleTileError).on('load', handleLoad);
+    tiles.addTo(map);
+    tileLayerRef.current = tiles;
 
     mapInstance.current = map;
 
@@ -234,6 +251,10 @@ export default function DriverOrderMap({
 
     return () => {
       resizeObserver.disconnect();
+      tiles.off();
+      tileLayerRef.current = null;
+      markersRef.current = {};
+      driverMarkerRef.current = null;
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
@@ -241,18 +262,24 @@ export default function DriverOrderMap({
     };
   }, []);
 
+  useEffect(() => {
+    if (tileStatus !== 'loading') return;
+    const timer = setTimeout(() => setTileStatus('error'), 12000);
+    return () => clearTimeout(timer);
+  }, [tileStatus, tileRetry]);
+
   // Cập nhật marker khi dữ liệu thay đổi
   useEffect(() => {
-    if (driverCoords) {
-      updateDriverMarker(driverCoords);
+    if (normalizedDriverCoords) {
+      updateDriverMarker(normalizedDriverCoords);
     }
     updateOrderMarkers();
-  }, [driverCoords, clusters, updateDriverMarker, updateOrderMarkers]);
+  }, [normalizedDriverCoords, clusters, updateDriverMarker, updateOrderMarkers]);
 
   // Nút về vị trí của tôi
   const handlePanToDriver = () => {
-    if (mapInstance.current && driverCoords?.lat && driverCoords?.lng) {
-      mapInstance.current.setView([driverCoords.lat, driverCoords.lng], 16, { animate: true });
+    if (mapInstance.current && normalizedDriverCoords) {
+      mapInstance.current.setView([normalizedDriverCoords.lat, normalizedDriverCoords.lng], 16, { animate: true });
     }
   };
 
@@ -264,7 +291,7 @@ export default function DriverOrderMap({
       if (onAcceptOrder) {
         await onAcceptOrder(orderId);
       }
-      setSelectedCluster(null);
+      setSelectedClusterId(null);
     } catch (e) {
       console.error(e);
     } finally {
@@ -272,11 +299,14 @@ export default function DriverOrderMap({
     }
   };
 
-  // Đơn hiện tại đang xem trong cụm
-  const currentOrder = selectedCluster?.orders?.[activeOrderIdx] || selectedCluster?.orders?.[0] || null;
+  // Keep selection valid when a live update removes another order in the cluster.
+  const selectedOrderIdx = Math.min(activeOrderIdx, Math.max(0, (selectedCluster?.orders.length || 1) - 1));
+  const currentOrder = selectedCluster?.orders?.[selectedOrderIdx] || null;
+
+  const cooldown = useOrderCooldown(currentOrder);
 
   return (
-    <div className="relative w-full h-full flex flex-col overflow-hidden bg-surface-100 select-none">
+    <div className="driver-order-map relative w-full h-full flex flex-col overflow-hidden bg-surface-100 select-none">
       {/* HEADER BẢN ĐỒ (BỐ CỤC THOÁNG ĐÃNG, KHÔNG BỊ ĐÈ NHAU) */}
       <div className="absolute top-2 left-2 right-2 z-[400] flex items-center justify-between pointer-events-none">
         {/* Bên trái: Nút đóng & Badge tổng số đơn */}
@@ -317,9 +347,9 @@ export default function DriverOrderMap({
           <button
             type="button"
             onClick={handlePanToDriver}
-            disabled={!driverCoords}
+            disabled={!normalizedDriverCoords}
             className={`rounded-full w-9 h-9 shadow-sm border flex items-center justify-center transition active:scale-95 ${
-              driverCoords 
+              normalizedDriverCoords
                 ? 'bg-brand-600 text-white border-brand-500 hover:bg-brand-700'
                 : 'bg-white text-surface-400 border-surface-200 cursor-not-allowed'
             }`}
@@ -331,21 +361,27 @@ export default function DriverOrderMap({
       </div>
 
       {/* CONTAINER BẢN ĐỒ LEAFLET */}
-      <div ref={mapRef} className="w-full h-full z-0" />
+      <div ref={mapRef} className="w-full h-full z-0" role="region" aria-label="Bản đồ đơn hàng" />
+      {!selectedCluster && tileStatus !== 'ready' && <div className="driver-map-notice" role={tileStatus === 'error' ? 'alert' : 'status'}>
+        <p>{tileStatus === 'error' ? 'Không tải được nền bản đồ. Kiểm tra kết nối hoặc quay lại danh sách để nhận đơn.' : 'Đang tải nền bản đồ…'}</p>
+        {tileStatus === 'error' && <button onClick={() => { setTileStatus('loading'); setTileRetry(value => value + 1); tileLayerRef.current?.redraw(); }}>Thử lại</button>}
+      </div>}
+      {!selectedCluster && tileStatus === 'ready' && orders.length > validOrders.length && <div className="driver-map-notice" role="status"><p>{orders.length - validOrders.length} đơn chưa có tọa độ hợp lệ. Mở danh sách để xem đầy đủ.</p></div>}
 
       {/* MODAL CHI TIẾT ĐƠN HÀNG NẰM CHÍNH GIỮA MÀN HÌNH (KHÔNG BỊ CHE KHUẤT BỞI MENU ĐÁY) */}
       {selectedCluster && currentOrder && (
         <div 
           className="absolute inset-0 z-[600] flex items-center justify-center p-4 bg-surface-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedCluster(null);
+            if (e.target === e.currentTarget) setSelectedClusterId(null);
           }}
         >
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-surface-100 w-full max-w-sm space-y-3 relative animate-in zoom-in-95 duration-150 mx-auto">
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-surface-100 w-full max-w-sm max-h-full overflow-y-auto space-y-3 relative animate-in zoom-in-95 duration-150 mx-auto">
             {/* Nút đóng mini card */}
             <button
               type="button"
-              onClick={() => setSelectedCluster(null)}
+              onClick={() => setSelectedClusterId(null)}
+              aria-label="Đóng chi tiết trên bản đồ"
               className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-100 hover:bg-surface-200 active:bg-surface-300 text-surface-500 flex items-center justify-center text-sm font-bold transition shadow-xs"
             >
               ✕
@@ -373,19 +409,21 @@ export default function DriverOrderMap({
                 <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2 py-1 rounded-xl">
                   <button
                     type="button"
-                    disabled={activeOrderIdx === 0}
-                    onClick={() => setActiveOrderIdx(prev => Math.max(0, prev - 1))}
+                    aria-label="Đơn trước"
+                    disabled={selectedOrderIdx === 0}
+                    onClick={() => setActiveOrderIdx(Math.max(0, selectedOrderIdx - 1))}
                     className="w-6 h-6 rounded-lg bg-amber-100 hover:bg-amber-200 flex items-center justify-center text-amber-900 disabled:opacity-30 active:scale-95 transition"
                   >
                     <ChevronLeft size={16} />
                   </button>
                   <span className="text-[11px] font-black text-amber-900 font-mono">
-                    Đơn {activeOrderIdx + 1}/{selectedCluster.orders.length}
+                    Đơn {selectedOrderIdx + 1}/{selectedCluster.orders.length}
                   </span>
                   <button
                     type="button"
-                    disabled={activeOrderIdx === selectedCluster.orders.length - 1}
-                    onClick={() => setActiveOrderIdx(prev => Math.min(selectedCluster.orders.length - 1, prev + 1))}
+                    aria-label="Đơn tiếp theo"
+                    disabled={selectedOrderIdx === selectedCluster.orders.length - 1}
+                    onClick={() => setActiveOrderIdx(Math.min(selectedCluster.orders.length - 1, selectedOrderIdx + 1))}
                     className="w-6 h-6 rounded-lg bg-amber-100 hover:bg-amber-200 flex items-center justify-center text-amber-900 disabled:opacity-30 active:scale-95 transition"
                   >
                     <ChevronRight size={16} />
@@ -403,9 +441,9 @@ export default function DriverOrderMap({
                     <span className="text-[10px] font-black uppercase tracking-wider text-brand-600">
                       ĐIỂM LẤY HÀNG {selectedCluster.orders.length > 1 ? `(CÓ ${selectedCluster.orders.length} ĐƠN)` : ''}
                     </span>
-                    {driverCoords && selectedCluster.lat && (
+                    {normalizedDriverCoords && (
                       <span className="text-[10px] font-bold text-surface-600 bg-white px-2 py-0.5 rounded-lg border border-surface-200 shadow-2xs">
-                        {getDistanceKm(driverCoords.lat, driverCoords.lng, selectedCluster.lat, selectedCluster.lng)} từ bạn
+                        {getDistanceKm(normalizedDriverCoords.lat, normalizedDriverCoords.lng, selectedCluster.lat, selectedCluster.lng)} từ bạn
                       </span>
                     )}
                   </div>
@@ -452,7 +490,7 @@ export default function DriverOrderMap({
                 Chi tiết
               </button>
               {(() => {
-                const cd = orderCooldowns[currentOrder._id] !== undefined ? orderCooldowns[currentOrder._id] : 0;
+                const cd = cooldown;
                 const isCoolingDown = cd > 0;
                 return (
                   <button
