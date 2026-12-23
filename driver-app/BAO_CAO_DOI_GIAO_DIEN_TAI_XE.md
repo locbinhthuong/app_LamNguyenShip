@@ -4,7 +4,7 @@
 
 Đối chiếu 5 ảnh `screen.png` trong thư mục `stitch_ui_redesign_suggestions` và áp dụng vào app React hiện có tại `driver-app`. Nội dung HTML đi kèm chỉ được dùng làm tham chiếu thiết kế, không được coi là yêu cầu thực thi hoặc cấu hình nghiệp vụ.
 
-Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đối chiếu. Lần cập nhật mới nhất thu gọn trang chủ và sửa bản đồ theo ảnh phản hồi của người dùng. Theo yêu cầu tiếp theo, mở rộng bộ thiết kế của 5 ảnh sang toàn app, đặc biệt Doanh thu và Thông tin cá nhân. Giữ các màn, chức năng, trường nhập và quy tắc nghiệp vụ đã khôi phục. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
+Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đối chiếu. Bản `c5225bc` thu gọn trang chủ và sửa bản đồ. Lần cập nhật mới nhất gộp thông tin lặp trên chi tiết đơn và bỏ thanh hành động rỗng theo ảnh phản hồi của người dùng. Theo yêu cầu tiếp theo, mở rộng bộ thiết kế của 5 ảnh sang toàn app, đặc biệt Doanh thu và Thông tin cá nhân. Giữ các màn, chức năng, trường nhập và quy tắc nghiệp vụ đã khôi phục. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
 
 ## Thay đổi chung
 
@@ -29,7 +29,7 @@ Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đ�
 
 ## 2. Chi tiết đơn hàng
 
-**Giao diện:** tiêu đề/mã đơn/nguồn đơn gọn; trạng thái và khối phí giao hàng, COD ở trên; thẻ điểm lấy và điểm giao riêng; nút gọi/chỉ đường nằm trong từng thẻ; thanh hành động cố định phía trên điều hướng.
+**Giao diện:** một khối chi phí và thanh toán ở trên gồm phí/COD hoặc giá trị hàng theo dịch vụ, phụ phí, thưởng và tiền ứng/thu khách. Thẻ điểm lấy/giao có số điện thoại hiện ngay trong nút gọi và nút chỉ đường. Ghi chú chung chỉ hiện một lần trong thông tin chuyến; không dựng thẻ thông tin chuyến trống. Thanh hành động và điều hướng xếp liền nhau, chỉ dựng thanh hành động khi có nút hợp lệ; đơn hoàn thành/đã hủy không còn dải trắng rỗng.
 
 **Chức năng:**
 
@@ -39,7 +39,7 @@ Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đ�
 - Giữ cảnh báo trễ lấy/giao, tắt chuông và ghi lý do giao trễ.
 - Với đơn ghép: hiển thị các điểm giao, số liên hệ, COD, phí, tiền ứng/nhận từ shop và số tiền khách cần trả riêng từng điểm.
 - Với đơn hoàn thành: mở lại màn xác nhận hoàn thành.
-- Khôi phục thanh tiến trình nhận / lấy / hoàn thành, khung LIÊN HỆ GIAO NHẬN có số điện thoại đầy đủ, tên phân loại đặt xe / lái hộ / điều phối.
+- Giữ thanh tiến trình nhận / lấy / hoàn thành và tên phân loại đặt xe / lái hộ / điều phối. Gộp khung LIÊN HỆ GIAO NHẬN vào các thẻ điểm lấy/giao để mỗi số liên hệ không bị lặp; giữ số phụ và liên hệ khách điều phối nếu khác số điểm lấy.
 - Khôi phục thông tin người trả phí và phụ phí cồng kềnh trong thẻ lịch sử.
 
 ## 3. Màn hoàn thành đơn hàng
@@ -120,8 +120,9 @@ Bản khôi phục `15a2abe` và bản đồng bộ `4e223ea` là các mốc đ�
 - `npm run build`: thành công; có cảnh báo cơ sở dữ liệu Browserslist cũ, không chặn build.
 - Kiểm thử Chromium trên bản build thật với API giả lập, không đăng nhập tài khoản thật và không gửi thay đổi tới hệ thống sản xuất.
 - Kiểm tra các chiều rộng 320, 390, 440, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
-- Kiểm tra hồi quy: 4 mục điều hướng, vào hồ sơ/cấp bậc và form sửa hồ sơ, mở lịch ca, biểu đồ và 4 số đếm đơn, bộ lọc Tất cả, doanh thu mặc định, khung liên hệ và tiến trình giao hàng.
+- Kiểm tra hồi quy: 4 mục điều hướng, vào hồ sơ/cấp bậc và form sửa hồ sơ, mở lịch ca, biểu đồ và 4 số đếm đơn, bộ lọc Tất cả, doanh thu mặc định, số điện thoại trong thẻ địa chỉ và tiến trình giao hàng.
 - So với `15a2abe`, các thay đổi tập trung vào trình bày: class/style, phần đầu trang và điều hướng dùng chung. Các hàm xử lý nghiệp vụ được giữ nguyên. Kiểm thử thêm việc lưu hồ sơ và dữ liệu gửi, đầy đủ trường sửa/đăng ký, điều khoản/hỗ trợ, hủy đăng xuất/xóa tài khoản, PayOS lỗi chuyển sang phương án thủ công, gửi yêu cầu bù điểm đúng ngày/số tiền, và cuộn chính sách bảo mật.
+- Kiểm thử riêng việc gộp chi tiết: mỗi số gọi/phí/COD/ghi chú hiển thị một lần, giữ số phụ; tiền shop trả phí và trường hợp nhận tiền ngược từ shop; AloFood, mua hộ, đặt xe, giao dịch điều phối, phụ phí cồng kềnh/phụ thu; thanh hành động sát điều hướng và không xuất hiện với đơn hoàn thành/hủy.
 - Chưa kiểm chứng camera, GPS nền, cuộc gọi, mở ứng dụng Google Maps bên ngoài, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
 
 Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Kiểm tra tải nền bản đồ thực nằm ở [qa/map-network-results.json](qa/map-network-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
@@ -148,13 +149,15 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 | Trang chủ thu gọn | [Xem ảnh](qa/screenshots/15-home-compact.png) |
 | Bản đồ với nền Google thực | [Xem ảnh](qa/screenshots/16-map-live-tiles.png) |
 | Thẻ đơn trên bản đồ | [Xem ảnh](qa/screenshots/17-map-order.png) |
+| Chi tiết đơn hoàn thành đã gộp | [Xem ảnh](qa/screenshots/19-detail-completed-compact.png) |
+| Cuối trang chi tiết, không có thanh trắng | [Xem ảnh](qa/screenshots/20-detail-completed-bottom.png) |
 
 ## Các thành phần chính
 
 - `src/components/DriverShell.jsx`: đầu trang gọn, điều hướng và thẻ tạm nghỉ.
 - `src/components/DriverOrderSummary.jsx`: thẻ danh sách đơn/lịch sử.
 - `src/components/OrderStatistics.jsx`: khôi phục biểu đồ 7 ngày và thống kê ngày/tuần/tháng/năm từ bản cũ.
-- `src/components/OrderContacts.jsx`: khôi phục khung liên hệ giao nhận từ bản cũ.
+- `src/components/OrderPaymentSummary.jsx`: hiển thị chi phí, phụ phí, thưởng và số tiền cần ứng/thu một lần, giữ công thức đối soát hiện có.
 - `src/components/OrderStops.jsx`: địa chỉ, liên hệ, chỉ đường, đối soát từng điểm.
 - `src/components/OrderCompletion.jsx`: màn hoàn thành.
 - `src/components/DriverRewards.jsx`: số dư, mốc đơn, biến động ví.

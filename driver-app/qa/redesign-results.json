@@ -17,7 +17,8 @@
     "API error states",
     "horizontal overflow",
     "uncaught errors",
-    "restored profile navigation / order statistics / all filter / revenue overview / contacts / progress",
+    "profile navigation / order statistics / all filter / revenue overview / single contact actions / progress",
+    "deduplicated detail / visible phone numbers / single notes and fee summary / settlement variants / no empty footer / flush active actions",
     "profile save payload / all fields / terms and support / logout and deletion cancel",
     "compact header / stacked schedule and rain / shared Tet backdrop",
     "map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry",
@@ -47,7 +48,9 @@
     "16-map-live-tiles.png",
     "17-map-order.png",
     "18-home-compact-320.png",
-    "18-home-compact-440.png"
+    "18-home-compact-440.png",
+    "19-detail-completed-compact.png",
+    "20-detail-completed-bottom.png"
   ],
   "apiMode": "mocked; no live API writes"
 }

@@ -236,8 +236,15 @@ fs.mkdirSync(output, { recursive: true });
   const actionRect = await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).boundingBox();
   assert.ok(actionRect.y >= 0 && actionRect.y + actionRect.height < 844, 'Primary action stays within the viewport');
   assert.equal(await page.getByRole('region', { name: 'Tiến trình đơn hàng' }).count(), 1);
-  assert.equal(await page.getByText('LIÊN HỆ GIAO NHẬN', { exact: true }).count(), 1);
-  assert.ok(await page.locator('a[href="tel:0900000001"]').count() >= 2, 'Restore full contact panel as well as in-card call action');
+  assert.equal(await page.getByText('LIÊN HỆ GIAO NHẬN', { exact: true }).count(), 0);
+  assert.equal(await page.locator('a[href="tel:0900000001"]').count(), 1, 'Delivery phone has a single call action');
+  assert.equal(await page.locator('.driver-stop-phone').filter({ hasText: '0900000001' }).count(), 1, 'Phone number stays visible');
+  assert.equal(await page.getByText('Phí giao hàng', { exact: true }).count(), 1);
+  assert.equal(await page.getByText('Thu hộ (COD)', { exact: true }).count(), 1);
+  assert.equal(await page.getByText(common.note, { exact: true }).count(), 1);
+  const activeBar = await page.locator('.driver-detail-actions').boundingBox();
+  const activeNav = await page.locator('.driver-nav').boundingBox();
+  assert.ok(Math.abs(activeBar.y + activeBar.height - activeNav.y) <= 1, 'Action bar sits flush with navigation');
   await screenshot('02-order-detail');
   await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
   await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
@@ -248,6 +255,14 @@ fs.mkdirSync(output, { recursive: true });
   await screenshot('03-order-completed');
   await page.getByRole('button', { name: 'Xem lại chi tiết đơn' }).click();
   await page.getByRole('button', { name: 'Xem xác nhận hoàn thành' }).waitFor();
+  assert.equal(await page.locator('.driver-detail-actions').count(), 0, 'No empty white action bar on a completed order');
+  await page.getByText('Cập nhật thành công!', { exact: true }).waitFor({ state: 'hidden' });
+  await screenshot('19-detail-completed-compact');
+  await page.locator('#animated-page-scroll-container').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const finishedNav = await page.locator('.driver-nav').boundingBox();
+  const finishedFooter = await page.locator('.driver-detail-footer').boundingBox();
+  assert.ok(Math.abs(finishedFooter.height - finishedNav.height) <= 1, 'Read-only footer contains only navigation');
+  await screenshot('20-detail-completed-bottom');
 
   await go('/earnings');
   await page.getByRole('heading', { name: 'THỐNG KÊ DOANH THU' }).waitFor();
@@ -302,6 +317,31 @@ fs.mkdirSync(output, { recursive: true });
   assert.ok((await settlements.nth(0).innerText()).includes('75.000 đ'), 'Sender-paid batch advance');
   assert.ok((await settlements.nth(1).innerText()).includes('230.000 đ'), 'Receiver-paid batch collection');
 
+  // Distinct payment/contact cases must survive consolidation of the duplicated cards.
+  const detailCases = [
+    { id: 'sender-fee', serviceType: 'GIAO_HANG', feePaidBy: 'SENDER', deliveryFee: 30000, codAmount: 20000, adminBonus: 0, kpiBonus: 0, items: [], note: '', expected: ['Tài xế thu từ shop', '10.000 đ', '20.000 đ'] },
+    { id: 'food-fee', serviceType: 'ALOFOOD', deliveryFee: 30000, codAmount: 0, alofoodDetails: { foodTotal: 120000, cartItems: [{ name: 'Món kiểm thử', quantity: 2, price: 60000 }] }, expected: ['Tiền đồ ăn (khách trả)', '120.000 đ', '150.000 đ'] },
+    { id: 'purchase-fee', serviceType: 'MUA_HO', deliveryFee: 35000, purchaseDetails: { estimatedTotal: 80000 }, receiverPhone2: '0900000003', expected: ['Giá trị hàng hóa (tạm ứng)', '80.000 đ', 'Đã cộng phí mua hộ: 5.000 đ'] },
+    { id: 'ride-fee', serviceType: 'DAT_XE', subServiceType: 'LAI_HO_OTO', deliveryFee: 100000, codAmount: 0, rideDetails: { surcharge: 20000, vehicleClass: '7 chỗ' }, expected: ['Cước xe', '120.000 đ', 'Đã cộng phí phụ/lái hộ: 20.000 đ'] },
+    { id: 'dispatch-fee', serviceType: 'DIEU_PHOI', subServiceType: 'NAP_TIEN', deliveryFee: 30000, codAmount: 0, financialDetails: { bankName: 'Ngân hàng kiểm thử', bankAccount: '123456789', transactionAmount: 200000 }, expected: ['Phí thợ', '30.000 đ'] },
+    { id: 'extras-fee', serviceType: 'GIAO_HANG', deliveryFee: 30000, codAmount: 350000, packageDetails: { bulkyFee: 10000, weight: 3, isFragile: true }, extraSurcharge: 5000, expected: ['45.000 đ', '395.000 đ', 'Đã cộng phí cồng kềnh: 10.000 đ', 'Đã cộng phụ thu thêm: 5.000 đ'] },
+  ];
+  for (const item of detailCases) {
+    orders.push({ ...common, ...item, _id: item.id, status: 'COMPLETED', assignedTo: driver._id });
+    await go('/order/' + item.id);
+    const payment = page.getByRole('region', { name: 'Chi phí và thanh toán' });
+    for (const text of item.expected) assert.ok((await payment.innerText()).includes(text), `${item.id}: ${text}`);
+    assert.equal(await page.locator('.driver-detail-actions').count(), 0);
+    if (item.id === 'purchase-fee') assert.equal(await page.locator('a[href="tel:0900000003"]').count(), 1);
+    if (item.id === 'dispatch-fee') {
+      assert.equal(await page.locator('a[href="tel:0900000000"]').count(), 1);
+      await page.getByText('Ngân hàng kiểm thử', { exact: true }).waitFor();
+    }
+    if (item.id === 'sender-fee') assert.equal(await page.getByText('THÔNG TIN CHUYẾN', { exact: true }).count(), 0, 'Do not show an empty trip card');
+  }
+  await go('/order/cancelled-1');
+  assert.equal(await page.locator('.driver-detail-actions').count(), 0);
+
   walletFailure = true;
   await go('/earnings?tab=wallet');
   await page.getByRole('alert').waitFor();
@@ -352,8 +392,8 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByRole('heading', { name: /6. Trung Tâm Hỗ Trợ/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.locator('.driver-privacy').evaluate(element => element.scrollTop > 0), 'Privacy policy can scroll to support details');
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  const result = { passed: true, viewportWidths: [320, 390, 440, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'restored profile navigation / order statistics / all filter / revenue overview / contacts / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
-  result.checks.push('profile save payload / all fields / terms and support / logout and deletion cancel', 'compact header / stacked schedule and rain / shared Tet backdrop', 'map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
+  const result = { passed: true, viewportWidths: [320, 390, 440, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'profile navigation / order statistics / all filter / revenue overview / single contact actions / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
+  result.checks.push('deduplicated detail / visible phone numbers / single notes and fee summary / settlement variants / no empty footer / flush active actions', 'profile save payload / all fields / terms and support / logout and deletion cancel', 'compact header / stacked schedule and rain / shared Tet backdrop', 'map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
   fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   await browser.close();

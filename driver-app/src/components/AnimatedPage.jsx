@@ -110,7 +110,7 @@ export default function AnimatedPage({ children, direction = 1 }) {
       ) : (
         <div
           id="animated-page-scroll-container"
-          className="w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar pb-24 bg-transparent"
+          className={`w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar bg-transparent ${location.pathname.startsWith('/order/') ? '' : 'pb-24'}`}
           style={{ WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', touchAction: 'pan-y' }}
         >
           {children}

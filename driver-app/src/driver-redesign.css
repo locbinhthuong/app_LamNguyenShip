@@ -141,9 +141,12 @@
 .driver-stop-settlement > div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; margin: 5px 0; }
 .driver-stop-settlement dd { font-weight: 650; white-space: nowrap; }
 .driver-stop-settlement > div:last-child { color: #aa3900; font-weight: 700; }
-.driver-detail-actions { position: fixed; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 10px 16px; background: #f8f9ff; border-top: 1px solid #e0e1ef; }
+.driver-detail-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; }
+.driver-detail-footer .driver-nav { position: static; }
+.driver-detail-actions { padding: 10px 16px; background: #f8f9ff; border-top: 1px solid #e0e1ef; }
 .driver-detail-actions > div { max-width: 544px; margin: auto; }
-.driver-detail { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+.driver-detail { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.driver-detail.has-actions { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
 .driver-redesign :is(.btn-primary, .btn-success, .btn-warning) { background: #aa3900; color: #fefeff; border-radius: 12px; }
 .driver-success { text-align: center; padding: 24px 16px; }
 .driver-success-icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: #d9fce7; color: #155532; margin-bottom: 12px; flex-shrink: 0; }
@@ -229,3 +232,21 @@ body { color: var(--driver-ink); background: var(--driver-bg); }
 .driver-map-notice { position: absolute; bottom: 22px; left: 12px; right: 12px; z-index: 400; display: flex; align-items: center; gap: 8px; background: #fefeff; border: 1px solid #c4c5d7; border-radius: 12px; padding: 10px 12px; color: #434655; font-size: 12px; }
 .driver-map-notice p { flex: 1; }
 .driver-map-notice button { color: #aa3900; font-weight: 700; min-height: 36px; }
+
+.driver-stop-phone > span { display: flex; flex-direction: column; gap: 2px; }
+.driver-stop-phone small { font-size: 12px; color: var(--driver-accent); font-variant-numeric: tabular-nums; }
+.driver-fee-summary dl.driver-fee-single { grid-template-columns: 1fr; }
+.driver-fee-summary dl.driver-fee-single dd { color: var(--driver-green); }
+.driver-fee-notes { padding: 0; margin: 8px 0 0; color: var(--driver-muted); font-size: 12px; }
+.driver-fee-notes:empty { display: none; }
+.driver-fee-notes li + li { margin-top: 4px; }
+.driver-payment-bonuses { border-top: 1px solid var(--driver-line); margin-top: 12px; padding-top: 10px; }
+.driver-payment-bonuses p, .driver-payment-settlement > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; }
+.driver-payment-bonuses p + p { margin-top: 6px; }
+.driver-payment-bonuses strong { color: var(--driver-green); white-space: nowrap; }
+.driver-payment-settlement { border-top: 1px solid var(--driver-line); padding-top: 12px; margin-top: 12px; }
+.driver-payment-settlement strong { flex-shrink: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.driver-payment-settlement .driver-customer-total { background: var(--driver-soft); border-radius: 10px; padding: 10px; margin-top: 10px; flex-wrap: wrap; }
+.driver-customer-total > span { font-weight: 650; }
+.driver-customer-total small { display: block; color: var(--driver-muted); font-size: 10px; font-weight: 400; margin-top: 2px; }
+.driver-customer-total strong { font-size: 21px; color: var(--driver-accent); margin-left: auto; }

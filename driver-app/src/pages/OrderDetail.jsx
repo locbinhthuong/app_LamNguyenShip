@@ -6,8 +6,8 @@ import ConfirmModal from '../components/ConfirmModal';
 import { DriverNav } from '../components/DriverShell';
 import OrderCompletion from '../components/OrderCompletion';
 import OrderStops from '../components/OrderStops';
-import OrderContacts from '../components/OrderContacts';
-import { money, orderCode, orderFee, orderBonus, orderStatus, orderSource, serviceLabel } from '../utils/orderPresentation';
+import OrderPaymentSummary from '../components/OrderPaymentSummary';
+import { orderCode, orderSource } from '../utils/orderPresentation';
 import { Package, Bike, Wrench, ShoppingCart, MapPin, CheckCircle2, Gift, Phone, Map, Car, Key, Building2, Zap, Droplet, Wallet, Diamond, Trophy, Scale, AlertTriangle, ArrowLeft, RefreshCw, FileText, DollarSign } from 'lucide-react';
 
 // Bật UI cảnh báo thời gian đi đơn (15p lấy hàng / 35p giao hàng) trên App Tài xế
@@ -485,10 +485,17 @@ export default function OrderDetail() {
   const showPickupWarning = SHOW_ORDER_SLA_WARNING && order.status === 'ACCEPTED' && (order.isLatePickup || elapsedPickupMins >= 15);
   const showDeliveryWarning = SHOW_ORDER_SLA_WARNING && (order.status === 'PICKED_UP' || order.status === 'DELIVERING') && (order.isLateDelivery || elapsedDeliveryMins >= 35);
 
+  const actionButton = getActionButton();
+  const hasTripInfo = Boolean(order.note ||
+    (order.serviceType === 'GIAO_HANG' && (order.items?.length || order.packageDetails?.weight || order.packageDetails?.isFragile)) ||
+    order.serviceType === 'MUA_HO' || order.serviceType === 'DIEU_PHOI' ||
+    (order.serviceType === 'ALOFOOD' && order.alofoodDetails) ||
+    (order.serviceType === 'DAT_XE' && order.rideDetails));
+
   return (
-    <div 
+    <div
       ref={detailContainerRef}
-      className="driver-redesign driver-detail min-h-screen pb-44"
+      className={`driver-redesign driver-detail min-h-screen ${actionButton ? 'has-actions' : ''}`}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -511,13 +518,7 @@ export default function OrderDetail() {
         {currentStep >= 0 && <section className="driver-card" aria-label="Tiến trình đơn hàng">
           <ol className="driver-order-progress">{STATUS_STEPS.map((step, index) => <li key={step} className={index <= currentStep ? 'is-complete' : ''} aria-current={index === currentStep ? 'step' : undefined}><span /><small>{STATUS_LABELS[step]}</small></li>)}</ol>
         </section>}
-        <section className="driver-card driver-fee-summary">
-          <div className="driver-section-heading"><span className={`driver-badge status-${order.status.toLowerCase()}`}>{orderStatus[order.status] || order.status}</span><span>{serviceLabel(order)}</span></div>
-          <dl><div><dt>Phí giao hàng</dt><dd>{orderFee(order) > 0 ? money(orderFee(order)) : 'Thỏa thuận'}</dd></div><div><dt>Thu hộ (COD)</dt><dd>{money(order.codAmount)}</dd></div></dl>
-          {orderBonus(order) > 0 && <div className="driver-bonus-note"><Gift size={17} /><span>Thưởng đơn hàng</span><strong>+{money(orderBonus(order))}</strong></div>}
-          {!['DAT_XE', 'DIEU_PHOI', 'DON_GHEP'].includes(order.serviceType) && <p className="driver-help">{order.feePaidBy === 'SENDER' ? 'Shop trả phí giao hàng' : 'Khách trả phí giao hàng'}</p>}
-          {order.status === 'COMPLETED' && <button className="driver-secondary w-full mt-3" onClick={() => setShowCompletion(true)}>Xem xác nhận hoàn thành</button>}
-        </section>
+        <OrderPaymentSummary order={order} onViewCompletion={() => setShowCompletion(true)} />
         {/* CẢNH BÁO GIAI ĐOẠN 1: QUÁ 15 PHÚT CHƯA BẤM ĐÃ LẤY HÀNG */}
         {showPickupWarning && (
           <div className="bg-amber-50 rounded-2xl p-4 border-2 border-amber-400 shadow-sm">
@@ -648,10 +649,9 @@ export default function OrderDetail() {
         )}
 
         <OrderStops order={order} />
-        <OrderContacts order={order} />
 
-        {/* Order Info */}
-        <div className="card">
+        {/* Keep service-specific details and the order note once. */}
+        {hasTripInfo && <div className="card">
           <p className="text-xs text-surface-500 mb-2 font-bold uppercase">THÔNG TIN CHUYẾN</p>
           
           {/* GIAO_HANG INFO */}
@@ -710,11 +710,6 @@ export default function OrderDetail() {
                  </div>
                ) : <p className="text-surface-800 text-sm mb-2 italic">Không tìm thấy danh sách món.</p>}
                
-               {/* Note about shop paying */}
-               <div className="mt-3 p-2 bg-surface-50 border border-surface-200 rounded-lg flex items-center gap-2">
-                 <Wallet size={16} className="text-brand-500 shrink-0"/>
-                 <p className="text-[11px] text-brand-800 font-medium">Bạn cần ứng trước <b>{order.alofoodDetails.foodTotal?.toLocaleString()}đ</b> cho Quán. Khách sẽ thanh toán lại khi nhận hàng.</p>
-               </div>
              </div>
           )}
 
@@ -773,152 +768,7 @@ export default function OrderDetail() {
             </div>
           )}
 
-          {/* BLOCK THANH TOÁN (GỘP CHUNG THÀNH GRID 2 CỘT TỰ ĐỘNG) */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
-            
-            {/* Cột 1: Tiền Phí/Cước */}
-            <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
-               <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
-               <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">
-                 {order.serviceType === 'DAT_XE' ? 'Cước xe' : order.serviceType === 'DIEU_PHOI' ? 'Phí thợ' : 'Phí giao hàng'}
-               </p>
-               <div className="flex flex-col relative z-10">
-                  {order.deliveryFee > 0 ? (
-                    <div className="flex flex-col items-start">
-                      <p className="text-green-600 font-black text-xl sm:text-2xl ">{((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</p>
-                      {order.serviceType !== 'DON_GHEP' && order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && (
-                        <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 mt-0.5 rounded font-bold">{order.feePaidBy === 'SENDER' ? 'Shop trả ship' : 'Khách trả ship'}</span>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="text-green-600 font-black text-lg sm:text-xl ">Thỏa Thuận</p>
-                 )}
-                 {order.serviceType === 'MUA_HO' && (
-                   <p className="text-[10px] text-emerald-700 font-bold mt-1 bg-emerald-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-emerald-200">
-                     ( đã cộng phí mua hộ: 5.000đ )
-                   </p>
-                 )}
-                 {order.packageDetails?.bulkyFee > 0 && (
-                   <p className="text-[10px] text-orange-600 font-bold mt-1 bg-orange-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-orange-100">
-                     ( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )
-                   </p>
-                 )}
-                 {order.rideDetails?.surcharge > 0 && (
-                   <p className="text-[10px] text-brand-600 font-bold mt-1 bg-surface-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-surface-200">
-                     ( đã cộng phí phụ/lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )
-                   </p>
-                 )}
-                 {order.extraSurcharge > 0 && (
-                   <p className="text-[10px] text-red-600 font-bold mt-1 bg-red-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-red-100">
-                     ( đã cộng phụ thu thêm: {order.extraSurcharge.toLocaleString()}đ )
-                   </p>
-                 )}
-               </div>
-            </div>
-            
-            {/* Cột 2: Thu Hộ (Giao Hàng/Đơn Ghép) */}
-            {order.serviceType === 'DON_GHEP' ? (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
-                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
-                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Tổng tiền ứng Shop</p>
-                <p className="text-brand-600 font-black text-xl sm:text-2xl relative z-10">
-                   {(() => {
-                     let totalAdvance = 0;
-                     order.batchedDeliveries?.forEach(d => {
-                       const pointShipFee = (d.fee || 0) + (d.extraSurcharge || 0);
-                       const shopAdvance = d.feePaidBy === 'SENDER' ? ((d.codAmount || 0) - pointShipFee) : (d.codAmount || 0);
-                       totalAdvance += shopAdvance;
-                     });
-                     return `${totalAdvance.toLocaleString()}đ`;
-                   })()}
-                </p>
-              </div>
-            ) : (order.serviceType === 'GIAO_HANG' || order.serviceType === 'ALOFOOD') && (order.codAmount > 0 || order.codAmount === 0) && (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
-                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Diamond size={80}/></div>
-                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">{order.serviceType === 'ALOFOOD' ? 'Tiền đồ ăn (Khách trả)' : 'Cần Thu hộ COD'}</p>
-                <p className="text-brand-600 font-black text-xl sm:text-2xl  relative z-10">{order.serviceType === 'ALOFOOD' ? (order.alofoodDetails?.foodTotal || 0).toLocaleString() + 'đ' : (order.codAmount?.toLocaleString() || 0) + 'đ'}</p>
-              </div>
-            )}
-
-            {/* Cột 2: Tiền Hàng Dự Kiến (Mua Hộ) */}
-            {order.serviceType === 'MUA_HO' && (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
-                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><ShoppingCart size={80}/></div>
-                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Giá trị hàng hóa (Tạm ứng)</p>
-                <p className="text-orange-600 font-black text-xl sm:text-2xl  relative z-10">
-                  {order.purchaseDetails?.estimatedTotal ? `${order.purchaseDetails.estimatedTotal.toLocaleString()}đ` : 'Thỏa thuận'}
-                </p>
-              </div>
-            )}
-
-            {/* Cột 3: BLOCK THƯỞNG VÍ (Nằm chung Grid) */}
-            {order.adminBonus > 0 && (
-               <div className="bg-surface-50 rounded-xl p-3 flex flex-col justify-center border border-surface-200 relative overflow-hidden group">
-                 <div className="absolute -right-3 -top-1 text-surface-200 opacity-50 group-hover:scale-110 transition-transform"><Gift size={80}/></div>
-                 <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Thưởng Độc quyền</p>
-                 <p className="text-surface-700 font-black text-xl sm:text-2xl  relative z-10">+{order.adminBonus?.toLocaleString()}đ</p>
-               </div>
-            )}
-
-            {/* Cột 4: BLOCK THƯỞNG KPI HẰNG NGÀY (Nằm chung Grid) */}
-            {order.kpiBonus > 0 && (
-               <div className={`rounded-xl p-3 flex flex-col justify-center border relative overflow-hidden group ${order.isExpectedKpi ? 'bg-surface-50 border-surface-200 border-dashed' : 'bg-surface-50 border-surface-200'}`}>
-                 <div className={`absolute -right-3 -top-1 text-surface-200 opacity-50 group-hover:scale-110 transition-transform ${order.isExpectedKpi ? 'grayscale opacity-20' : ''}`}><Trophy size={80}/></div>
-                 <p className={`${order.isExpectedKpi ? 'text-surface-500' : 'text-surface-600'} text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1`}>
-                   {order.isExpectedKpi ? 'DỰ KIẾN (NẾU HOÀN THÀNH)' : 'Thưởng hiệu suất đơn hàng'}
-                 </p>
-                 <p className={`${order.isExpectedKpi ? 'text-surface-600' : 'text-surface-800'} font-black text-xl sm:text-2xl  relative z-10`}>+{order.kpiBonus?.toLocaleString()}đ</p>
-               </div>
-            )}
-          </div>
-
-          {/* BLOCK TỔNG KẾT RÕ RÀNG CHO GIAO_HANG & ALOFOOD */}
-          {(order.serviceType === 'GIAO_HANG' || order.serviceType === 'ALOFOOD') && (
-            <div className="mt-4">
-              {(() => {
-                const totalShipFee = (order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.financialDetails?.surcharge || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0);
-                
-                let shopAmount = 0;
-                let customerAmount = 0;
-                
-                if (order.serviceType === 'ALOFOOD') {
-                  shopAmount = order.alofoodDetails?.foodTotal || 0; // Tài xế ứng tiền món ăn
-                  customerAmount = shopAmount + totalShipFee; // Khách trả món ăn + ship
-                } else {
-                  shopAmount = order.feePaidBy === 'SENDER' ? ((order.codAmount || 0) - totalShipFee) : (order.codAmount || 0);
-                  customerAmount = order.feePaidBy === 'SENDER' ? (order.codAmount || 0) : ((order.codAmount || 0) + totalShipFee);
-                }
-                
-                return (
-                  <div className="flex flex-col gap-3 mt-4">
-                     <div className="flex justify-between items-center bg-white p-3.5 rounded-xl border border-surface-200">
-                       <span className="text-[11px] text-surface-500 font-bold uppercase flex items-center gap-1">
-                         <Wallet size={14} /> 
-                         {order.serviceType === 'ALOFOOD' ? 'TÀI XẾ CẦN ỨNG CHO QUÁN' : (shopAmount > 0 ? 'TÀI XẾ ỨNG CHO SHOP' : shopAmount < 0 ? 'TÀI XẾ THU TỪ SHOP' : 'KHÔNG ỨNG/THU Ở SHOP')}
-                       </span>
-                       <span className="font-black text-xl text-surface-700">
-                         {shopAmount === 0 ? '0đ' : `${Math.abs(shopAmount).toLocaleString()}đ`}
-                       </span>
-                     </div>
-
-                     <div className="flex justify-between items-end bg-red-50 p-4 rounded-xl border-2 border-red-200">
-                       <div className="flex flex-col">
-                         <span className="text-xs text-red-600 font-bold uppercase">TỔNG THU CỦA KHÁCH</span>
-                         <span className="text-[10px] text-red-500 italic">
-                           {order.serviceType === 'ALOFOOD' ? '(Bao gồm Tiền Đồ Ăn + Phí Ship)' : (order.feePaidBy === 'SENDER' ? '(Chỉ thu COD vì Shop đã trả ship)' : '(Đã bao gồm Tiền Ship + COD)')}
-                         </span>
-                       </div>
-                       <span className="font-black text-3xl text-red-600">
-                         {customerAmount.toLocaleString()}đ
-                       </span>
-                     </div>
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-        </div>
+        </div>}
 
         {/* Timeline */}
         {order.acceptedAt && (
@@ -959,8 +809,10 @@ export default function OrderDetail() {
         )}
       </div>
 
-      <div className="driver-detail-actions"><div>{getActionButton()}</div></div>
-      <DriverNav active="/my-orders" />
+      <div className="driver-detail-footer">
+        {actionButton && <div className="driver-detail-actions"><div>{actionButton}</div></div>}
+        <DriverNav active="/my-orders" />
+      </div>
 
       <ConfirmModal 
         isOpen={confirmAccept}
