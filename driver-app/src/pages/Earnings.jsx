@@ -27,7 +27,7 @@ export default function Earnings() {
     recentOrders: []
   });
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'revenue' ? 'revenue' : 'wallet';
+  const activeTab = searchParams.get('tab') === 'wallet' ? 'wallet' : 'revenue';
   const setActiveTab = tab => setSearchParams({ tab }, { replace: true });
   const [walletError, setWalletError] = useState(''); // 'revenue' | 'wallet' | 'rank'
   const [showBalance, setShowBalance] = useState(false);
@@ -230,13 +230,48 @@ export default function Earnings() {
   }, [fetchEarnings, loadProfile]);
 
   return (
-    <div className="driver-redesign min-h-screen">
-      <DriverHeader />
-      <main className="driver-content">
-        <div className="driver-tabs" role="tablist" aria-label="Điểm thưởng và đối soát">
-          <button role="tab" aria-selected={activeTab === 'wallet'} onClick={() => setActiveTab('wallet')}><Wallet size={16} />Điểm thưởng</button>
-          <button role="tab" aria-selected={activeTab === 'revenue'} onClick={() => setActiveTab('revenue')}><BarChart3 size={16} />Thu nhập & bù điểm</button>
+    <div className={activeTab === 'wallet' ? 'driver-redesign min-h-screen' : 'min-h-screen bg-white pb-24 sm:pb-28'}>
+      {activeTab === 'revenue' ? <>
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-500 to-sky-400 p-6 safe-pt text-center shadow-lg relative overflow-hidden">
+        <div className="absolute -right-4 -top-8 text-sky-300/30 h-32 w-32">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
         </div>
+        <div className="flex items-center justify-center gap-2 relative z-10">
+          <h1 className="text-sm font-bold text-white uppercase tracking-widest ">THỐNG KÊ DOANH THU</h1>
+        </div>
+        <p className="mt-1 text-4xl font-black text-white relative z-10 ">
+          {formatCurrency(stats.dailyFee)}
+        </p>
+
+        {/* TABS SWITCHER */}
+        <div className="flex bg-white/20 p-1 rounded-xl w-full max-w-md mx-auto mt-6 relative z-10 justify-between gap-1 overflow-x-auto">
+           <button
+             onClick={() => setActiveTab('revenue')}
+             className={`flex-1 py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${activeTab === 'revenue' ? 'bg-white text-blue-600 shadow-md' : 'text-white/80 hover:text-white'}`}
+           >
+             <BarChart3 size={16} /> Doanh Thu
+           </button>
+           <button
+             onClick={() => setActiveTab('wallet')}
+             className={`flex-1 py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${activeTab === 'wallet' ? 'bg-white text-emerald-600 shadow-md' : 'text-white/80 hover:text-white'}`}
+           >
+             <Building2 size={16} /> Tài Khoản
+           </button>
+        </div>
+      </div>
+      </> : <>
+        <DriverHeader />
+        <div className="driver-content pb-0">
+          <div className="driver-tabs" role="tablist" aria-label="Doanh thu và tài khoản">
+            <button role="tab" aria-selected={false} onClick={() => setActiveTab('revenue')}><BarChart3 size={16} />Doanh thu</button>
+            <button role="tab" aria-selected={true} onClick={() => setActiveTab('wallet')}><Wallet size={16} />Tài khoản · Điểm thưởng</button>
+          </div>
+        </div>
+      </>}
+      <main className="driver-content">
         {/* ===================== TAB 1: BÁO CÁO DOANH THU & NỢ ===================== */}
         {activeTab === 'revenue' && (
           <div className="animate-in fade-in slide-in-from-left-4 duration-300">
@@ -328,7 +363,7 @@ export default function Earnings() {
                      </div>
                    </div>
                    
-                   <button 
+                   <button
                      onClick={() => {
                         setSelectedDebt(debt);
                         setQrImageLoaded(false);
@@ -346,7 +381,7 @@ export default function Earnings() {
             {/* Chi tiết từng ngày - Lịch sử cấn nợ (Công nợ theo dòng thời gian) */}
             <div className="flex justify-between items-center mt-6 mb-3 px-1">
               <h2 className="text-slate-800 font-bold">Lịch Sử Bù Điểm</h2>
-              <button 
+              <button
                 onClick={fetchEarnings} 
                 className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-colors"
               >
@@ -520,8 +555,8 @@ export default function Earnings() {
       {showWithdrawModal && activeTab === 'wallet' && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
            <form onSubmit={handleWithdrawSubmit} className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-              <div className="bg-[#aa3900] p-4 flex justify-between items-center text-white">
-                  <h3 className="font-bold text-lg">Rút tiền về ngân hàng</h3>
+              <div className="bg-emerald-500 p-4 flex justify-between items-center text-white">
+                  <h3 className="font-bold text-lg">Yêu Cầu Đổi Điểm</h3>
                   <button type="button" onClick={() => setShowWithdrawModal(false)} className="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30">✕</button>
               </div>
               <div className="p-6 space-y-4">
@@ -563,9 +598,9 @@ export default function Earnings() {
                   <button
                     type="submit"
                     disabled={isRequesting}
-                    className="driver-primary w-full mt-2 disabled:opacity-50"
+                    className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg py-4 px-4 rounded-xl shadow-lg mt-2 disabled:opacity-50"
                   >
-                    {isRequesting ? 'Đang gửi...' : 'Gửi yêu cầu rút tiền'}
+                    {isRequesting ? 'Đang gửi...' : 'Xác Nhận Đặt Lệnh'}
                   </button>
               </div>
            </form>

@@ -6,6 +6,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { DriverNav } from '../components/DriverShell';
 import OrderCompletion from '../components/OrderCompletion';
 import OrderStops from '../components/OrderStops';
+import OrderContacts from '../components/OrderContacts';
 import { money, orderCode, orderFee, orderBonus, orderStatus, orderSource, serviceLabel } from '../utils/orderPresentation';
 import { Package, Bike, Wrench, ShoppingCart, MapPin, CheckCircle2, Gift, Phone, Map, Car, Key, Building2, Zap, Droplet, Wallet, Diamond, Trophy, Scale, AlertTriangle, ArrowLeft, RefreshCw, FileText, DollarSign } from 'lucide-react';
 
@@ -452,7 +453,7 @@ export default function OrderDetail() {
     return null;
   };
 
-  const currentStep = STATUS_STEPS.indexOf(order?.status);
+  const currentStep = STATUS_STEPS.indexOf(order?.status === 'DELIVERING' ? 'PICKED_UP' : order?.status);
 
   if (loading) return (
     <div className="flex justify-center items-center min-h-screen bg-slate-50">
@@ -507,6 +508,9 @@ export default function OrderDetail() {
         <button onClick={loadOrder} className="driver-icon-button" aria-label="Làm mới đơn"><RefreshCw size={18} /></button>
       </header>
       <div className="driver-content space-y-4">
+        {currentStep >= 0 && <section className="driver-card" aria-label="Tiến trình đơn hàng">
+          <ol className="driver-order-progress">{STATUS_STEPS.map((step, index) => <li key={step} className={index <= currentStep ? 'is-complete' : ''} aria-current={index === currentStep ? 'step' : undefined}><span /><small>{STATUS_LABELS[step]}</small></li>)}</ol>
+        </section>}
         <section className="driver-card driver-fee-summary">
           <div className="driver-section-heading"><span className={`driver-badge status-${order.status.toLowerCase()}`}>{orderStatus[order.status] || order.status}</span><span>{serviceLabel(order)}</span></div>
           <dl><div><dt>Phí giao hàng</dt><dd>{orderFee(order) > 0 ? money(orderFee(order)) : 'Thỏa thuận'}</dd></div><div><dt>Thu hộ (COD)</dt><dd>{money(order.codAmount)}</dd></div></dl>
@@ -644,6 +648,7 @@ export default function OrderDetail() {
         )}
 
         <OrderStops order={order} />
+        <OrderContacts order={order} />
 
         {/* Order Info */}
         <div className="card">

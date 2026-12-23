@@ -44,7 +44,7 @@ fs.mkdirSync(output, { recursive: true });
         if (action === 'accept') { data.status = 'ACCEPTED'; data.assignedTo = driver._id; data.acceptedAt = new Date().toISOString(); orders.push(data); }
         if (action === 'pickup') { data.status = 'PICKED_UP'; data.pickedUpAt = new Date().toISOString(); }
         if (action === 'complete') { data.status = 'COMPLETED'; data.deliveredAt = new Date().toISOString(); }
-      } else if (endpoint === '/api/revenue/driver/me') data = { dailyOrders: 18, dailyFee: 650000, weeklyFee: 1200000, monthlyFee: 3000000, totalFee: 6000000, chartData: [] };
+      } else if (endpoint === '/api/revenue/driver/me') data = { dailyOrders: 18, weeklyOrders: 95, monthlyOrders: 240, yearlyOrders: 1800, dailyFee: 650000, weeklyFee: 1200000, monthlyFee: 3000000, totalFee: 6000000, chartData: Array.from({ length: 7 }, (_, index) => ({ label: index === 6 ? 'CN' : `T${index + 2}`, orders: index + 1, fee: (index + 1) * 10000 })) };
       else if (endpoint === '/api/wallets/driver/me') {
         if (walletFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false }) });
         data = { availableBalance: 435000, pendingAmount: 50000, transactions: [
@@ -74,7 +74,7 @@ fs.mkdirSync(output, { recursive: true });
   page.on('dialog', dialog => dialog.accept());
   const go = async route => {
     await page.goto(base + route);
-    try { await page.locator('.driver-redesign').waitFor({ timeout: 12000 }); }
+    try { await page.locator(route.startsWith('/profile') ? '#animated-page-scroll-container h1' : '.driver-nav').first().waitFor({ timeout: 12000 }); }
     catch (error) { console.log('PAGE:', await page.locator('body').innerText()); await page.screenshot({ path: path.join(output, 'failure.png') }); throw error; }
     await page.waitForTimeout(400);
     await page.locator('#splash-screen').waitFor({ state: 'hidden' });
@@ -83,6 +83,21 @@ fs.mkdirSync(output, { recursive: true });
 
   await go('/');
   await page.getByRole('button', { name: 'Bật nhận đơn', exact: true }).waitFor();
+  const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  assert.equal(await nav.getByRole('link').count(), 4, 'Restore all four original navigation destinations');
+  await nav.getByRole('link', { name: 'Thông tin cá nhân', exact: true }).click();
+  await page.getByRole('heading', { name: 'Thông tin cá nhân', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Bảng Mốc Cấp Bậc & Chiết Khấu' }).waitFor();
+  await screenshot('06-profile-restored');
+  await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).click();
+  await page.getByRole('heading', { name: 'Cập nhật hồ sơ', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Trở lại', exact: true }).first().click();
+  await page.getByRole('heading', { name: 'Thông tin cá nhân', exact: true }).waitFor();
+  await go('/');
+  await page.getByRole('button', { name: 'Lịch ca', exact: true }).click();
+  await page.getByRole('heading', { name: /Lịch Làm Việc Tuần/ }).waitFor();
+  await page.getByRole('button', { name: /Đăng ký Tuần tới/ }).click();
+  await page.getByRole('button', { name: '✕', exact: true }).click();
   await screenshot('01-home-offline');
   await page.getByRole('button', { name: 'Bật nhận đơn', exact: true }).click();
   await page.getByRole('tab', { name: /Chờ nhận/ }).click();
@@ -92,6 +107,14 @@ fs.mkdirSync(output, { recursive: true });
 
   await go('/my-orders');
   await page.getByRole('tab', { name: /Lịch sử/ }).waitFor();
+  const statistics = page.getByRole('region', { name: 'Thống kê đơn hàng' });
+  await statistics.getByText('Hoạt Động 7 Ngày Qua', { exact: true }).waitFor();
+  for (const label of ['Hôm Nay', 'Tuần Này', 'Tháng Này', 'Năm Nay']) assert.equal(await statistics.getByText(label, { exact: true }).count(), 1);
+  for (const value of ['18 Đơn', '95 Đơn', '240 Đơn', '1800 Đơn']) assert.equal(await statistics.getByText(value, { exact: true }).count(), 1);
+  await screenshot('05-order-statistics-restored');
+  await page.getByRole('tab', { name: /Tất cả/ }).click();
+  assert.equal(await page.locator('.driver-order-summary').count(), 3);
+  await page.getByRole('tab', { name: /Lịch sử/ }).click();
   assert.equal(await page.locator('.driver-order-summary').count(), 2);
   await page.getByLabel('Lọc trạng thái lịch sử').selectOption('CANCELLED');
   assert.equal(await page.locator('.driver-order-summary').count(), 1);
@@ -110,6 +133,9 @@ fs.mkdirSync(output, { recursive: true });
   assert.equal(await page.getByRole('link', { name: 'Gọi khách', exact: true }).getAttribute('href'), 'tel:0900000001');
   const actionRect = await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).boundingBox();
   assert.ok(actionRect.y >= 0 && actionRect.y + actionRect.height < 844, 'Primary action stays within the viewport');
+  assert.equal(await page.getByRole('region', { name: 'Tiến trình đơn hàng' }).count(), 1);
+  assert.equal(await page.getByText('LIÊN HỆ GIAO NHẬN', { exact: true }).count(), 1);
+  assert.ok(await page.locator('a[href="tel:0900000001"]').count() >= 2, 'Restore full contact panel as well as in-card call action');
   await screenshot('02-order-detail');
   await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
   await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
@@ -122,6 +148,11 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByRole('button', { name: 'Xem xác nhận hoàn thành' }).waitFor();
 
   await go('/earnings');
+  await page.getByRole('heading', { name: 'THỐNG KÊ DOANH THU' }).waitFor();
+  await page.getByText(/650[.]000/).first().waitFor();
+  await page.getByRole('heading', { name: 'Thống Kê Điểm Thưởng Tuần' }).waitFor();
+  await screenshot('07-revenue-restored');
+  await page.getByRole('button', { name: 'Tài Khoản', exact: true }).click();
   await page.getByText('435.000 đ', { exact: true }).waitFor();
   await screenshot('04-rewards');
   await page.getByRole('button', { name: 'Rút tiền về ngân hàng', exact: true }).click();
@@ -129,10 +160,10 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByPlaceholder('VD: MBBank, Vietcombank...').fill('MBBank');
   await page.getByPlaceholder('Chỉ nhập số').fill('123456789');
   await page.getByPlaceholder('TÊN KHÔNG DẤU').fill('TAI XE KIEM THU');
-  await page.getByRole('button', { name: 'Gửi yêu cầu rút tiền' }).click();
-  await page.getByRole('heading', { name: 'Rút tiền về ngân hàng' }).waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Xác Nhận Đặt Lệnh' }).click();
+  await page.getByRole('heading', { name: 'Yêu Cầu Đổi Điểm' }).waitFor({ state: 'hidden' });
   assert.equal(withdrawalCount, 1);
-  await page.getByRole('tab', { name: 'Thu nhập & bù điểm' }).click();
+  await page.getByRole('tab', { name: 'Doanh thu', exact: true }).click();
   await page.getByText('ĐIỂM TRỪ CẦN BÙ').waitFor();
 
   await go('/order/pending-1');
@@ -156,7 +187,7 @@ fs.mkdirSync(output, { recursive: true });
   assert.ok((await settlements.nth(1).innerText()).includes('230.000 đ'), 'Receiver-paid batch collection');
 
   walletFailure = true;
-  await go('/earnings');
+  await go('/earnings?tab=wallet');
   await page.getByRole('alert').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Rút tiền về ngân hàng', exact: true }).isDisabled(), true);
   walletFailure = false;
@@ -167,14 +198,15 @@ fs.mkdirSync(output, { recursive: true });
 
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const route of ['/', '/my-orders', '/earnings', '/order/active-1']) {
+    for (const route of ['/', '/my-orders', '/earnings', '/earnings?tab=wallet', '/profile', '/order/active-1']) {
       await go(route);
-      const overflow = await page.evaluate(() => document.querySelector('.driver-redesign').scrollWidth > window.innerWidth + 1);
+      const overflow = await page.evaluate(() => document.querySelector('#root').scrollWidth > window.innerWidth + 1);
       assert.equal(overflow, false, `Horizontal overflow: ${route} at ${width}`);
     }
   }
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  const result = { passed: true, viewportWidths: [320, 390, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
+  const result = { passed: true, viewportWidths: [320, 390, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'restored profile navigation / order statistics / all filter / revenue overview / contacts / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
+  result.checks.push('profile editing form and weekly schedule remain accessible');
   fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   await browser.close();

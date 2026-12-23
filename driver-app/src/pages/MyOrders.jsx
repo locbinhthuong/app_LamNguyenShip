@@ -1,17 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bike, Inbox, History, RefreshCw, ClipboardList } from 'lucide-react';
-import { getMyOrders, getAvailableOrders } from '../services/api';
+import { getMyOrders, getAvailableOrders, getDriverRevenue } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { DriverHeader, DriverNav } from '../components/DriverShell';
 import DriverOrderSummary from '../components/DriverOrderSummary';
+import OrderStatistics from '../components/OrderStatistics';
 
 export default function MyOrders() {
   const { driver } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = ['active', 'pending', 'history'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'history';
+  const tab = ['all', 'active', 'pending', 'history'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'history';
   const [orders, setOrders] = useState([]);
   const [available, setAvailable] = useState([]);
+  const [serverStats, setServerStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -20,10 +22,11 @@ export default function MyOrders() {
   const loadOrders = useCallback(async () => {
     setError('');
     try {
-      const [mine, pending] = await Promise.all([getMyOrders({ limit: 'all' }), driver?.isOnline ? getAvailableOrders() : Promise.resolve({ data: [] })]);
+      const [mine, pending, revenue] = await Promise.all([getMyOrders({ limit: 'all' }), driver?.isOnline ? getAvailableOrders() : Promise.resolve({ data: [] }), getDriverRevenue().catch(() => null)]);
       if (mine.success === false || pending.success === false) throw new Error('Không thể tải danh sách đơn.');
       setOrders(mine.data || []);
       setAvailable(pending.data || []);
+      setServerStats(revenue?.success ? revenue.data : null);
     } catch (err) { setError(err.response?.data?.message || 'Không thể tải đơn hàng. Vui lòng thử lại.'); }
     finally { setLoading(false); }
   }, [driver?.isOnline]);
@@ -35,6 +38,7 @@ export default function MyOrders() {
   }, [loadOrders]);
   useEffect(() => { setVisibleCount(20); }, [tab, query, status]);
   const groups = {
+    all: orders,
     active: orders.filter(order => ['ACCEPTED', 'PICKED_UP', 'DELIVERING'].includes(order.status)),
     pending: available,
     history: orders.filter(order => ['COMPLETED', 'CANCELLED'].includes(order.status)),
@@ -48,8 +52,9 @@ export default function MyOrders() {
     <DriverHeader />
     <main className="driver-content">
       <div className="driver-section-heading"><h1>Đơn của tôi</h1><button className="driver-icon-button" onClick={() => { setLoading(true); loadOrders(); }} disabled={loading} aria-label="Làm mới danh sách đơn"><RefreshCw size={18} /></button></div>
+      {!error && <OrderStatistics orders={orders} serverStats={serverStats} loading={loading} />}
       <div className="driver-tabs" role="tablist" aria-label="Nhóm đơn hàng">
-        {[['active', 'Đang giao', Bike], ['pending', 'Chờ nhận', Inbox], ['history', 'Lịch sử', History]].map(([key, label, Icon]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setSearchParams({ tab: key }, { replace: true })}><Icon size={15} />{label} ({groups[key].length})</button>)}
+        {[['all', 'Tất cả', ClipboardList], ['active', 'Đang giao', Bike], ['pending', 'Chờ nhận', Inbox], ['history', 'Lịch sử', History]].map(([key, label, Icon]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setSearchParams({ tab: key }, { replace: true })}><Icon size={15} />{label} ({groups[key].length})</button>)}
       </div>
       <div className="driver-filter-row"><input aria-label="Tìm đơn hàng" placeholder="Tìm mã đơn, tên hoặc địa chỉ" value={query} onChange={e => setQuery(e.target.value)} />{tab === 'history' && <select aria-label="Lọc trạng thái lịch sử" value={status} onChange={e => setStatus(e.target.value)}><option value="all">Tất cả</option><option value="COMPLETED">Hoàn thành</option><option value="CANCELLED">Đã hủy</option></select>}</div>
       {error && <div className="driver-error" role="alert">{error} <button className="underline" onClick={loadOrders}>Thử lại</button></div>}

@@ -990,7 +990,7 @@ export default function Home() {
         </div>
       )}
 
-      <DriverHeader onToggle={toggleOnline} busy={isOnlineToggling} statusLabel={driver?.isOnline ? (gpsStatus === 'TRACKING' ? 'Đang nhận đơn' : gpsStatus === 'FINDING' ? 'Đang dò GPS' : 'Lỗi GPS') : 'Đang nghỉ'} />
+      <DriverHeader onToggle={toggleOnline} busy={isOnlineToggling} statusLabel={driver?.idleLockedUntil && new Date(driver.idleLockedUntil).getTime() > Date.now() ? 'Đang khóa' : driver?.isOnline ? (gpsStatus === 'TRACKING' ? 'Đang nhận đơn' : gpsStatus === 'FINDING' ? 'Đang dò GPS' : 'Lỗi GPS') : 'Đang nghỉ'} />
       <div className="driver-home-overview">
         <TetBanner />
         <div className="driver-home-stats">
@@ -999,7 +999,7 @@ export default function Home() {
         </div>
         <div className="driver-home-tools">
           <button onClick={() => setShowScheduleModal(true)}><ClipboardList size={14} />Lịch ca</button>
-          <button onClick={handleReportRain} disabled={reportingRain || rainReportedRecently}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 0).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
+          <button onClick={handleReportRain} disabled={!rainConfig.isEnabled && (reportingRain || rainReportedRecently)}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 5000).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
         </div>
       </div>
       <div className="driver-tabs" role="tablist" aria-label="Đơn hàng trang chủ">

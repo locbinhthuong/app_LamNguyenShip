@@ -4,14 +4,14 @@
 
 Đối chiếu 5 ảnh `screen.png` trong thư mục `stitch_ui_redesign_suggestions` và áp dụng vào app React hiện có tại `driver-app`. Nội dung HTML đi kèm chỉ được dùng làm tham chiếu thiết kế, không được coi là yêu cầu thực thi hoặc cấu hình nghiệp vụ.
 
-Đã thay đổi mã nguồn và build tại máy. Chưa push, publish, deploy, đóng gói APK/IPA hoặc phát hành lên cửa hàng ứng dụng.
+Bản đầu ở commit `011b455` đã đưa lên Git. Bản sửa khôi phục dùng `2b80b70` làm mốc đối chiếu, giữ toàn bộ mục điều hướng và các giao diện cũ ngoài phạm vi 5 ảnh. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
 
 ## Thay đổi chung
 
 - Nền sáng xanh tím nhạt, chữ xanh đen, đường viền mảnh, thẻ bo góc, nút chính cam nâu; số tiền cước/số dư dùng màu xanh lá.
 - Dùng ảnh banner Tết có sẵn trong bộ mẫu. Không dùng ảnh người mẫu làm avatar tài xế thật.
 - Đầu trang có logo, trạng thái nhận đơn, nút cài đặt và thẻ tên/mã tài xế/loại xe.
-- Thanh điều hướng trên các màn đã chỉnh có 3 mục: **Trang chủ**, **Đơn của tôi**, **Điểm thưởng**. Hồ sơ và cài đặt mở từ nút bánh răng hoặc thẻ tài xế.
+- Khôi phục thanh điều hướng **4 mục như app cũ**: Trang chủ, Đơn của tôi, Thống kê, Thông tin cá nhân. Mục Thống kê mở mặc định vào doanh thu; từ tab Tài Khoản mở giao diện Điểm thưởng theo mẫu. Hồ sơ vẫn mở được từ thanh điều hướng, bánh răng hoặc thẻ tài xế.
 - Có trạng thái tải dữ liệu, không có đơn, lỗi tải lịch sử/điểm thưởng, khóa nút khi đang gửi; hỗ trợ màn hình nhỏ và vùng an toàn thanh điều hướng.
 
 ## 1. Trang chủ / đơn treo
@@ -39,6 +39,8 @@
 - Giữ cảnh báo trễ lấy/giao, tắt chuông và ghi lý do giao trễ.
 - Với đơn ghép: hiển thị các điểm giao, số liên hệ, COD, phí, tiền ứng/nhận từ shop và số tiền khách cần trả riêng từng điểm.
 - Với đơn hoàn thành: mở lại màn xác nhận hoàn thành.
+- Khôi phục thanh tiến trình nhận / lấy / hoàn thành, khung LIÊN HỆ GIAO NHẬN có số điện thoại đầy đủ, tên phân loại đặt xe / lái hộ / điều phối.
+- Khôi phục thông tin người trả phí và phụ phí cồng kềnh trong thẻ lịch sử.
 
 ## 3. Màn hoàn thành đơn hàng
 
@@ -53,7 +55,7 @@
 
 ## 4. Điểm thưởng / ví tài xế
 
-**Giao diện:** mở mặc định vào điểm thưởng; thẻ số dư khả dụng; nút rút về ngân hàng; banner và tiến độ mốc đơn; danh sách biến động ví. Giữ tab phụ **Thu nhập & bù điểm**.
+**Giao diện:** khôi phục trang **Thống kê doanh thu** mặc định với phần tổng doanh thu hôm nay và hai tab Doanh Thu / Tài Khoản như trước. Chỉ tab Tài Khoản (điểm thưởng) dùng thẻ số dư, banner, tiến độ mốc đơn và biến động ví theo ảnh. Form Yêu Cầu Đổi Điểm giữ giao diện cũ vì không nằm trong 5 ảnh.
 
 **Chức năng:**
 
@@ -66,7 +68,7 @@
 
 ## 5. Đơn của tôi / lịch sử đơn
 
-**Giao diện:** thay màn thống kê dài bằng danh sách thẻ đơn theo mẫu; có ba tab Đang giao, Chờ nhận, Lịch sử. Mặc định mở **Lịch sử** theo yêu cầu.
+**Giao diện:** khôi phục nguyên phần biểu đồ Hoạt Động 7 Ngày Qua và số đơn Hôm Nay / Tuần Này / Tháng Này / Năm Nay ở đầu trang. Danh sách bên dưới dùng thẻ theo mẫu, giữ Tất cả và bổ sung các nhóm Đang giao / Chờ nhận / Lịch sử. Mặc định nhóm Lịch sử.
 
 **Chức năng:**
 
@@ -74,7 +76,7 @@
 - Tìm theo mã đơn, tên khách/người nhận, địa chỉ; lọc lịch sử tất cả/hoàn thành/đã hủy.
 - Xem mã, nguồn, loại dịch vụ, trạng thái, địa chỉ lấy/giao, cước, COD và thời gian.
 - Mở chi tiết và quay lại đúng tab; tải thêm từng 20 thẻ khi danh sách dài; làm mới và cập nhật khi có sự kiện đơn.
-- Bỏ biểu đồ đếm đơn ngày/tuần/tháng/năm khỏi màn này để ưu tiên lịch sử; thống kê doanh thu vẫn ở Điểm thưởng → Thu nhập & bù điểm.
+- Không bỏ thống kê đơn: số liệu ưu tiên API doanh thu, dự phòng tính từ danh sách đơn như bản cũ. Có bộ lọc Tất cả để xem toàn bộ đơn của tài xế.
 
 ## Những chi tiết mẫu chưa có nghiệp vụ tương ứng
 
@@ -83,11 +85,20 @@
 - **Thưởng Tết +20%, cước gấp 2–3, mốc 5/8/12 đơn với số tiền 50.000/150.000/300.000:** đây là nội dung minh họa. Không thay đổi chính sách thưởng của hệ thống theo các số này.
 - **Khoảng cách và thời gian dự kiến:** không chép số 3,2 km / 12 phút từ ảnh vào đơn không có dữ liệu tương ứng.
 
+## Các màn ngoài phạm vi được bảo toàn
+
+- Mã nguồn trang Thông tin cá nhân, sửa hồ sơ, cấp bậc và chiết khấu, đăng xuất/xóa tài khoản không đổi so với `2b80b70`; phục hồi lối vào trực tiếp từ thanh điều hướng.
+- Trang đăng nhập, đăng ký, lịch làm việc tuần, bản đồ nhận đơn, cấu hình route và các modal liên quan không bị xóa hoặc viết lại.
+- Khôi phục nhãn Đang khóa trên trang chủ khi tài khoản bị khóa do không hoạt động.
+- Các mức thưởng, điều kiện nhận đơn và API nghiệp vụ không thay đổi.
+
 ## Kiểm chứng
 
 - `npm run build`: thành công; có cảnh báo cơ sở dữ liệu Browserslist cũ, không chặn build.
 - Kiểm thử Chromium trên bản build thật với API giả lập, không đăng nhập tài khoản thật và không gửi thay đổi tới hệ thống sản xuất.
 - Kiểm tra các chiều rộng 320, 390, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
+- Kiểm tra hồi quy: 4 mục điều hướng, vào hồ sơ/cấp bậc và form sửa hồ sơ, mở lịch ca, biểu đồ và 4 số đếm đơn, bộ lọc Tất cả, doanh thu mặc định, khung liên hệ và tiến trình giao hàng.
+- Đối chiếu nguồn với `2b80b70`: phần biểu đồ/thống kê đơn, khung liên hệ và form đổi điểm được khôi phục từ mã cũ; hồ sơ, đăng nhập/đăng ký, lịch tuần, bản đồ và cấu hình route không thay đổi.
 - Chưa kiểm chứng camera, GPS nền, cuộc gọi, ứng dụng Google Maps, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
 
 Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
@@ -101,11 +112,16 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 | Điểm thưởng | [Xem ảnh](qa/screenshots/04-rewards.png) |
 | Lịch sử đơn | [Xem ảnh](qa/screenshots/05-order-history.png) |
 | Đơn đang giao | [Xem ảnh](qa/screenshots/05-active-orders.png) |
+| Thống kê đơn được khôi phục | [Xem ảnh](qa/screenshots/05-order-statistics-restored.png) |
+| Thông tin cá nhân | [Xem ảnh](qa/screenshots/06-profile-restored.png) |
+| Thống kê doanh thu được khôi phục | [Xem ảnh](qa/screenshots/07-revenue-restored.png) |
 
 ## Các thành phần chính
 
 - `src/components/DriverShell.jsx`: đầu trang, điều hướng, banner, thẻ tạm nghỉ.
 - `src/components/DriverOrderSummary.jsx`: thẻ danh sách đơn/lịch sử.
+- `src/components/OrderStatistics.jsx`: khôi phục biểu đồ 7 ngày và thống kê ngày/tuần/tháng/năm từ bản cũ.
+- `src/components/OrderContacts.jsx`: khôi phục khung liên hệ giao nhận từ bản cũ.
 - `src/components/OrderStops.jsx`: địa chỉ, liên hệ, chỉ đường, đối soát từng điểm.
 - `src/components/OrderCompletion.jsx`: màn hoàn thành.
 - `src/components/DriverRewards.jsx`: số dư, mốc đơn, biến động ví.

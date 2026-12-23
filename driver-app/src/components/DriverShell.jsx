@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Home, ClipboardList, Wallet, Settings, ShieldCheck, Flower2, Power, Gift } from 'lucide-react';
+import { Home, ClipboardList, BarChart3, User, Settings, ShieldCheck, Flower2, Power, Gift } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getFullImageUrl } from '../services/api';
 
@@ -8,6 +8,7 @@ export function DriverHeader({ onToggle, busy = false, statusLabel, children }) 
   const { driver, setOnline } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const isLocked = driver?.idleLockedUntil && new Date(driver.idleLockedUntil).getTime() > Date.now();
   const toggle = async () => {
     if (saving || busy) return;
     if (onToggle) return onToggle();
@@ -22,8 +23,8 @@ export function DriverHeader({ onToggle, busy = false, statusLabel, children }) 
       <div className="driver-topline">
         <Link to="/" aria-label="AloShipp, trang chủ"><img className="driver-logo" src="/logoALOSHIPP.png" alt="AloShipp" /></Link>
         <span className="driver-season"><Flower2 size={15} /> Tài xế · Tết</span>
-        <button className={`driver-status ${driver?.isOnline ? 'is-online' : ''}`} onClick={toggle} disabled={busy || saving} aria-pressed={Boolean(driver?.isOnline)}>
-          <span className="driver-status-dot" />{busy || saving ? 'Đang cập nhật…' : statusLabel || (driver?.isOnline ? 'Đang nhận đơn' : 'Đang nghỉ')}
+        <button className={`driver-status ${isLocked ? 'is-locked' : driver?.isOnline ? 'is-online' : ''}`} onClick={toggle} disabled={busy || saving} aria-pressed={Boolean(driver?.isOnline)}>
+          <span className="driver-status-dot" />{busy || saving ? 'Đang cập nhật…' : isLocked ? 'Đang khóa' : statusLabel || (driver?.isOnline ? 'Đang nhận đơn' : 'Đang nghỉ')}
         </button>
         <Link className="driver-icon-button" to="/profile" aria-label="Cài đặt và hồ sơ"><Settings size={19} /></Link>
       </div>
@@ -40,7 +41,7 @@ export function DriverHeader({ onToggle, busy = false, statusLabel, children }) 
 
 export function DriverNav({ active }) {
   return <nav className="bottom-nav-safe driver-nav" aria-label="Điều hướng chính"><div>
-    {[['/', 'Trang chủ', Home], ['/my-orders', 'Đơn của tôi', ClipboardList], ['/earnings', 'Điểm thưởng', Wallet]].map(([to, label, Icon]) =>
+    {[['/', 'Trang chủ', Home], ['/my-orders', 'Đơn của tôi', ClipboardList], ['/earnings', 'Thống kê', BarChart3], ['/profile', 'Thông tin cá nhân', User]].map(([to, label, Icon]) =>
       <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (active ? active === to : isActive) ? 'is-active' : ''}><Icon size={23} strokeWidth={2.3} /><span>{label}</span></NavLink>
     )}
   </div></nav>;

@@ -15,7 +15,9 @@
     "wallet / withdrawal / revenue",
     "API error states",
     "horizontal overflow",
-    "uncaught errors"
+    "uncaught errors",
+    "restored profile navigation / order statistics / all filter / revenue overview / contacts / progress",
+    "profile editing form and weekly schedule remain accessible"
   ],
   "screenshots": [
     "01-home-offline.png",
@@ -24,7 +26,10 @@
     "03-order-completed.png",
     "04-rewards.png",
     "05-active-orders.png",
-    "05-order-history.png"
+    "05-order-history.png",
+    "05-order-statistics-restored.png",
+    "06-profile-restored.png",
+    "07-revenue-restored.png"
   ],
   "apiMode": "mocked; no live API writes"
 }

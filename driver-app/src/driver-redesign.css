@@ -31,6 +31,7 @@
 .driver-season svg { flex-shrink: 0; }
 .driver-status { min-height: 36px; border-radius: 24px; padding: 7px 11px; background: #213145; color: #fefeff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 132px; }
 .driver-status.is-online { background: #11833d; }
+.driver-status.is-locked { background: #ba1a1a; }
 .driver-status-dot { width: 7px; height: 7px; background: #d7dfef; border-radius: 50%; flex-shrink: 0; }
 .driver-icon-button { width: 40px; height: 40px; border-radius: 50%; background: #eff4ff; color: #434655; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .driver-identity { display: flex; gap: 12px; align-items: center; background: #eff4ff; border-radius: 15px; margin-top: 12px; padding: 8px 12px; min-height: 56px; }
@@ -51,6 +52,14 @@
 .driver-nav > div { display: flex; max-width: 576px; margin: auto; padding: 10px 8px 4px; }
 .driver-nav a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #434655; min-height: 48px; font-size: 12px; font-weight: 650; }
 .driver-nav a.is-active { color: #aa3900; }
+.driver-nav a span { font-size: 11px; line-height: 14px; text-align: center; }
+.driver-order-statistics { margin-bottom: 20px; }
+.driver-order-progress { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.driver-order-progress li { flex: 1; color: #626475; text-align: center; }
+.driver-order-progress li > span { display: block; height: 6px; margin-bottom: 8px; border-radius: 6px; background: #e0e1f4; }
+.driver-order-progress li.is-complete { color: #11833d; }
+.driver-order-progress li.is-complete > span { background: #11833d; }
+.driver-order-progress small { font-size: 12px; }
 .driver-tet-banner { overflow: hidden; border-radius: 16px; border: 1px solid #c4c5d7; background: #fefeff; }
 .driver-tet-banner > img { display: block; width: 100%; height: 112px; object-fit: cover; object-position: 50% 45%; }
 .driver-tet-caption { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #822700; color: #fff4eb; gap: 16px; }
@@ -132,7 +141,7 @@
 .driver-stop-settlement > div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; margin: 5px 0; }
 .driver-stop-settlement dd { font-weight: 650; white-space: nowrap; }
 .driver-stop-settlement > div:last-child { color: #aa3900; font-weight: 700; }
-.driver-detail-actions { position: fixed; left: 0; right: 0; bottom: calc(79px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 10px 16px; background: #f8f9ff; border-top: 1px solid #e0e1ef; }
+.driver-detail-actions { position: fixed; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 10px 16px; background: #f8f9ff; border-top: 1px solid #e0e1ef; }
 .driver-detail-actions > div { max-width: 544px; margin: auto; }
 .driver-detail { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
 .driver-redesign :is(.btn-primary, .btn-success, .btn-warning) { background: #aa3900; color: #fefeff; border-radius: 12px; }
