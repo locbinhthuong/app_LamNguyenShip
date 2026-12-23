@@ -68,7 +68,8 @@ jobs:
 
   build-ios:
     name: Build iOS App
-    runs-on: macos-26
+    # The ARM pool failed to acquire a runner; use the standard Intel pool.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - name: Checkout Code
