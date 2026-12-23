@@ -1,3 +1,4 @@
+import DeliveryProofDialog from '../components/DeliveryProofDialog';
 import ShippingPayerBadge from '../components/ShippingPayerBadge';
 import { orderFee } from '../utils/orderPresentation';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -387,6 +388,7 @@ function ActiveOrderCard({ order, onAction, loading }) {
 }
 
 export default function Home() {
+  const [proofOrder, setProofOrder] = useState(null);
   const { driver, setOnline, logout, loadProfile } = useAuth();
   const { currentCoords } = useGps();
   const navigate = useNavigate();
@@ -830,7 +832,8 @@ export default function Home() {
     }
   };
 
-  const handleAction = async (orderId, action) => {
+  const handleAction = async (orderId, action, photos) => {
+    if (action === 'complete' && !photos?.length) { setProofOrder(myActiveOrders.find(order => order._id === orderId)); return; }
     if (actionLoading) return; // Chặn bấm đúp nhiều lần Giao Xong
     setActionLoading(orderId);
     window.dispatchEvent(new CustomEvent('stop_alarm_event'));
@@ -838,9 +841,10 @@ export default function Home() {
     try {
       const res = action === 'pickup'
         ? await pickedUpOrder(orderId)
-        : await completeOrder(orderId);
+        : await completeOrder(orderId, { photos });
 
       if (res && res.success === false) {
+        if (action === 'complete') throw new Error(res.message || 'Thao tác thất bại');
         showNotification(res.message || 'Thao tác thất bại', 'error');
         return;
       }
@@ -853,6 +857,7 @@ export default function Home() {
         ));
         showNotification('Đã xác nhận lấy hàng!');
       } else if (action === 'complete') {
+        setProofOrder(null);
         const currentOrder = myActiveOrders.find(o => o._id === orderId);
         const completedOrder = res?.data || (currentOrder ? { ...currentOrder, status: 'COMPLETED', deliveredAt: new Date().toISOString() } : null);
         setMyActiveOrders(prev => prev.filter(o => o._id !== orderId));
@@ -875,6 +880,7 @@ export default function Home() {
       }
     } catch (err) {
       showNotification(err.response?.data?.message || 'Thao tác thất bại', 'error');
+      if (action === 'complete') throw err;
     } finally {
       setActionLoading(null);
     }
@@ -1171,6 +1177,7 @@ export default function Home() {
         isDestructive={false}
       />
 
+      {proofOrder && <DeliveryProofDialog orderCode={proofOrder.orderCode || proofOrder._id.slice(-8)} onClose={() => setProofOrder(null)} onSubmit={photos => handleAction(proofOrder._id, 'complete', photos)} />}
       {/* PROMINENT DISCLOSURE MODAL FOR GOOGLE PLAY */}
       {showLocationDisclosure && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">

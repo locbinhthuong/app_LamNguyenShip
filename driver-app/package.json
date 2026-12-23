@@ -1,6 +1,6 @@
 {
   "name": "lamnguyenship-driver-app",
-  "version": "1.8.37",
+  "version": "1.8.38",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "@capacitor-firebase/messaging": "^7.5.0",
     "@capacitor/app": "^7.1.2",
     "@capacitor/browser": "^7.0.5",
+    "@capacitor/camera": "7.0.5",
     "@capacitor/core": "^7.0.0",
     "@capacitor/device": "^7.0.5",
     "@capacitor/haptics": "^7.0.0",

@@ -2,6 +2,7 @@ const express = require('express');
 const { body } = require('express-validator');
 const router = express.Router();
 const orderController = require('../controllers/orderController');
+const deliveryProof = require('../controllers/deliveryProofController');
 const { verifyToken, onlyDriver, onlyAdmin, driverOrAdmin, onlyCustomer, anyAuthenticatedUser } = require('../middleware/auth');
 
 // ==================== PUBLIC (Driver - Đăng nhập rồi) ====================
@@ -25,7 +26,9 @@ router.post('/:id/pickup', verifyToken, onlyDriver, orderController.pickedUpOrde
 router.post('/:id/deliver', verifyToken, onlyDriver, orderController.deliveringOrder);
 
 // POST /api/orders/:id/complete - Hoàn thành
-router.post('/:id/complete', verifyToken, onlyDriver, orderController.completeOrder);
+router.post('/:id/complete', verifyToken, onlyDriver, deliveryProof.completeWithPhotos(orderController.completeOrder));
+router.get('/:id/delivery-photos', verifyToken, driverOrAdmin, deliveryProof.listPhotos);
+router.get('/:id/delivery-photos/:photoId', verifyToken, driverOrAdmin, deliveryProof.getPhoto);
 
 // POST /api/orders/:id/rate-driver - Đánh giá tài xế
 router.post('/:id/rate-driver', verifyToken, orderController.rateDriver);

@@ -1473,15 +1473,19 @@ const orderController = {
   // POST /api/orders/:id/complete - Hoàn thành đơn hàng
   completeOrder: async (req, res) => {
     try {
+      if (!req.deliveryProof?.photos?.length || req.deliveryProof.photos.length > 2) {
+        return res.status(400).json({ success: false, message: 'Vui lòng chụp 1–2 ảnh xác nhận giao hàng trước khi hoàn thành.' });
+      }
       const { id } = req.params;
       const { rating, ratingComment, lateReason } = req.body;
       const nowCompleted = new Date();
 
       const order = await Order.findOneAndUpdate(
-        { _id: id, status: { $in: ['ACCEPTED', 'PICKED_UP', 'DELIVERING'] }, assignedTo: req.driver._id },
+        { _id: id, status: { $in: ['PICKED_UP', 'DELIVERING'] }, assignedTo: req.driver._id },
         {
           status: 'COMPLETED',
-          deliveredAt: nowCompleted
+          deliveredAt: nowCompleted,
+          deliveryProof: req.deliveryProof
         },
         { new: true }
       ).populate('assignedTo', 'name phone driverCode vehicleType licensePlate avatar currentLocation stats');
@@ -1492,6 +1496,8 @@ const orderController = {
           message: 'Không thể hoàn thành đơn hàng này'
         });
       }
+
+      req.proofCommitted = true; // Files are now owned by the order, even if a later side effect fails.
 
       // Tính thời gian giao hàng từ lúc bấm Đã lấy hàng (pickedUpAt) đến lúc Hoàn thành (deliveredAt) - Mốc 35 phút
       const refPickupTime = order.pickedUpAt || order.acceptedAt;

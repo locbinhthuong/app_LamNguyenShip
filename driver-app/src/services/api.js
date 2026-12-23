@@ -185,7 +185,10 @@ export const deliveringOrder = async (id) => {
 };
 
 export const completeOrder = async (id, payload = {}) => {
-  const response = await api.post(`/api/orders/${id}/complete`, payload);
+  const form = new FormData();
+  for (const [index, photo] of (payload.photos || []).entries()) form.append('photos', photo, `delivery-${index + 1}.jpg`);
+  if (payload.lateReason) form.append('lateReason', payload.lateReason);
+  const response = await api.post(`/api/orders/${id}/complete`, form, { timeout: 120000 });
   return response.data;
 };
 

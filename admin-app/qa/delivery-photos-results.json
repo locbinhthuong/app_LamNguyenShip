@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "admin history opens photos",
+    "authenticated image requests",
+    "two thumbnails / enlarge / keyboard",
+    "expired / legacy / request failure and retry",
+    "open preview disappears at expiry"
+  ],
+  "apiMode": "mocked; no production writes"
+}

@@ -18,6 +18,7 @@
     "horizontal overflow",
     "uncaught errors",
     "profile navigation / order statistics / all filter / revenue overview / single contact actions / progress",
+    "camera capture / max two / remove and recapture / multipart payload below 1 MB / failed upload retry / Home and Detail require photos",
     "deduplicated detail / visible phone numbers / single notes and fee summary / settlement variants / no empty footer / flush active actions",
     "profile save payload / all fields / terms and support / logout and deletion cancel",
     "compact header / stacked schedule and rain / shared Tet backdrop",
@@ -50,7 +51,8 @@
     "18-home-compact-320.png",
     "18-home-compact-440.png",
     "19-detail-completed-compact.png",
-    "20-detail-completed-bottom.png"
+    "20-detail-completed-bottom.png",
+    "21-delivery-proof-camera.png"
   ],
   "apiMode": "mocked; no live API writes"
 }

@@ -8,8 +8,8 @@ const output = path.join(__dirname, 'screenshots');
 fs.mkdirSync(output, { recursive: true });
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--no-proxy-server'] });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['geolocation'], geolocation: { latitude: 10.03, longitude: 105.77 } });
+  const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--no-proxy-server', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['geolocation', 'camera'], geolocation: { latitude: 10.03, longitude: 105.77 } });
   const driver = { _id: 'driver-qa', name: 'Tài xế kiểm thử', driverCode: 'TX194196', phone: '0900000099', vehicleType: 'motorcycle', licensePlate: '65A1-12345', isOnline: false, status: 'active', commissionRate: 15, stats: {}, driverType: 'FULLTIME' };
   const common = { serviceType: 'GIAO_HANG', customerName: 'Khách kiểm thử', customerPhone: '0900000000', receiverName: 'Chị Sui Hằng', receiverPhone: '0900000001', senderName: 'Chộn Lộn Xộn · Cn Trần Nam Phú', senderPhone: '0900000002', pickupAddress: '390F Trần Nam Phú, Tân An, TP Cần Thơ', deliveryAddress: '89 Nguyễn Hiền, khu dân cư 91B', deliveryFee: 45000, codAmount: 245000, adminBonus: 7000, kpiBonus: 1000, createdBy: 'dispatcher', createdAt: '2026-12-23T01:00:00Z', updatedAt: '2026-12-23T01:00:00Z', items: ['Trà sữa x 2'], note: 'Gọi điện trước khi đến sảnh tòa nhà.', feePaidBy: 'RECEIVER' };
   const orders = [
@@ -18,6 +18,8 @@ fs.mkdirSync(output, { recursive: true });
     { ...common, _id: 'cancelled-1', orderCode: 'AS-84910', status: 'CANCELLED', assignedTo: driver._id },
   ];
   const pending = { ...common, _id: 'pending-1', orderCode: 'AS-84921', status: 'PENDING', assignedTo: null, adminBonus: 0, kpiBonus: 0 };
+  let completionFailure = false;
+  let completedUploads = 0;
   let walletFailure = false;
   let availableOverride = null;
   let tileFailure = false;
@@ -53,7 +55,16 @@ fs.mkdirSync(output, { recursive: true });
         data = id === pending._id ? pending : (orders.find(order => order._id === id) || availableOverride?.find(order => order._id === id));
         if (action === 'accept') { data.status = 'ACCEPTED'; data.assignedTo = driver._id; data.acceptedAt = new Date().toISOString(); orders.push(data); }
         if (action === 'pickup') { data.status = 'PICKED_UP'; data.pickedUpAt = new Date().toISOString(); }
-        if (action === 'complete') { data.status = 'COMPLETED'; data.deliveredAt = new Date().toISOString(); }
+        if (action === 'complete') {
+          const body = route.request().postDataBuffer();
+          const count = (body.toString('latin1').match(/name="photos"/g) || []).length;
+          assert.ok(count >= 1 && count <= 2, 'Completion sends 1–2 image files');
+          assert.ok(body.length < 1024 * 1024, 'Upload stays below 1 MB proxy limit');
+          if (completionFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Không lưu được ảnh, vui lòng thử lại.' }) });
+          completedUploads++;
+          data.status = 'COMPLETED'; data.deliveredAt = new Date().toISOString();
+          data.deliveryProof = { count, uploadedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 72 * 3600000).toISOString() };
+        }
       } else if (endpoint === '/api/revenue/driver/me') data = { dailyOrders: 18, weeklyOrders: 95, monthlyOrders: 240, yearlyOrders: 1800, dailyFee: 650000, weeklyFee: 1200000, monthlyFee: 3000000, totalFee: 6000000, chartData: Array.from({ length: 7 }, (_, index) => ({ label: index === 6 ? 'CN' : `T${index + 2}`, orders: index + 1, fee: (index + 1) * 10000 })) };
       else if (endpoint === '/api/wallets/driver/me') {
         if (walletFailure) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false }) });
@@ -101,6 +112,44 @@ fs.mkdirSync(output, { recursive: true });
     await page.locator('#splash-screen').waitFor({ state: 'hidden' });
   };
   const screenshot = async name => page.screenshot({ path: path.join(output, `${name}.png`), fullPage: false });
+
+  if (process.env.QA_PHOTO_ONLY === '1') {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await go('/order/active-1');
+    await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
+    await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
+    await page.evaluate(() => {
+      window.originalCamera = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Denied fixture', 'NotAllowedError'));
+    });
+    await page.getByRole('button', { name: 'Chụp ảnh (0/2)' }).click();
+    await page.getByRole('alert').filter({ hasText: 'Chưa được cấp quyền camera' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Gửi ảnh & hoàn thành đơn' }).isDisabled(), true);
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.originalCamera; });
+    await page.getByRole('button', { name: 'Chụp ảnh (0/2)' }).click();
+    await page.waitForFunction(() => document.querySelector('.driver-proof-camera video')?.videoWidth > 0);
+    await page.evaluate(() => { window.testCameraStream = document.querySelector('.driver-proof-camera video').srcObject; });
+    await page.getByRole('button', { name: 'Đóng chụp ảnh' }).click();
+    assert.equal(await page.evaluate(() => window.testCameraStream.getTracks().every(track => track.readyState === 'ended')), true);
+    assert.equal(orders[0].status, 'PICKED_UP');
+    await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
+    await captureProof();
+    await captureProof();
+    const box = await page.getByRole('dialog').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 640);
+    assert.ok(await page.getByRole('dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    const submitBox = await page.getByRole('button', { name: 'Gửi ảnh & hoàn thành đơn' }).boundingBox();
+    assert.ok(submitBox.y + submitBox.height <= 640);
+    await screenshot('22-proof-camera-320');
+    await page.getByRole('button', { name: 'Đóng chụp ảnh' }).click();
+    assert.equal(orders[0].status, 'PICKED_UP', 'Closing modal cannot complete an order');
+    assert.deepEqual(errors, []);
+    const result = { passed: true, checks: ['camera denied and retry', 'stream stopped on close', 'two photos at 320x640', 'visible submit and no horizontal overflow', 'cancel preserves order status'] };
+    fs.writeFileSync(path.join(__dirname, 'delivery-camera-results.json'), JSON.stringify(result, null, 2));
+    console.log(result);
+    await browser.close();
+    return;
+  }
 
   await go('/');
   await page.getByRole('button', { name: 'Bật nhận đơn', exact: true }).waitFor();
@@ -248,6 +297,33 @@ fs.mkdirSync(output, { recursive: true });
   await screenshot('02-order-detail');
   await page.getByRole('button', { name: 'Đã lấy hàng', exact: true }).click();
   await page.getByRole('button', { name: 'Hoàn thành chuyến', exact: true }).click();
+  const proofDialog = page.getByRole('dialog', { name: 'Ảnh xác nhận giao hàng' });
+  await proofDialog.waitFor();
+  const proofSubmit = proofDialog.getByRole('button', { name: 'Gửi ảnh & hoàn thành đơn' });
+  assert.equal(await proofSubmit.isDisabled(), true, 'No completion without a photo');
+  async function captureProof() {
+    await page.getByRole('button', { name: /Chụp ảnh \(\d\/2\)/ }).click();
+    await page.waitForFunction(() => document.querySelector('.driver-proof-camera video')?.videoWidth > 0);
+    await page.getByRole('button', { name: 'Chụp ảnh', exact: true }).click();
+    await page.locator('.driver-proof-camera').waitFor({ state: 'hidden' });
+  }
+  await captureProof();
+  await captureProof();
+  assert.equal(await page.getByRole('button', { name: 'Chụp ảnh (2/2)', exact: true }).isDisabled(), true);
+  assert.equal(await page.locator('.driver-proof-photos img').count(), 2);
+  await page.getByRole('button', { name: 'Xóa ảnh 2' }).click();
+  assert.equal(await page.locator('.driver-proof-photos img').count(), 1);
+  await captureProof();
+  await screenshot('21-delivery-proof-camera');
+  completionFailure = true;
+  await proofSubmit.click();
+  await proofDialog.getByRole('alert').waitFor();
+  assert.equal(await page.locator('.driver-proof-photos img').count(), 2, 'Failed upload retains photos for retry');
+  assert.equal(orders[0].status, 'PICKED_UP', 'Failed upload does not complete order');
+  completionFailure = false;
+  await proofSubmit.click();
+  await proofDialog.waitFor({ state: 'hidden' });
+
   await page.getByRole('heading', { name: 'Giao hàng thành công!' }).waitFor();
   await page.waitForTimeout(100);
   assert.equal(await page.locator('#animated-page-scroll-container').evaluate(element => element.scrollTop), 0, 'Completion opens at the top');
@@ -304,6 +380,12 @@ fs.mkdirSync(output, { recursive: true });
   await go('/');
   await page.getByRole('tab', { name: /Đang giao/ }).click();
   await page.getByRole('button', { name: 'Hoàn thành', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Ảnh xác nhận giao hàng' }).waitFor();
+  await captureProof();
+  await page.getByRole('button', { name: 'Gửi ảnh & hoàn thành đơn' }).click();
+  await page.getByRole('dialog', { name: 'Ảnh xác nhận giao hàng' }).waitFor({ state: 'hidden' });
+  assert.equal(completedUploads, 2, 'Both Home and Detail use evidence flow');
+
   await page.getByRole('heading', { name: 'Giao hàng thành công!' }).waitFor();
   assert.equal(pending.status, 'COMPLETED', 'Home completion updates the selected order');
 
@@ -395,7 +477,7 @@ fs.mkdirSync(output, { recursive: true });
   assert.ok(await page.locator('.driver-privacy').evaluate(element => element.scrollTop > 0), 'Privacy policy can scroll to support details');
   assert.deepEqual(errors, [], 'No uncaught browser errors');
   const result = { passed: true, viewportWidths: [320, 390, 440, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'profile navigation / order statistics / all filter / revenue overview / single contact actions / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
-  result.checks.push('deduplicated detail / visible phone numbers / single notes and fee summary / settlement variants / no empty footer / flush active actions', 'profile save payload / all fields / terms and support / logout and deletion cancel', 'compact header / stacked schedule and rain / shared Tet backdrop', 'map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
+  result.checks.push('camera capture / max two / remove and recapture / multipart payload below 1 MB / failed upload retry / Home and Detail require photos', 'deduplicated detail / visible phone numbers / single notes and fee summary / settlement variants / no empty footer / flush active actions', 'profile save payload / all fields / terms and support / logout and deletion cancel', 'compact header / stacked schedule and rain / shared Tet backdrop', 'map empty / reopen / invalid coordinates / clusters / countdown / accept / failed tiles and retry', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
   fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   await browser.close();

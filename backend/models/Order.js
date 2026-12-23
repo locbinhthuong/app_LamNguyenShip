@@ -310,6 +310,14 @@ const orderSchema = new mongoose.Schema({
     ratedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
   },
 
+  deliveryProof: {
+    photos: { type: [{ _id: false, id: { type: String, required: true }, bytes: Number }], default: undefined },
+    count: { type: Number, min: 0, max: 2 },
+    uploadedAt: Date,
+    expiresAt: Date,
+    deletedAt: Date
+  },
+
   // Metadata
   ipAddress: {
     type: String,
@@ -340,6 +348,8 @@ orderSchema.pre('validate', async function() {
 
 // Indexes cho truy vấn nhanh
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ 'deliveryProof.expiresAt': 1 });
+orderSchema.index({ 'deliveryProof.photos.id': 1 });
 orderSchema.index({ assignedTo: 1, status: 1 });
 orderSchema.index({ customerPhone: 1 });
 orderSchema.index({ createdBy: 1 });

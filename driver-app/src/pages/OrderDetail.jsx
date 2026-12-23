@@ -1,3 +1,4 @@
+import DeliveryProofDialog from '../components/DeliveryProofDialog';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -48,6 +49,7 @@ export default function OrderDetail() {
     }
   }, [location.pathname, location.state, navigate]);
   const [driverLocation, setDriverLocation] = useState(null);
+  const [showProof, setShowProof] = useState(false);
   const [confirmAccept, setConfirmAccept] = useState(false);
   const mapRef = useRef(null);
   const [order, setOrder] = useState(null);
@@ -359,7 +361,8 @@ export default function OrderDetail() {
     }
   };
 
-  const handleAction = async (action) => {
+  const handleAction = async (action, photos) => {
+    if (action === 'complete' && !photos?.length) { setShowProof(true); return; }
     if (actionLoading) return; // Chặn bấm đúp Spam mạng
     setActionLoading(true);
     window.dispatchEvent(new CustomEvent('stop_alarm_event'));
@@ -372,10 +375,11 @@ export default function OrderDetail() {
         res = await pickedUpOrder(id);
       } else if (action === 'complete') {
         const finalReason = getFinalLateReason();
-        res = await completeOrder(id, finalReason ? { lateReason: finalReason } : {});
+        res = await completeOrder(id, { lateReason: finalReason, photos });
       }
       if (res && res.success === false) {
         const msg = res.message || 'Thao tác thất bại';
+        if (action === 'complete') throw new Error(msg);
         showNotification(msg, 'error');
         if (msg.includes('khác nhận') || msg.includes('không tồn tại')) {
           navigate('/', { replace: true });
@@ -389,6 +393,7 @@ export default function OrderDetail() {
       }
       showNotification('Cập nhật thành công!');
       if (action === 'complete') {
+        setShowProof(false);
         setShowCompletion(true);
         loadProfile();
       }
@@ -398,6 +403,7 @@ export default function OrderDetail() {
       if (msg.includes('khác nhận') || msg.includes('không tồn tại')) {
         navigate('/', { replace: true });
       }
+      if (action === 'complete') throw err;
     } finally {
       setActionLoading(false);
     }
@@ -814,6 +820,7 @@ export default function OrderDetail() {
         <DriverNav active="/my-orders" />
       </div>
 
+      {showProof && <DeliveryProofDialog orderCode={orderCode(order)} onClose={() => setShowProof(false)} onSubmit={photos => handleAction('complete', photos)} />}
       <ConfirmModal 
         isOpen={confirmAccept}
         title="Xác Nhận Nhận Đơn"

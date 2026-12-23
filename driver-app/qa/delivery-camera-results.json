@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "camera denied and retry",
+    "stream stopped on close",
+    "two photos at 320x640",
+    "visible submit and no horizontal overflow",
+    "cancel preserves order status"
+  ]
+}

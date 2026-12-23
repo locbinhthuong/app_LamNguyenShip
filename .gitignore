@@ -41,6 +41,7 @@ coverage/
 
 # Backend
 backend/uploads/
+backend/private/
 backend/data/
 *.sqlite
 *.db

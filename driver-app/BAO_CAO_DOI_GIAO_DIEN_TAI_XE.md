@@ -176,3 +176,8 @@ Chạy kiểm thử sau build bằng `node qa/redesign-smoke.cjs` khi đã có P
 - Đơn ghép cộng từng điểm, backend đồng bộ tổng COD/phí/phụ thu khi thay đổi tài chính; admin chỉnh phụ thu và người trả ở từng điểm. Không chạy sửa dữ liệu lịch sử hàng loạt, không đổi chính sách chiết khấu.
 - Trang khách và thống kê shop dùng cùng công thức, thống kê phân bổ ship theo đúng người trả kể cả đơn ghép.
 - Kiểm chứng: 14 bài kiểm tra thuần/model không kết nối database; build driver/frontend/admin; bộ kiểm tra trình duyệt thực với API giả lập ở 320/390/440/768px đều đạt. Ảnh chi tiết kiểm tra không còn thanh trắng hay thông tin liên hệ trùng.
+
+
+## Ảnh xác nhận giao hàng
+
+Đã thêm chụp trực tiếp 1–2 ảnh bắt buộc ở cả trang chủ và chi tiết, xem ảnh trong lịch sử admin, lưu ảnh riêng có kiểm tra quyền và tự dọn sau 72 giờ. Chi tiết kỹ thuật, giới hạn kiểm chứng trên native và lệnh VPS nằm ở [báo cáo chức năng ảnh](../docs/ANH_XAC_NHAN_GIAO_HANG.md).

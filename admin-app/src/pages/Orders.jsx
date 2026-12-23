@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getOrders, deleteOrder, updateOrder, cancelOrder, cleanupOldOrders, bulkDeleteOrders } from '../services/api';
 import EditOrderModal from '../components/EditOrderModal';
+import DeliveryPhotosModal from '../components/DeliveryPhotosModal';
 import ConfirmModal from '../components/ConfirmModal';
 import CancelRecallModal from '../components/CancelRecallModal';
 
@@ -39,6 +40,7 @@ export default function Orders() {
   const [filter, setFilter] = useState('');
   const [tabCounts, setTabCounts] = useState({});
   const [editingOrder, setEditingOrder] = useState(null);
+  const [photoOrder, setPhotoOrder] = useState(null);
   
   const [confirmModal, setConfirmModal] = useState({ isOpen: false });
   const [cancelModal, setCancelModal] = useState({ isOpen: false, order: null });
@@ -587,6 +589,7 @@ export default function Orders() {
                     </td>
                     <td className="table-td text-right">
                       <div className="flex items-center gap-3">
+                        {order.status === 'COMPLETED' && <button onClick={() => setPhotoOrder(order)} className="text-sm font-bold text-blue-700 whitespace-nowrap">Ảnh giao hàng</button>}
                         {order.status !== 'CANCELLED' && (
                           <button onClick={() => setEditingOrder(order)} className="text-sm font-bold text-orange-500 hover:text-orange-600">✏️ Sửa</button>
                         )}
@@ -643,6 +646,7 @@ export default function Orders() {
         onSave={saveEdit} 
       />
 
+      {photoOrder && <DeliveryPhotosModal order={photoOrder} onClose={() => setPhotoOrder(null)} />}
       <ConfirmModal 
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}

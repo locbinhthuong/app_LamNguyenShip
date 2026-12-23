@@ -49,6 +49,9 @@ api.interceptors.response.use(
   }
 );
 
+export const getOrderDeliveryPhotos = async id => (await api.get(`/api/orders/${id}/delivery-photos`)).data.data;
+export const getOrderDeliveryPhoto = async (id, photoId) => (await api.get(`/api/orders/${id}/delivery-photos/${photoId}`, { responseType: 'blob' })).data;
+
 // ==================== AUTH ====================
 export const loginAdmin = async (phone, password) => {
   const response = await api.post('/api/auth/admin/login', { phone, password });
