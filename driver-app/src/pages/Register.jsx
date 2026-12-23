@@ -43,8 +43,8 @@ export default function Register() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-slate-50">
-      <div className="w-full max-w-sm bg-white p-8 rounded-3xl shadow-xl transition-all border border-slate-100">
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-surface-50">
+      <div className="w-full max-w-sm bg-white p-6 rounded-2xl transition-all border border-surface-200">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center mb-4">
             <img 
@@ -53,8 +53,8 @@ export default function Register() {
               className="h-24 w-auto" 
             />
           </div>
-          <h1 className="text-xl font-bold text-slate-800">Đăng ký Đối tác</h1>
-          <p className="text-sm text-slate-500 mt-1 font-medium">Trở thành tài xế AloShipp</p>
+          <h1 className="text-xl font-bold text-surface-800">Đăng ký Đối tác</h1>
+          <p className="text-sm text-surface-500 mt-1 font-medium">Trở thành tài xế AloShipp</p>
         </div>
 
         {error && (
@@ -65,38 +65,38 @@ export default function Register() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Họ và tên</label>
+            <label className="block text-sm font-medium text-surface-700 mb-1">Họ và tên</label>
             <input
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
               placeholder="VD: Nguyễn Văn A"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-slate-50"
+              className="w-full px-4 py-3 rounded-xl border border-surface-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-surface-50"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Số điện thoại</label>
+            <label className="block text-sm font-medium text-surface-700 mb-1">Số điện thoại</label>
             <input
               type="tel"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
               placeholder="Nhập số điện thoại"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-slate-50"
+              className="w-full px-4 py-3 rounded-xl border border-surface-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-surface-50"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Phương tiện</label>
+            <label className="block text-sm font-medium text-surface-700 mb-1">Phương tiện</label>
             <select
               name="vehicleType"
               value={formData.vehicleType}
               onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-slate-50"
+              className="w-full px-4 py-3 rounded-xl border border-surface-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-surface-50"
             >
               <option value="motorcycle">Xe máy</option>
               <option value="bike">Xe đạp</option>
@@ -105,27 +105,27 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Biển số xe</label>
+            <label className="block text-sm font-medium text-surface-700 mb-1">Biển số xe</label>
             <input
               type="text"
               name="licensePlate"
               value={formData.licensePlate}
               onChange={handleChange}
               placeholder="VD: 59A1-12345"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-slate-50 uppercase"
+              className="w-full px-4 py-3 rounded-xl border border-surface-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-surface-50 uppercase"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Mật khẩu</label>
+            <label className="block text-sm font-medium text-surface-700 mb-1">Mật khẩu</label>
             <input
               type="password"
               name="password"
               value={formData.password}
               onChange={handleChange}
               placeholder="Nhập mật khẩu"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-slate-50"
+              className="w-full px-4 py-3 rounded-xl border border-surface-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-surface-50"
               required
             />
           </div>
@@ -133,8 +133,8 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3.5 mt-4 rounded-xl text-white font-semibold flex justify-center items-center shadow-md active:scale-95 transition-all ${
-              loading ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'
+            className={`w-full py-3.5 mt-4 rounded-xl text-white font-semibold flex justify-center items-center shadow-sm active:scale-95 transition-all ${
+              loading ? 'bg-brand-400' : 'bg-brand-600 hover:bg-brand-700'
             }`}
           >
             {loading ? (
@@ -146,9 +146,9 @@ export default function Register() {
           </button>
         </form>
 
-        <div className="mt-8 text-center text-sm text-slate-500">
+        <div className="mt-8 text-center text-sm text-surface-500">
           Đã có tài khoản?{' '}
-          <Link to="/login" className="text-blue-600 font-bold hover:underline">
+          <Link to="/login" className="text-brand-600 font-bold hover:underline">
             Đăng nhập ngay
           </Link>
         </div>

@@ -52,11 +52,11 @@ export default function OrderStatistics({ orders, serverStats, loading }) {
   }, [orders, serverStats]);
 
   return <section className="driver-order-statistics" aria-label="Thống kê đơn hàng">
-    <h2 className="text-lg font-bold text-slate-800 mb-3">Thống kê đơn hàng</h2>
-    {loading ? <p role="status" className="text-sm text-slate-500 py-4">Đang tải thống kê…</p> : <>
+    <h2 className="text-lg font-bold text-surface-800 mb-3">Thống kê đơn hàng</h2>
+    {loading ? <p role="status" className="text-sm text-surface-500 py-4">Đang tải thống kê…</p> : <>
         {/* Biểu Đồ Cột 7 Ngày Mới */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 mb-4 overflow-hidden">
-          <h2 className="text-slate-800 font-black mb-4 text-sm tracking-tight text-center">Hoạt Động 7 Ngày Qua</h2>
+        <div className="bg-white rounded-2xl p-4 border border-surface-200 mb-4 overflow-hidden">
+          <h2 className="text-surface-800 font-black mb-4 text-sm tracking-tight text-center">Hoạt Động 7 Ngày Qua</h2>
           <div className="flex items-end justify-between h-32 gap-1 px-1">
              {stats.chartData.map((d, idx) => {
                 const maxOrders = Math.max(...stats.chartData.map(c => c.orders), 1);
@@ -65,15 +65,15 @@ export default function OrderStatistics({ orders, serverStats, loading }) {
                 return (
                   <div key={idx} className="flex flex-col items-center flex-1 h-full justify-end relative group">
                     {d.orders > 0 && (
-                      <span className="text-[10px] text-blue-600 font-bold whitespace-nowrap mb-1 ">{d.orders}</span>
+                      <span className="text-[10px] text-brand-600 font-bold whitespace-nowrap mb-1 ">{d.orders}</span>
                     )}
                     <div
                       className={`w-full max-w-[28px] sm:max-w-[40px] rounded-[4px] transition-all duration-500 ${
-                        d.orders > 0 ? 'bg-gradient-to-t from-blue-500 to-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.3)]' : 'bg-slate-100'
+                        d.orders > 0 ? 'bg-brand-600' : 'bg-surface-100'
                       }`}
                       style={{ height: `${finalHeight}%` }}
                     ></div>
-                    <div className="text-[10px] font-medium text-slate-500 mt-2 text-center w-full">
+                    <div className="text-[10px] font-medium text-surface-500 mt-2 text-center w-full">
                       {d.label}
                     </div>
                   </div>
@@ -83,22 +83,22 @@ export default function OrderStatistics({ orders, serverStats, loading }) {
         </div>
 
         {/* Khung Thống Kê Nhập Liền / Gạch Ngang Mới */}
-        <div className="bg-white rounded-2xl border border-slate-200 flex flex-col mb-4 overflow-hidden divide-y divide-slate-100">
-          <div className="flex justify-between items-center p-4 hover:bg-slate-50 transition-colors">
-             <span className="text-sm font-bold text-slate-500">Hôm Nay</span>
-             <span className="text-lg font-black text-blue-600">{stats.day} Đơn</span>
+        <div className="bg-white rounded-2xl border border-surface-200 flex flex-col mb-4 overflow-hidden divide-y divide-surface-100">
+          <div className="flex justify-between items-center p-4 hover:bg-surface-50 transition-colors">
+             <span className="text-sm font-bold text-surface-500">Hôm Nay</span>
+             <span className="text-lg font-black text-brand-600">{stats.day} Đơn</span>
           </div>
-          <div className="flex justify-between items-center p-4 hover:bg-slate-50 transition-colors">
-             <span className="text-sm font-bold text-slate-500">Tuần Này</span>
-             <span className="text-lg font-black text-blue-600">{stats.week} Đơn</span>
+          <div className="flex justify-between items-center p-4 hover:bg-surface-50 transition-colors">
+             <span className="text-sm font-bold text-surface-500">Tuần Này</span>
+             <span className="text-lg font-black text-brand-600">{stats.week} Đơn</span>
           </div>
-          <div className="flex justify-between items-center p-4 hover:bg-slate-50 transition-colors">
-             <span className="text-sm font-bold text-slate-500">Tháng Này</span>
-             <span className="text-lg font-black text-blue-600">{stats.month} Đơn</span>
+          <div className="flex justify-between items-center p-4 hover:bg-surface-50 transition-colors">
+             <span className="text-sm font-bold text-surface-500">Tháng Này</span>
+             <span className="text-lg font-black text-brand-600">{stats.month} Đơn</span>
           </div>
-          <div className="flex justify-between items-center p-4 hover:bg-slate-50 transition-colors">
-             <span className="text-sm font-bold text-slate-500">Năm Nay</span>
-             <span className="text-lg font-black text-blue-600">{stats.year} Đơn</span>
+          <div className="flex justify-between items-center p-4 hover:bg-surface-50 transition-colors">
+             <span className="text-sm font-bold text-surface-500">Năm Nay</span>
+             <span className="text-lg font-black text-brand-600">{stats.year} Đơn</span>
           </div>
         </div>
 

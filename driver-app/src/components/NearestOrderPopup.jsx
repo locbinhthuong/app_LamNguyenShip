@@ -109,13 +109,13 @@ export default function NearestOrderPopup() {
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden transform transition-all scale-100">
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 p-4 text-center relative overflow-hidden">
+      <div className="bg-white w-full max-w-sm rounded-2xl shadow-sm overflow-hidden transform transition-all scale-100">
+        <div className="bg-brand-600 p-4 text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 rounded-full bg-white opacity-20 animate-ping"></div>
           <h3 className="text-white font-bold text-lg relative z-10 flex items-center justify-center gap-2">
             {order.isVipAssigning ? '⭐ ĐƠN HÀNG ƯU TIÊN' : '🚀 ĐƠN MỚI GẦN BẠN'}
           </h3>
-          <p className="text-purple-100 text-sm mt-1 relative z-10 font-medium">
+          <p className="text-brand-100 text-sm mt-1 relative z-10 font-medium">
             {order.isVipAssigning ? 'Đặc quyền dành riêng cho bạn!' : 'Bạn là tài xế gần nhất!'}
           </p>
         </div>
@@ -123,25 +123,25 @@ export default function NearestOrderPopup() {
         <div className="p-5 space-y-4">
           <div className="flex items-center justify-center gap-2 pb-1">
             {order.createdBy && !order.customerId ? (
-              <span className="bg-purple-100 text-purple-700 px-2.5 py-1 rounded-lg text-xs font-extrabold border border-purple-200 inline-flex items-center gap-1">
+              <span className="bg-surface-100 text-brand-700 px-2.5 py-1 rounded-lg text-xs font-extrabold border border-surface-200 inline-flex items-center gap-1">
                 🎧 ĐƠN ĐIỀU PHỐI LÊN ĐƠN
               </span>
             ) : (
-              <span className="bg-sky-100 text-sky-700 px-2.5 py-1 rounded-lg text-xs font-extrabold border border-sky-200 inline-flex items-center gap-1">
+              <span className="bg-surface-100 text-brand-700 px-2.5 py-1 rounded-lg text-xs font-extrabold border border-surface-200 inline-flex items-center gap-1">
                 📱 ĐƠN KHÁCH ĐẶT QUA APP • Liên hệ xác nhận đơn
               </span>
             )}
           </div>
 
           <div className="flex items-center justify-between border-b pb-3">
-             <div className="text-xs text-slate-500 font-medium uppercase">Thu hộ (COD)</div>
-             <div className="font-bold text-lg text-slate-800">
+             <div className="text-xs text-surface-500 font-medium uppercase">Thu hộ (COD)</div>
+             <div className="font-bold text-lg text-surface-800">
                {order.codAmount > 0 ? `${order.codAmount.toLocaleString('vi-VN')}đ` : 'Không thu'}
              </div>
           </div>
           
           <div className="flex items-center justify-between border-b pb-3">
-             <div className="text-xs text-slate-500 font-medium uppercase">Phí ship</div>
+             <div className="text-xs text-surface-500 font-medium uppercase">Phí ship</div>
                <div className="font-bold text-xl text-green-600 flex flex-col items-end">
                  {order.deliveryFee > 0 ? `${((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString('vi-VN')}đ` : 'Thỏa thuận'}
                  {order.serviceType !== 'DON_GHEP' && order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && order.deliveryFee > 0 && (
@@ -154,12 +154,12 @@ export default function NearestOrderPopup() {
           
           <div className="space-y-3 pt-2">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+              <div className="mt-0.5 w-6 h-6 rounded-full bg-surface-100 flex items-center justify-center shrink-0">
                 <span className="text-[10px]">📍</span>
               </div>
               <div>
-                <div className="text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-0.5">Điểm lấy hàng</div>
-                <div className="text-sm font-semibold text-slate-700 leading-tight">
+                <div className="text-[10px] font-bold text-brand-600 uppercase tracking-wider mb-0.5">Điểm lấy hàng</div>
+                <div className="text-sm font-semibold text-surface-700 leading-tight">
                   {order.pickupAddress}
                 </div>
               </div>
@@ -172,7 +172,7 @@ export default function NearestOrderPopup() {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-orange-600 uppercase tracking-wider mb-0.5">Điểm giao hàng</div>
-                  <div className="text-sm font-medium text-slate-600 leading-tight">
+                  <div className="text-sm font-medium text-surface-600 leading-tight">
                     {order.deliveryAddress}
                   </div>
                 </div>
@@ -181,29 +181,29 @@ export default function NearestOrderPopup() {
           </div>
           
           {/* Progress Bar Countdown */}
-          <div className="mt-5 relative h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-5 relative h-1.5 bg-surface-100 rounded-full overflow-hidden">
              <div 
-               className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ease-linear ${timeLeft <= (initialTime * 0.3) ? 'bg-red-500' : 'bg-indigo-500'}`}
+               className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ease-linear ${timeLeft <= (initialTime * 0.3) ? 'bg-red-500' : 'bg-brand-500'}`}
                style={{ width: `${(timeLeft / initialTime) * 100}%` }}
              ></div>
           </div>
-          <div className="text-center text-xs font-bold mt-2 text-slate-500">
-            Còn lại <span className={timeLeft <= (initialTime * 0.3) ? 'text-red-500 text-sm' : 'text-indigo-600 text-sm'}>{timeLeft}</span> giây để nhận đơn
+          <div className="text-center text-xs font-bold mt-2 text-surface-500">
+            Còn lại <span className={timeLeft <= (initialTime * 0.3) ? 'text-red-500 text-sm' : 'text-brand-600 text-sm'}>{timeLeft}</span> giây để nhận đơn
           </div>
         </div>
 
-        <div className="p-4 bg-slate-50 flex gap-3">
+        <div className="p-4 bg-surface-50 flex gap-3">
           <button
             onClick={() => handleReject(false)}
             disabled={loading}
-            className="flex-1 py-3 px-4 bg-white border-2 border-slate-200 text-slate-600 font-bold rounded-xl active:scale-95 transition-transform"
+            className="flex-1 py-3 px-4 bg-white border-2 border-surface-200 text-surface-600 font-bold rounded-xl active:scale-95 transition-transform"
           >
             ❌ BỎ QUA
           </button>
           <button
             onClick={handleAccept}
             disabled={loading}
-            className="flex-[2] py-3 px-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 active:scale-95 transition-transform flex items-center justify-center"
+            className="flex-[2] py-3 px-4 bg-brand-600 text-white font-bold rounded-xl shadow-sm active:scale-95 transition-transform flex items-center justify-center"
           >
             {loading ? 'ĐANG NHẬN ĐƠN...' : '✅ NHẬN ĐƠN NGAY'}
           </button>

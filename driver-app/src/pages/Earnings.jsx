@@ -230,47 +230,19 @@ export default function Earnings() {
   }, [fetchEarnings, loadProfile]);
 
   return (
-    <div className={activeTab === 'wallet' ? 'driver-redesign min-h-screen' : 'min-h-screen bg-white pb-24 sm:pb-28'}>
-      {activeTab === 'revenue' ? <>
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-sky-400 p-6 safe-pt text-center shadow-lg relative overflow-hidden">
-        <div className="absolute -right-4 -top-8 text-sky-300/30 h-32 w-32">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+    <div className="driver-redesign min-h-screen">
+      <DriverHeader />
+      <div className="driver-content pb-0">
+        <h1 className="driver-page-title">{activeTab === 'revenue' ? 'THỐNG KÊ DOANH THU' : 'Tài khoản · Điểm thưởng'}</h1>
+        <div className="driver-tabs" role="tablist" aria-label="Doanh thu và tài khoản">
+          <button role="tab" aria-selected={activeTab === 'revenue'} onClick={() => setActiveTab('revenue')}><BarChart3 size={16} />Doanh thu</button>
+          <button role="tab" aria-selected={activeTab === 'wallet'} onClick={() => setActiveTab('wallet')}><Wallet size={16} />Tài khoản</button>
         </div>
-        <div className="flex items-center justify-center gap-2 relative z-10">
-          <h1 className="text-sm font-bold text-white uppercase tracking-widest ">THỐNG KÊ DOANH THU</h1>
-        </div>
-        <p className="mt-1 text-4xl font-black text-white relative z-10 ">
-          {formatCurrency(stats.dailyFee)}
-        </p>
-
-        {/* TABS SWITCHER */}
-        <div className="flex bg-white/20 p-1 rounded-xl w-full max-w-md mx-auto mt-6 relative z-10 justify-between gap-1 overflow-x-auto">
-           <button
-             onClick={() => setActiveTab('revenue')}
-             className={`flex-1 py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${activeTab === 'revenue' ? 'bg-white text-blue-600 shadow-md' : 'text-white/80 hover:text-white'}`}
-           >
-             <BarChart3 size={16} /> Doanh Thu
-           </button>
-           <button
-             onClick={() => setActiveTab('wallet')}
-             className={`flex-1 py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${activeTab === 'wallet' ? 'bg-white text-emerald-600 shadow-md' : 'text-white/80 hover:text-white'}`}
-           >
-             <Building2 size={16} /> Tài Khoản
-           </button>
-        </div>
+        {activeTab === 'revenue' && <section className="driver-card driver-revenue-today" aria-label="Doanh thu hôm nay">
+          <span>Doanh thu hôm nay</span>
+          <strong>{formatCurrency(stats.dailyFee)}</strong>
+        </section>}
       </div>
-      </> : <>
-        <DriverHeader />
-        <div className="driver-content pb-0">
-          <div className="driver-tabs" role="tablist" aria-label="Doanh thu và tài khoản">
-            <button role="tab" aria-selected={false} onClick={() => setActiveTab('revenue')}><BarChart3 size={16} />Doanh thu</button>
-            <button role="tab" aria-selected={true} onClick={() => setActiveTab('wallet')}><Wallet size={16} />Tài khoản · Điểm thưởng</button>
-          </div>
-        </div>
-      </>}
       <main className="driver-content">
         {/* ===================== TAB 1: BÁO CÁO DOANH THU & NỢ ===================== */}
         {activeTab === 'revenue' && (
@@ -278,8 +250,8 @@ export default function Earnings() {
             {/* Lịch Sử Cuốc Xe Mới Nhất chuyển lên Tab ví hoặc giữ ở đây? Giữ ở đây hoặc dưới list Nợ */}
             {/* Biểu Đồ Cột 7 Ngày (Chuyển lên trên cùng) */}
         {stats.chartData && stats.chartData.length > 0 && (
-          <div className="rounded-2xl bg-blue-50/80 border border-blue-100 p-4 mb-4 mt-3">
-            <h2 className="text-slate-800 font-bold mb-4 text-sm">Thống Kê Điểm Thưởng Tuần</h2>
+          <div className="rounded-2xl bg-surface-50/80 border border-surface-200 p-4 mb-4 mt-3">
+            <h2 className="text-surface-800 font-bold mb-4 text-sm">Thống Kê Điểm Thưởng Tuần</h2>
             <div className="flex items-end justify-between h-48 gap-1 px-1">
               {stats.chartData.map((d, idx) => {
                 const maxFee = Math.max(...stats.chartData.map(c => c.fee));
@@ -298,20 +270,20 @@ export default function Earnings() {
                     {/* Chữ hiển thị Tiền Mọc lên trên Cột */}
                     {d.fee > 0 && (
                       <div className="flex flex-col items-center mb-1 ">
-                        <span className="text-[10px] text-blue-600 font-bold whitespace-nowrap">{feeText}</span>
+                        <span className="text-[10px] text-brand-600 font-bold whitespace-nowrap">{feeText}</span>
                       </div>
                     )}
 
                     {/* Cái Cột Phép Thuật */}
                     <div 
                       className={`w-full max-w-[28px] sm:max-w-[40px] rounded-[4px] transition-all duration-1000 ${
-                        d.fee > 0 ? 'bg-gradient-to-t from-blue-500 to-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.3)] group-hover:from-blue-400 group-hover:to-sky-300' : 'bg-slate-100'
+                        d.fee > 0 ? 'bg-brand-600 group-hover:bg-brand-700' : 'bg-surface-100'
                       }`}
                       style={{ height: `${finalHeight}%` }}
                     ></div>
 
                     {/* Tên Ngày ở Dưới Cùng */}
-                    <div className="text-[10px] font-medium text-slate-500 mt-2 text-center w-full">
+                    <div className="text-[10px] font-medium text-surface-500 mt-2 text-center w-full">
                       {d.label}
                     </div>
                   </div>
@@ -323,42 +295,42 @@ export default function Earnings() {
 
         {/* Thống kê 2 cột */}
         <div className="grid grid-cols-2 gap-4 mb-4">
-          <div className="rounded-2xl bg-blue-50/80 border border-blue-100 p-4">
-            <p className="text-xs text-blue-600 mb-1 font-semibold">Tuần này</p>
-            <p className="text-lg font-bold text-blue-800">{formatCurrency(stats.weeklyFee)}</p>
+          <div className="rounded-2xl bg-surface-50/80 border border-surface-200 p-4">
+            <p className="text-xs text-brand-600 mb-1 font-semibold">Tuần này</p>
+            <p className="text-lg font-bold text-green-700 break-words">{formatCurrency(stats.weeklyFee)}</p>
           </div>
-          <div className="rounded-2xl bg-blue-50/80 border border-blue-100 p-4">
-            <p className="text-xs text-blue-600 mb-1 font-semibold">Tháng này</p>
-            <p className="text-lg font-bold text-blue-800">{formatCurrency(stats.monthlyFee)}</p>
+          <div className="rounded-2xl bg-surface-50/80 border border-surface-200 p-4">
+            <p className="text-xs text-brand-600 mb-1 font-semibold">Tháng này</p>
+            <p className="text-lg font-bold text-green-700 break-words">{formatCurrency(stats.monthlyFee)}</p>
           </div>
         </div>
         
         {/* Thu Nhập Cả Tháng */}
-        <div className="rounded-2xl bg-blue-100 border border-blue-200 p-4 mb-8 text-center shadow-md">
-          <p className="text-xs text-blue-600 font-semibold mb-1">Tổng Điểm Tích Lũy Từ Trước Đến Nay</p>
-          <p className="text-2xl font-black text-blue-700  shadow-blue-500/20">{formatCurrency(stats.totalFee)}</p>
+        <div className="rounded-2xl bg-surface-100 border border-surface-200 p-4 mb-8 text-center shadow-sm">
+          <p className="text-xs text-brand-600 font-semibold mb-1">Tổng Điểm Tích Lũy Từ Trước Đến Nay</p>
+          <p className="text-2xl font-black text-green-700 ">{formatCurrency(stats.totalFee)}</p>
         </div>
 
 
             {/* Vùng Thanh Toán Nợ Chi Tiết (Nằm Dưới Cùng) */}
-            <h2 className="text-slate-800 font-bold mb-3 px-1 text-sm uppercase tracking-wide">ĐIỂM TRỪ CẦN BÙ</h2>
+            <h2 className="text-surface-800 font-bold mb-3 px-1 text-sm uppercase tracking-wide">ĐIỂM TRỪ CẦN BÙ</h2>
             {unpaidDays.length === 0 ? (
-               <div className="bg-sky-50 border border-sky-200 p-4 rounded-xl text-center text-sky-700 font-semibold mb-6 flex items-center justify-center gap-2">
+               <div className="bg-surface-50 border border-surface-200 p-4 rounded-xl text-center text-brand-700 font-semibold mb-6 flex items-center justify-center gap-2">
                   <CheckCircle2 size={20} /> Bạn không có điểm trừ cũ nào cần bù!
                </div>
             ) : (
                unpaidDays.map((debt, i) => {
                  const isPending = pendingDays.includes(debt.date);
                  return (
-                 <div key={i} className="rounded-2xl bg-sky-50/80 border border-sky-200 p-4 mb-4 flex flex-col">
+                 <div key={i} className="rounded-2xl bg-surface-50/80 border border-surface-200 p-4 mb-4 flex flex-col">
                    <div className="flex items-center justify-between mb-3">
                      <div>
-                       <p className="text-xs text-slate-500 mb-1 font-semibold flex items-center gap-1">
+                       <p className="text-xs text-surface-500 mb-1 font-semibold flex items-center gap-1">
                          <span>Điểm Trừ Ngày: {new Date(debt.date).toLocaleDateString('vi-VN')}</span>
                        </p>
                        <p className="text-xl font-black text-red-600 ">{formatCurrency(debt.amount)}</p>
                      </div>
-                     <div className="h-10 w-10 bg-gradient-to-br from-red-400 to-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg text-lg transform rotate-[-5deg]">
+                     <div className="h-10 w-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center text-lg">
                        <Receipt size={20} />
                      </div>
                    </div>
@@ -370,7 +342,7 @@ export default function Earnings() {
                         setQrError(false);
                         setShowQRModal(true);
                      }}
-                     className={`w-full font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] ${isPending ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
+                     className={`w-full font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] ${isPending ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-brand-600 hover:bg-brand-700 text-white'}`}
                    >
                      {isPending ? <><Clock size={18} /> Thanh toán dở dang - Tiếp tục thanh toán</> : <><Smartphone size={18} /> Chọn Bù Điểm Khung Này</>}
                    </button>
@@ -380,20 +352,20 @@ export default function Earnings() {
 
             {/* Chi tiết từng ngày - Lịch sử cấn nợ (Công nợ theo dòng thời gian) */}
             <div className="flex justify-between items-center mt-6 mb-3 px-1">
-              <h2 className="text-slate-800 font-bold">Lịch Sử Bù Điểm</h2>
+              <h2 className="text-surface-800 font-bold">Lịch Sử Bù Điểm</h2>
               <button
                 onClick={fetchEarnings} 
-                className="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-colors"
+                className="text-xs bg-surface-100 text-brand-700 hover:bg-brand-200 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-colors"
               >
                 <RefreshCw size={14} /> Tải Lại Mới
               </button>
             </div>
             {loading ? (
                 <div className="flex justify-center p-4">
-                  <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
                 </div>
             ) : debtTransactions.length === 0 ? (
-                <div className="bg-slate-50 p-4 rounded-xl text-center text-slate-500 text-sm">Chưa có lịch sử phát sinh điểm trừ</div>
+                <div className="bg-surface-50 p-4 rounded-xl text-center text-surface-500 text-sm">Chưa có lịch sử phát sinh điểm trừ</div>
             ) : (
                 <div className="space-y-3 mb-6 max-h-80 overflow-y-auto pr-1">
                   {debtTransactions.map((dtx) => {
@@ -416,7 +388,7 @@ export default function Earnings() {
                         icon = <XCircle size={16} />;
                         title = 'Admin Từ Chối Nhận';
                         colorClass = 'text-red-600';
-                        amountClass = 'text-slate-400 line-through';
+                        amountClass = 'text-surface-400 line-through';
                         bgClass = 'bg-red-50/70 border-red-200';
                      } else if (dtx.status === 'PENDING') {
                         icon = <Clock size={16} />;
@@ -426,13 +398,13 @@ export default function Earnings() {
                      }
 
                      return (
-                     <div key={dtx._id} className={`${bgClass} border text-sm border-slate-200 p-3 rounded-xl flex justify-between items-center`}>
+                     <div key={dtx._id} className={`${bgClass} border text-sm border-surface-200 p-3 rounded-xl flex justify-between items-center`}>
                        <div>
                           <p className={`font-semibold flex items-center gap-1.5 ${colorClass}`}>
                              <span>{icon}</span> {title}
                           </p>
-                          <p className="text-slate-500 text-xs mt-0.5 pr-2" style={{ maxWidth: '200px', wordBreak: 'break-word' }}>{dtx.description}</p>
-                          <p className="text-slate-400 text-[10px] mt-0.5">{new Date(dtx.createdAt).toLocaleString('vi-VN')}</p>
+                          <p className="text-surface-500 text-xs mt-0.5 pr-2" style={{ maxWidth: '200px', wordBreak: 'break-word' }}>{dtx.description}</p>
+                          <p className="text-surface-400 text-[10px] mt-0.5">{new Date(dtx.createdAt).toLocaleString('vi-VN')}</p>
                        </div>
                        <div className="text-right">
                           <p className={`font-black ${amountClass}`}>
@@ -455,33 +427,33 @@ export default function Earnings() {
       {/* Modal QR Code Thanh Toán Động VietQR */}
       {showQRModal && activeTab === 'revenue' && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
-            <div className="bg-gradient-to-r from-blue-600 to-sky-500 p-4 flex justify-between items-center text-white">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-sm max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200 flex flex-col">
+            <div className="driver-modal-heading p-4 flex justify-between items-center">
               <div>
                  <h3 className="font-bold text-lg">Mã QR Bù Điểm</h3>
-                 <p className="text-white/80 text-xs mt-1 truncate">Bank: {paymentQRData?.title || 'MB'} • {paymentQRData?.videoUrl || 'NGUYEN LAM NGUYEN'}</p>
+                 <p className="text-surface-600 text-xs mt-1 truncate">Bank: {paymentQRData?.title || 'MB'} • {paymentQRData?.videoUrl || 'NGUYEN LAM NGUYEN'}</p>
               </div>
               <button onClick={() => setShowQRModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-black/20 hover:bg-black/30 transition-colors">
                 ✕
               </button>
             </div>
             
-            <div className="p-6 flex flex-col items-center justify-center bg-slate-50 relative">
+            <div className="p-6 flex flex-col items-center justify-center bg-surface-50 relative">
               <div className="mb-4 text-center">
-                <p className="text-sm font-semibold text-slate-500 mb-1">Bù Điểm Khung {new Date(selectedDebt?.date).toLocaleDateString('vi-VN')}</p>
-                <div className="text-3xl font-black text-blue-600 tabular-nums tracking-tight bg-blue-100 px-4 py-2 rounded-2xl border-2 border-blue-200 border-dashed inline-block">
+                <p className="text-sm font-semibold text-surface-500 mb-1">Bù Điểm Khung {new Date(selectedDebt?.date).toLocaleDateString('vi-VN')}</p>
+                <div className="text-3xl font-black text-brand-600 tabular-nums tracking-tight bg-surface-100 px-4 py-2 rounded-2xl border-2 border-surface-200 border-dashed inline-block">
                   {formatCurrency(selectedDebt?.amount)}
                 </div>
               </div>
 
               {!isPayOSError ? (
                 <>
-                  <div className="bg-sky-50 border border-sky-100 rounded-xl p-3 w-full space-y-2 mb-4">
+                  <div className="bg-surface-50 border border-surface-200 rounded-xl p-3 w-full space-y-2 mb-4">
                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-slate-500">Mã giao dịch:</span>
-                        <span className="text-sky-700 bg-sky-100 px-2 py-0.5 rounded uppercase">{driver?.driverCode || 'N/A'}</span>
+                        <span className="text-surface-500">Mã giao dịch:</span>
+                        <span className="text-brand-700 bg-surface-100 px-2 py-0.5 rounded uppercase">{driver?.driverCode || 'N/A'}</span>
                      </div>
-                     <div className="flex justify-between text-[11px] font-medium text-slate-500">
+                     <div className="flex justify-between text-[11px] font-medium text-surface-500">
                         <p className="text-center w-full">Hệ thống sẽ chuyển hướng bạn sang trang thanh toán tự động của PayOS.</p>
                      </div>
                   </div>
@@ -489,7 +461,7 @@ export default function Earnings() {
                   <button
                     onClick={handleRequestPayment}
                     disabled={isRequesting}
-                    className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/30 active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
+                    className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
                   >
                     {isRequesting ? (
                       <span className="animate-spin text-xl"><RefreshCw size={20}/></span>
@@ -502,14 +474,14 @@ export default function Earnings() {
                 </>
               ) : (
                 <>
-                  <div className="relative w-full max-w-[200px] aspect-square bg-white rounded-2xl p-2 shadow-inner border-2 border-slate-100 flex items-center justify-center mb-4">
+                  <div className="relative w-full max-w-[200px] aspect-square bg-white rounded-2xl p-2 shadow-inner border-2 border-surface-100 flex items-center justify-center mb-4">
                     {qrLoading && !qrImageLoaded && (
                       <div className="absolute inset-0 flex items-center justify-center bg-white rounded-xl z-10">
-                         <div className="animate-spin text-blue-500"><RefreshCw size={24}/></div>
+                         <div className="animate-spin text-brand-500"><RefreshCw size={24}/></div>
                       </div>
                     )}
                     {qrError ? (
-                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 rounded-xl z-10 text-slate-400">
+                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-50 rounded-xl z-10 text-surface-400">
                           <AlertCircle size={32} className="mb-2 text-rose-400"/>
                           <p className="text-xs text-center px-4">Không thể tải QR.<br/>Vui lòng nhập tay.</p>
                        </div>
@@ -533,7 +505,7 @@ export default function Earnings() {
                   <button
                     onClick={handleManualRequestPayment}
                     disabled={isRequesting}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/30 active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
+                    className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100"
                   >
                     {isRequesting ? (
                       <span className="animate-spin text-xl"><RefreshCw size={20}/></span>
@@ -554,43 +526,43 @@ export default function Earnings() {
       {/* Modal Form Nhập Rút Tiền Ví */}
       {showWithdrawModal && activeTab === 'wallet' && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-           <form onSubmit={handleWithdrawSubmit} className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-              <div className="bg-emerald-500 p-4 flex justify-between items-center text-white">
+           <form onSubmit={handleWithdrawSubmit} className="bg-white rounded-2xl w-full max-w-sm shadow-sm max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200">
+              <div className="driver-modal-heading p-4 flex justify-between items-center">
                   <h3 className="font-bold text-lg">Yêu Cầu Đổi Điểm</h3>
                   <button type="button" onClick={() => setShowWithdrawModal(false)} className="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30">✕</button>
               </div>
               <div className="p-6 space-y-4">
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Số lượng quy đổi (Tối đa {formatCurrency(walletDetail.availableBalance)})</label>
+                    <label className="text-xs font-bold text-surface-500 block mb-1">Số lượng quy đổi (Tối đa {formatCurrency(walletDetail.availableBalance)})</label>
                     <CurrencyInput 
                       name="amount"
                       required
                       placeholder="VD: 100.000"
-                      className="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-4 py-3 text-lg font-bold outline-none transition-colors"
+                      className="w-full border-2 border-surface-200 focus:border-emerald-500 rounded-xl px-4 py-3 text-lg font-bold outline-none transition-colors"
                       value={withdrawForm.amount} onChange={e => setWithdrawForm({...withdrawForm, amount: e.target.value})}
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Ngân hàng (Tên NGÂN HÀNG)</label>
+                    <label className="text-xs font-bold text-surface-500 block mb-1">Ngân hàng (Tên NGÂN HÀNG)</label>
                     <input 
                       type="text" required placeholder="VD: MBBank, Vietcombank..."
-                      className="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none font-medium uppercase"
+                      className="w-full border-2 border-surface-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none font-medium uppercase"
                       value={withdrawForm.bankName} onChange={e => setWithdrawForm({...withdrawForm, bankName: e.target.value.toUpperCase()})}
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Số Tài Khoản</label>
+                    <label className="text-xs font-bold text-surface-500 block mb-1">Số Tài Khoản</label>
                     <input 
                       type="text" required placeholder="Chỉ nhập số" inputMode="numeric"
-                      className="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none font-medium text-lg"
+                      className="w-full border-2 border-surface-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none font-medium text-lg"
                       value={withdrawForm.accountNumber} onChange={e => setWithdrawForm({...withdrawForm, accountNumber: e.target.value.replace(/\D/g, '')})}
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Tên Người Thụ Hưởng</label>
+                    <label className="text-xs font-bold text-surface-500 block mb-1">Tên Người Thụ Hưởng</label>
                     <input 
                       type="text" required placeholder="TÊN KHÔNG DẤU"
-                      className="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none uppercase font-bold"
+                      className="w-full border-2 border-surface-200 focus:border-emerald-500 rounded-xl px-4 py-2.5 outline-none uppercase font-bold"
                       value={withdrawForm.accountName} onChange={e => setWithdrawForm({...withdrawForm, accountName: e.target.value.toUpperCase()})}
                     />
                   </div>
@@ -598,7 +570,7 @@ export default function Earnings() {
                   <button
                     type="submit"
                     disabled={isRequesting}
-                    className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg py-4 px-4 rounded-xl shadow-lg mt-2 disabled:opacity-50"
+                    className="w-full bg-brand-600 hover:bg-brand-700 text-white font-black text-lg py-4 px-4 rounded-xl shadow-sm mt-2 disabled:opacity-50"
                   >
                     {isRequesting ? 'Đang gửi...' : 'Xác Nhận Đặt Lệnh'}
                   </button>

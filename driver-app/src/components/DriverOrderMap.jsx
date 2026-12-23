@@ -276,7 +276,7 @@ export default function DriverOrderMap({
   const currentOrder = selectedCluster?.orders?.[activeOrderIdx] || selectedCluster?.orders?.[0] || null;
 
   return (
-    <div className="relative w-full h-full flex flex-col overflow-hidden bg-slate-100 select-none">
+    <div className="relative w-full h-full flex flex-col overflow-hidden bg-surface-100 select-none">
       {/* HEADER BẢN ĐỒ (BỐ CỤC THOÁNG ĐÃNG, KHÔNG BỊ ĐÈ NHAU) */}
       <div className="absolute top-2 left-2 right-2 z-[400] flex items-center justify-between pointer-events-none">
         {/* Bên trái: Nút đóng & Badge tổng số đơn */}
@@ -285,18 +285,18 @@ export default function DriverOrderMap({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-white text-slate-700 w-9 h-9 shadow-md border border-slate-200 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition"
+              className="rounded-full bg-white text-surface-700 w-9 h-9 shadow-sm border border-surface-200 flex items-center justify-center hover:bg-surface-50 active:scale-95 transition"
               title="Quay lại danh sách"
             >
               <X size={16} />
             </button>
           )}
-          <div className="rounded-2xl bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-md border border-slate-200 flex items-center gap-1.5">
+          <div className="rounded-2xl bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-sm border border-surface-200 flex items-center gap-1.5">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="text-[11px] font-black text-slate-800">
+            <span className="text-[11px] font-black text-surface-800">
               {validOrders.length} ĐƠN QUANH BẠN
             </span>
           </div>
@@ -308,7 +308,7 @@ export default function DriverOrderMap({
             <button
               type="button"
               onClick={onRefresh}
-              className="rounded-full bg-white text-slate-700 w-9 h-9 shadow-md border border-slate-200 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition"
+              className="rounded-full bg-white text-surface-700 w-9 h-9 shadow-sm border border-surface-200 flex items-center justify-center hover:bg-surface-50 active:scale-95 transition"
               title="Làm mới đơn"
             >
               <RefreshCw size={15} />
@@ -318,10 +318,10 @@ export default function DriverOrderMap({
             type="button"
             onClick={handlePanToDriver}
             disabled={!driverCoords}
-            className={`rounded-full w-9 h-9 shadow-md border flex items-center justify-center transition active:scale-95 ${
+            className={`rounded-full w-9 h-9 shadow-sm border flex items-center justify-center transition active:scale-95 ${
               driverCoords 
-                ? 'bg-blue-600 text-white border-blue-500 hover:bg-blue-700 shadow-blue-500/25' 
-                : 'bg-white text-slate-400 border-slate-200 cursor-not-allowed'
+                ? 'bg-brand-600 text-white border-brand-500 hover:bg-brand-700'
+                : 'bg-white text-surface-400 border-surface-200 cursor-not-allowed'
             }`}
             title="Vị trí của bạn"
           >
@@ -336,17 +336,17 @@ export default function DriverOrderMap({
       {/* MODAL CHI TIẾT ĐƠN HÀNG NẰM CHÍNH GIỮA MÀN HÌNH (KHÔNG BỊ CHE KHUẤT BỞI MENU ĐÁY) */}
       {selectedCluster && currentOrder && (
         <div 
-          className="absolute inset-0 z-[600] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+          className="absolute inset-0 z-[600] flex items-center justify-center p-4 bg-surface-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedCluster(null);
           }}
         >
-          <div className="bg-white rounded-3xl p-4 shadow-2xl border border-slate-100 w-full max-w-sm space-y-3 relative animate-in zoom-in-95 duration-150 mx-auto">
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-surface-100 w-full max-w-sm space-y-3 relative animate-in zoom-in-95 duration-150 mx-auto">
             {/* Nút đóng mini card */}
             <button
               type="button"
               onClick={() => setSelectedCluster(null)}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-500 flex items-center justify-center text-sm font-bold transition shadow-xs"
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-100 hover:bg-surface-200 active:bg-surface-300 text-surface-500 flex items-center justify-center text-sm font-bold transition shadow-xs"
             >
               ✕
             </button>
@@ -357,13 +357,13 @@ export default function DriverOrderMap({
                 <span className={`px-2.5 py-1 rounded-xl text-[11px] font-black uppercase text-white shadow-xs ${
                   currentOrder.serviceType === 'ALOFOOD' ? 'bg-amber-600' :
                   currentOrder.serviceType === 'MUA_HO' ? 'bg-emerald-600' :
-                  currentOrder.serviceType === 'DAT_XE' ? 'bg-purple-600' : 'bg-blue-600'
+                  currentOrder.serviceType === 'DAT_XE' ? 'bg-brand-600' : 'bg-brand-600'
                 }`}>
                   {currentOrder.serviceType === 'ALOFOOD' ? '🍜 AloFood' :
                    currentOrder.serviceType === 'MUA_HO' ? '🛒 Mua Hộ' :
                    currentOrder.serviceType === 'DAT_XE' ? '🛵 Đặt Xe' : '📦 Giao Hàng'}
                 </span>
-                <span className="text-xs font-mono font-bold text-slate-600">
+                <span className="text-xs font-mono font-bold text-surface-600">
                   #{currentOrder.orderCode || currentOrder._id?.slice(-6).toUpperCase()}
                 </span>
               </div>
@@ -395,45 +395,45 @@ export default function DriverOrderMap({
             </div>
 
             {/* Dòng 2: ĐIỂM LẤY HÀNG (CHỈ HIỂN THỊ ĐIỂM LẤY - TUYỆT ĐỐI ẨN ĐIỂM GIAO THEO QUY ĐỊNH) */}
-            <div className="space-y-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+            <div className="space-y-1.5 bg-surface-50 p-3 rounded-2xl border border-surface-200/80">
               <div className="flex items-start gap-2">
                 <span className="mt-0.5 text-base">📍</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-blue-600">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-brand-600">
                       ĐIỂM LẤY HÀNG {selectedCluster.orders.length > 1 ? `(CÓ ${selectedCluster.orders.length} ĐƠN)` : ''}
                     </span>
                     {driverCoords && selectedCluster.lat && (
-                      <span className="text-[10px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-lg border border-slate-200 shadow-2xs">
+                      <span className="text-[10px] font-bold text-surface-600 bg-white px-2 py-0.5 rounded-lg border border-surface-200 shadow-2xs">
                         {getDistanceKm(driverCoords.lat, driverCoords.lng, selectedCluster.lat, selectedCluster.lng)} từ bạn
                       </span>
                     )}
                   </div>
-                  <p className="text-xs font-bold text-slate-800 leading-snug">
+                  <p className="text-xs font-bold text-surface-800 leading-snug">
                     {selectedCluster.address}
                   </p>
                 </div>
               </div>
 
               {/* Thông báo bảo mật: Điểm giao không hiển thị trước */}
-              <div className="flex items-center gap-1.5 pt-1 text-[10px] text-slate-400 font-medium">
-                <ShieldAlert size={12} className="text-slate-400 shrink-0" />
+              <div className="flex items-center gap-1.5 pt-1 text-[10px] text-surface-400 font-medium">
+                <ShieldAlert size={12} className="text-surface-400 shrink-0" />
                 <span>Điểm giao hàng sẽ hiển thị sau khi bạn nhận đơn</span>
               </div>
             </div>
 
             {/* Dòng 3: Cước Ship & COD */}
-            <div className="flex items-center justify-between px-1.5 py-1 bg-slate-50/60 rounded-xl border border-slate-100">
+            <div className="flex items-center justify-between px-1.5 py-1 bg-surface-50/60 rounded-xl border border-surface-100">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Thu hộ (COD)</span>
-                <span className="text-xs font-black text-slate-700">
+                <span className="text-[10px] uppercase font-bold text-surface-400 block">Thu hộ (COD)</span>
+                <span className="text-xs font-black text-surface-700">
                   {currentOrder.codAmount > 0 
                     ? `${currentOrder.codAmount.toLocaleString('vi-VN')}đ` 
                     : 'Không thu'}
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Tiền ship nhận</span>
+                <span className="text-[10px] uppercase font-bold text-surface-400 block">Tiền ship nhận</span>
                 <span className="text-base font-black text-emerald-600">
                   {currentOrder.deliveryFee > 0 
                     ? `${currentOrder.deliveryFee.toLocaleString('vi-VN')}đ` 
@@ -447,7 +447,7 @@ export default function DriverOrderMap({
               <button
                 type="button"
                 onClick={() => navigate(`/order/${currentOrder._id}`)}
-                className="flex-1 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 py-3 text-xs font-bold text-slate-700 transition active:scale-95 shadow-xs"
+                className="flex-1 rounded-2xl bg-surface-100 hover:bg-surface-200 active:bg-surface-300 py-3 text-xs font-bold text-surface-700 transition active:scale-95 shadow-xs"
               >
                 Chi tiết
               </button>
@@ -461,8 +461,8 @@ export default function DriverOrderMap({
                     onClick={() => handleAcceptMini(currentOrder._id)}
                     className={`flex-[2] rounded-2xl py-3 text-xs font-black transition flex items-center justify-center gap-1.5 ${
                       isCoolingDown
-                        ? 'bg-slate-200 text-slate-600 border border-slate-300 cursor-not-allowed'
-                        : 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-md shadow-emerald-600/30 active:scale-95'
+                        ? 'bg-surface-200 text-surface-600 border border-surface-300 cursor-not-allowed'
+                        : 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm active:scale-95'
                     }`}
                   >
                     {acceptingId === currentOrder._id ? 'Đang nhận...' : isCoolingDown ? `ĐỌC ĐƠN HÀNG (${cd}s)` : '✅ NHẬN ĐƠN NÀY'}

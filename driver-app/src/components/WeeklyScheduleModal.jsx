@@ -122,18 +122,18 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-lg rounded-2xl bg-white p-5 shadow-sm overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-3">
           <div>
-            <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
+            <h2 className="text-lg font-black text-surface-800 flex items-center gap-2">
               <span>📅</span> Lịch Làm Việc Tuần
             </h2>
-            <p className="text-[11px] text-slate-500">Đăng ký ca và đổi lịch trước ít nhất 1 ngày</p>
+            <p className="text-[11px] text-surface-500">Đăng ký ca và đổi lịch trước ít nhất 1 ngày</p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-100 text-surface-500 hover:bg-surface-200"
           >
             ✕
           </button>
@@ -146,8 +146,8 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
             onClick={() => { setActiveTab('current'); setMessage(''); }}
             className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'current'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'bg-surface-100 text-surface-600 hover:bg-surface-200'
             }`}
           >
             <span>📌</span> Tuần này ({currentWeekKey})
@@ -157,7 +157,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
             onClick={() => { setActiveTab('next'); setMessage(''); }}
             className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'next'
-                ? 'bg-emerald-600 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-sm'
                 : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
             }`}
           >
@@ -179,7 +179,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
         )}
 
         {/* Quy định tóm tắt */}
-        <div className="mt-2 rounded-2xl bg-blue-50/70 p-2.5 border border-blue-100 text-[10px] text-slate-600 space-y-1">
+        <div className="mt-2 rounded-2xl bg-surface-50/70 p-2.5 border border-surface-200 text-[10px] text-surface-600 space-y-1">
           <p>• <strong>Tuần này:</strong> Ngày hôm nay và ngày qua sẽ khóa 🔒. Các ngày tới được đổi trước 23:59 đêm hôm trước.</p>
           <p>• <strong>Tuần tới:</strong> Mở tự do cả 7 ngày, bạn có thể đăng ký trước bất cứ lúc nào!</p>
           <p>• <strong>Fulltime:</strong> Bấm Offline quá 2 lần trong ngày sẽ bị hạ xuống Part-time cho ngày hôm đó.</p>
@@ -188,7 +188,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
         {/* Danh sách 7 ngày trong tuần */}
         <div className="mt-3 flex-1 overflow-y-auto space-y-2 pr-1">
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Đang tải lịch...</div>
+            <div className="py-8 text-center text-xs text-surface-400">Đang tải lịch...</div>
           ) : (
             ALL_DAYS.map((dayKey) => {
               const isToday = (dayKey === currentDayKey && !isNextTab);
@@ -207,24 +207,24 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
                   key={dayKey}
                   className={`rounded-2xl border p-2.5 transition ${
                     isToday
-                      ? 'border-blue-400 bg-blue-50/40 shadow-sm ring-1 ring-blue-300'
+                      ? 'border-brand-400 bg-surface-50/40 shadow-sm ring-1 ring-brand-300'
                       : isEditable
-                        ? 'border-slate-200 bg-white hover:border-slate-300'
-                        : 'border-slate-200 bg-slate-50/60 opacity-75'
+                        ? 'border-surface-200 bg-white hover:border-surface-300'
+                        : 'border-surface-200 bg-surface-50/60 opacity-75'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <span className={`text-xs font-bold ${isEditable ? 'text-slate-800' : 'text-slate-500'}`}>
+                      <span className={`text-xs font-bold ${isEditable ? 'text-surface-800' : 'text-surface-500'}`}>
                         {DAY_LABELS[dayKey]}
                       </span>
                       {isToday && (
-                        <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider">
+                        <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider">
                           Hôm nay
                         </span>
                       )}
                       {!isEditable && (
-                        <span className="text-[10px] text-slate-400 font-mono flex items-center gap-0.5">
+                        <span className="text-[10px] text-surface-400 font-mono flex items-center gap-0.5">
                           🔒 Đã khóa (Quá hạn)
                         </span>
                       )}
@@ -253,7 +253,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
                       className={`rounded-xl py-2 text-[11px] font-bold transition border ${
                         selectedShift === 'FULLTIME'
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700'
+                          : 'bg-surface-50 text-surface-600 border-surface-200 hover:bg-emerald-50 hover:text-emerald-700'
                       } ${!isEditable ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}`}
                     >
                       ⭐ Fulltime
@@ -267,7 +267,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
                       className={`rounded-xl py-2 text-[11px] font-bold transition border ${
                         selectedShift === 'PARTTIME'
                           ? 'bg-amber-500 text-white border-amber-500 shadow'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700'
+                          : 'bg-surface-50 text-surface-600 border-surface-200 hover:bg-amber-50 hover:text-amber-700'
                       } ${!isEditable ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}`}
                     >
                       ⚡ Part-time
@@ -280,8 +280,8 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
                       onClick={() => handleShiftSelect(dayKey, 'OFF')}
                       className={`rounded-xl py-2 text-[11px] font-bold transition border ${
                         selectedShift === 'OFF'
-                          ? 'bg-slate-700 text-white border-slate-700 shadow'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-200'
+                          ? 'bg-surface-700 text-white border-surface-700 shadow'
+                          : 'bg-surface-50 text-surface-600 border-surface-200 hover:bg-surface-200'
                       } ${!isEditable ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}`}
                     >
                       ⚪ Nghỉ (Off)
@@ -300,7 +300,7 @@ export default function WeeklyScheduleModal({ isOpen, onClose, onScheduleUpdated
               type="button"
               disabled={actionLoading}
               onClick={handleSaveNextWeek}
-              className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 active:scale-95 transition"
+              className="w-full rounded-2xl bg-brand-600 py-3 text-sm font-bold text-white shadow-sm active:scale-95 transition"
             >
               {actionLoading ? 'Đang lưu...' : `💾 Xác Nhận Đăng Ký Tuần Tới (${nextWeekKey})`}
             </button>

@@ -1,10 +1,10 @@
-# Báo cáo thay đổi 5 giao diện app tài xế AloShipp
+# Báo cáo đồng bộ giao diện app tài xế AloShipp
 
 ## Phạm vi
 
 Đối chiếu 5 ảnh `screen.png` trong thư mục `stitch_ui_redesign_suggestions` và áp dụng vào app React hiện có tại `driver-app`. Nội dung HTML đi kèm chỉ được dùng làm tham chiếu thiết kế, không được coi là yêu cầu thực thi hoặc cấu hình nghiệp vụ.
 
-Bản đầu ở commit `011b455` đã đưa lên Git. Bản sửa khôi phục dùng `2b80b70` làm mốc đối chiếu, giữ toàn bộ mục điều hướng và các giao diện cũ ngoài phạm vi 5 ảnh. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
+Bản khôi phục `15a2abe` là mốc của lần cập nhật này. Theo yêu cầu tiếp theo, mở rộng bộ thiết kế của 5 ảnh sang toàn app, đặc biệt Doanh thu và Thông tin cá nhân. Giữ các màn, chức năng, trường nhập và quy tắc nghiệp vụ đã khôi phục. Việc cập nhật VPS do người dùng thực hiện; không tự phát hành APK/IPA.
 
 ## Thay đổi chung
 
@@ -55,7 +55,7 @@ Bản đầu ở commit `011b455` đã đưa lên Git. Bản sửa khôi phục 
 
 ## 4. Điểm thưởng / ví tài xế
 
-**Giao diện:** khôi phục trang **Thống kê doanh thu** mặc định với phần tổng doanh thu hôm nay và hai tab Doanh Thu / Tài Khoản như trước. Chỉ tab Tài Khoản (điểm thưởng) dùng thẻ số dư, banner, tiến độ mốc đơn và biến động ví theo ảnh. Form Yêu Cầu Đổi Điểm giữ giao diện cũ vì không nằm trong 5 ảnh.
+**Giao diện:** trang **Thống kê doanh thu** vẫn là mặc định. Dùng đầu trang chung, hai tab Doanh thu / Tài khoản, số tiền hôm nay màu xanh lá, biểu đồ cột cam, thẻ số liệu nền sáng. Giữ thống kê tuần/tháng/tổng, điểm trừ cần bù và lịch sử đối soát. Tab Tài khoản giữ thẻ số dư, banner, tiến độ mốc đơn và biến động ví theo ảnh. Form đổi điểm, hộp thoại PayOS/QR dùng cùng màu, viền, bo góc và nút cam; hỗ trợ cuộn trên màn hình thấp.
 
 **Chức năng:**
 
@@ -85,12 +85,25 @@ Bản đầu ở commit `011b455` đã đưa lên Git. Bản sửa khôi phục 
 - **Thưởng Tết +20%, cước gấp 2–3, mốc 5/8/12 đơn với số tiền 50.000/150.000/300.000:** đây là nội dung minh họa. Không thay đổi chính sách thưởng của hệ thống theo các số này.
 - **Khoảng cách và thời gian dự kiến:** không chép số 3,2 km / 12 phút từ ảnh vào đơn không có dữ liệu tương ứng.
 
-## Các màn ngoài phạm vi được bảo toàn
+## 6. Thông tin cá nhân, cấp bậc và sửa hồ sơ
 
-- Mã nguồn trang Thông tin cá nhân, sửa hồ sơ, cấp bậc và chiết khấu, đăng xuất/xóa tài khoản không đổi so với `2b80b70`; phục hồi lối vào trực tiếp từ thanh điều hướng.
-- Trang đăng nhập, đăng ký, lịch làm việc tuần, bản đồ nhận đơn, cấu hình route và các modal liên quan không bị xóa hoặc viết lại.
-- Khôi phục nhãn Đang khóa trên trang chủ khi tài khoản bị khóa do không hoạt động.
-- Các mức thưởng, điều kiện nhận đơn và API nghiệp vụ không thay đổi.
+**Giao diện:** dùng đầu trang và thanh điều hướng chung, thẻ hồ sơ nền sáng; chuyển thẻ cấp bậc gradient sang thẻ trắng, tiến trình cam. Giữ huy chương, tên cấp và dấu cấp hiện tại để phân biệt các cấp. Đồng bộ nút chỉnh sửa, biểu mẫu, điều khoản, hỗ trợ và xác nhận.
+
+**Chức năng giữ lại:**
+
+- Xem tên, mã tài xế, ảnh đại diện, điện thoại, phương tiện và biển số.
+- Sửa tên, ảnh, phương tiện, biển số, CCCD, GPLX, mật khẩu; số điện thoại vẫn khóa sửa. Giữ kiểm tra định dạng/kích thước ảnh và luồng upload/cập nhật hồ sơ.
+- Cấp bậc hiện tại, chiết khấu riêng do admin đặt, số đơn/điểm tuần, đếm ngược, mục tiêu cấp tiếp theo, tiến độ, thành tích tuần trước, bảng 3 cấp và quy tắc reset.
+- Điều khoản, chính sách bảo mật, hỗ trợ/liên hệ, nội dung ảnh/video từ API.
+- Đăng xuất và yêu cầu xóa tài khoản với xác nhận riêng.
+
+## 7. Các màn và thành phần dùng chung
+
+- Đăng nhập/đăng ký: nền sáng, thẻ viền nhẹ, nút cam, trường nhập đồng bộ; giữ đăng nhập mật khẩu/Zalo, quy tắc ẩn Zalo trên iOS và toàn bộ trường đăng ký.
+- Lịch ca, bản đồ, hộp thoại hồ sơ, đơn gần nhất, cảnh báo không hoạt động, cập nhật bắt buộc, thông báo và xác nhận: đồng bộ màu chủ đạo, màu chữ, nền, bo góc và bóng nhẹ. Giữ màu trạng thái thành công/cảnh báo/nguy hiểm, thông tin bản đồ và các thao tác.
+- Trang chính sách bảo mật: đồng bộ chữ/màu/khung, có vùng cuộn để đọc tới mục hỗ trợ; nội dung chính sách giữ nguyên.
+- Bộ màu Tailwind `brand` / `surface` và biến CSS dùng chung giúp tránh quay lại hai kiểu giao diện. Trạng thái online xanh, offline xanh đen, khóa/huỷ đỏ vẫn phân biệt.
+- Không thay đổi endpoint, dữ liệu gửi, cách tính phí/thưởng/chiết khấu, quyền nhận đơn hoặc các route. Giữ đủ 4 mục điều hướng.
 
 ## Kiểm chứng
 
@@ -98,7 +111,7 @@ Bản đầu ở commit `011b455` đã đưa lên Git. Bản sửa khôi phục 
 - Kiểm thử Chromium trên bản build thật với API giả lập, không đăng nhập tài khoản thật và không gửi thay đổi tới hệ thống sản xuất.
 - Kiểm tra các chiều rộng 320, 390, 768 px; nhận đơn, lấy hàng, hoàn thành từ hai điểm vào; trạng thái ví và yêu cầu rút; lịch sử/tìm/lọc; liên kết gọi và bản đồ; đối soát đơn ghép; trạng thái lỗi API; vị trí nút hành động và cuộn màn hoàn thành.
 - Kiểm tra hồi quy: 4 mục điều hướng, vào hồ sơ/cấp bậc và form sửa hồ sơ, mở lịch ca, biểu đồ và 4 số đếm đơn, bộ lọc Tất cả, doanh thu mặc định, khung liên hệ và tiến trình giao hàng.
-- Đối chiếu nguồn với `2b80b70`: phần biểu đồ/thống kê đơn, khung liên hệ và form đổi điểm được khôi phục từ mã cũ; hồ sơ, đăng nhập/đăng ký, lịch tuần, bản đồ và cấu hình route không thay đổi.
+- So với `15a2abe`, các thay đổi tập trung vào trình bày: class/style, phần đầu trang và điều hướng dùng chung. Các hàm xử lý nghiệp vụ được giữ nguyên. Kiểm thử thêm việc lưu hồ sơ và dữ liệu gửi, đầy đủ trường sửa/đăng ký, điều khoản/hỗ trợ, hủy đăng xuất/xóa tài khoản, PayOS lỗi chuyển sang phương án thủ công, gửi yêu cầu bù điểm đúng ngày/số tiền, và cuộn chính sách bảo mật.
 - Chưa kiểm chứng camera, GPS nền, cuộc gọi, ứng dụng Google Maps, PayOS hoặc thanh toán thật trên thiết bị Android/iOS. Các tích hợp này giữ cơ chế hiện có.
 
 Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.json). Ảnh kiểm thử nằm trong [qa/screenshots](qa/screenshots), sử dụng dữ liệu giả lập, không phải đơn hoặc số dư thực.
@@ -114,7 +127,14 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 | Đơn đang giao | [Xem ảnh](qa/screenshots/05-active-orders.png) |
 | Thống kê đơn được khôi phục | [Xem ảnh](qa/screenshots/05-order-statistics-restored.png) |
 | Thông tin cá nhân | [Xem ảnh](qa/screenshots/06-profile-restored.png) |
-| Thống kê doanh thu được khôi phục | [Xem ảnh](qa/screenshots/07-revenue-restored.png) |
+| Thống kê doanh thu | [Xem ảnh](qa/screenshots/07-revenue-restored.png) |
+| Sửa hồ sơ | [Xem ảnh](qa/screenshots/08-profile-edit.png) |
+| Lịch ca | [Xem ảnh](qa/screenshots/09-weekly-schedule.png) |
+| Thanh toán công nợ | [Xem ảnh](qa/screenshots/10-debt-payment.png) |
+| Đổi điểm | [Xem ảnh](qa/screenshots/11-withdraw-form.png) |
+| Đăng nhập | [Xem ảnh](qa/screenshots/12-login.png) |
+| Đăng ký | [Xem ảnh](qa/screenshots/13-register.png) |
+| Cấp bậc ở màn hình 320 px | [Xem ảnh](qa/screenshots/14-profile-tier-320.png) |
 
 ## Các thành phần chính
 
@@ -127,6 +147,6 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 - `src/components/DriverRewards.jsx`: số dư, mốc đơn, biến động ví.
 - `src/utils/orderPresentation.js`: định dạng và trình bày thông tin đơn.
 - `src/driver-redesign.css`: kiểu dáng chung và responsive.
-- Các trang `Home.jsx`, `OrderDetail.jsx`, `MyOrders.jsx`, `Earnings.jsx`: ghép giao diện với API và luồng hiện có.
+- Các trang `Home.jsx`, `OrderDetail.jsx`, `MyOrders.jsx`, `Earnings.jsx`, `Profile.jsx`, `Login.jsx`, `Register.jsx`, `PrivacyPolicy.jsx`: dùng cùng bộ trình bày; giữ API và luồng hiện có.
 
 Chạy kiểm thử sau build bằng `node qa/redesign-smoke.cjs` khi đã có Playwright và Chrome. Có thể chỉ định đường dẫn module Playwright qua biến `PLAYWRIGHT_MODULE`. Mặc định script nạp file trong `dist` qua cơ chế định tuyến kiểm thử, không cần server hoặc truy cập mạng thật.

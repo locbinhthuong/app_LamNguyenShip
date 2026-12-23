@@ -412,7 +412,7 @@ export default function OrderDetail() {
         return (
           <button 
             disabled 
-            className="btn-success opacity-50 cursor-not-allowed bg-slate-400 border-none"
+            className="btn-success opacity-50 cursor-not-allowed bg-surface-400 border-none"
           >
             ĐỌC ĐƠN HÀNG ({cooldown}s)
           </button>
@@ -456,18 +456,18 @@ export default function OrderDetail() {
   const currentStep = STATUS_STEPS.indexOf(order?.status === 'DELIVERING' ? 'PICKED_UP' : order?.status);
 
   if (loading) return (
-    <div className="flex justify-center items-center min-h-screen bg-slate-50">
-      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+    <div className="flex justify-center items-center min-h-screen bg-surface-50">
+      <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );
 
   if (!order) return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-slate-50 p-6 text-center gap-4">
-      <p className="text-slate-600 font-bold">Đơn hàng không còn khả dụng hoặc đã được nhận.</p>
+    <div className="flex flex-col justify-center items-center min-h-screen bg-surface-50 p-6 text-center gap-4">
+      <p className="text-surface-600 font-bold">Đơn hàng không còn khả dụng hoặc đã được nhận.</p>
       <button
         type="button"
         onClick={handleBack}
-        className="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-md active:scale-95 transition-transform"
+        className="px-6 py-3 bg-brand-600 text-white font-bold rounded-xl shadow-sm active:scale-95 transition-transform"
       >
         Quay về trang chủ
       </button>
@@ -495,7 +495,7 @@ export default function OrderDetail() {
       onTouchCancel={handleTouchEnd}
     >
       {showToast && (
-        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-white font-medium ${
+        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-sm text-white font-medium ${
           showToast.type === 'error' ? 'bg-red-500' : 'bg-green-500'
         }`}>
           {showToast.message}
@@ -520,7 +520,7 @@ export default function OrderDetail() {
         </section>
         {/* CẢNH BÁO GIAI ĐOẠN 1: QUÁ 15 PHÚT CHƯA BẤM ĐÃ LẤY HÀNG */}
         {showPickupWarning && (
-          <div className="bg-amber-50 rounded-2xl p-4 border-2 border-amber-400 shadow-md">
+          <div className="bg-amber-50 rounded-2xl p-4 border-2 border-amber-400 shadow-sm">
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-start gap-2.5">
                 <span className="text-2xl shrink-0">⏰</span>
@@ -546,7 +546,7 @@ export default function OrderDetail() {
 
         {/* CẢNH BÁO GIAI ĐOẠN 2: QUÁ 35 PHÚT CHƯA GIAO XONG + CHỌN LÝ DO GIAO TRỄ */}
         {showDeliveryWarning && (
-          <div className="bg-red-50 rounded-2xl p-4 border-2 border-red-400 shadow-md space-y-3">
+          <div className="bg-red-50 rounded-2xl p-4 border-2 border-red-400 shadow-sm space-y-3">
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-start gap-2.5">
                 <span className="text-2xl shrink-0">🚨</span>
@@ -569,7 +569,7 @@ export default function OrderDetail() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-red-200 space-y-2">
-              <p className="text-xs font-extrabold text-slate-700 uppercase">
+              <p className="text-xs font-extrabold text-surface-700 uppercase">
                 Chọn lý do giao đơn trễ:
               </p>
               <div className="grid grid-cols-1 gap-1.5">
@@ -584,7 +584,7 @@ export default function OrderDetail() {
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-between ${
                         isSelected
                           ? 'bg-red-600 text-white border-red-600 shadow-sm'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-red-50/50'
+                          : 'bg-surface-50 text-surface-700 border-surface-200 hover:bg-red-50/50'
                       }`}
                     >
                       <span>{reasonOption}</span>
@@ -601,7 +601,7 @@ export default function OrderDetail() {
                     value={customLateReason}
                     onChange={(e) => setCustomLateReason(e.target.value)}
                     placeholder="Nhập lý do giao trễ cụ thể..."
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-red-500"
+                    className="w-full border border-surface-300 rounded-xl px-3 py-2 text-xs font-semibold text-surface-800 focus:outline-none focus:border-red-500"
                   />
                   <button
                     type="button"
@@ -625,7 +625,7 @@ export default function OrderDetail() {
 
         {/* LỜI NHẮN TỪ ADMIN */}
         {order.driverReminder && (
-          <div className="bg-red-50 rounded-xl p-3.5 sm:p-4 border-2 border-red-300 mb-4 shadow-md overflow-hidden relative">
+          <div className="bg-red-50 rounded-xl p-3.5 sm:p-4 border-2 border-red-300 mb-4 shadow-sm overflow-hidden relative">
             <div className="absolute right-0 top-0 text-red-100 opacity-20 transform translate-x-4 -translate-y-4">
                <AlertTriangle size={80} />
             </div>
@@ -636,11 +636,11 @@ export default function OrderDetail() {
 
         {/* HẸN GIỜ */}
         {order.scheduledTime && (
-          <div className="bg-purple-100 rounded-xl p-3.5 sm:p-4 border-2 border-purple-300 mb-4 shadow-md flex items-center gap-3">
+          <div className="bg-surface-100 rounded-xl p-3.5 sm:p-4 border-2 border-brand-300 mb-4 shadow-sm flex items-center gap-3">
             <span className="text-2xl">⏰</span>
             <div>
-              <p className="text-purple-700 text-[11px] sm:text-xs font-black uppercase tracking-wider mb-0.5">HẸN GIỜ GIAO ĐƠN</p>
-              <p className="text-purple-900 text-base sm:text-lg font-bold">
+              <p className="text-brand-700 text-[11px] sm:text-xs font-black uppercase tracking-wider mb-0.5">HẸN GIỜ GIAO ĐƠN</p>
+              <p className="text-brand-900 text-base sm:text-lg font-bold">
                 {new Date(order.scheduledTime).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
               </p>
             </div>
@@ -652,20 +652,20 @@ export default function OrderDetail() {
 
         {/* Order Info */}
         <div className="card">
-          <p className="text-xs text-slate-500 mb-2 font-bold uppercase">THÔNG TIN CHUYẾN</p>
+          <p className="text-xs text-surface-500 mb-2 font-bold uppercase">THÔNG TIN CHUYẾN</p>
           
           {/* GIAO_HANG INFO */}
           {order.serviceType === 'GIAO_HANG' && (
              <div className="mb-4">
-               <p className="text-slate-500 text-xs mb-1">Chi tiết hàng hóa:</p>
+               <p className="text-surface-500 text-xs mb-1">Chi tiết hàng hóa:</p>
                {order.items?.length > 0 ? (
-                 <div className="bg-slate-50 rounded-lg p-3 border border-slate-100 mb-2 shadow-inner">
+                 <div className="bg-surface-50 rounded-lg p-3 border border-surface-100 mb-2 shadow-inner">
                    {order.items.map((item, i) => (
-                     <p key={i} className="text-slate-800 text-sm font-medium">• {item.name || item} {item.quantity ? `(SL: ${item.quantity})` : ''}</p>
+                     <p key={i} className="text-surface-800 text-sm font-medium">• {item.name || item} {item.quantity ? `(SL: ${item.quantity})` : ''}</p>
                    ))}
                  </div>
-               ) : <p className="text-slate-800 text-sm mb-2 italic">Không có danh sách hàng cụ thể.</p>}
-               {order.packageDetails?.weight && <p className="text-sm font-medium text-slate-700 mt-2 flex items-center gap-1"><Scale size={14}/> Trọng lượng ước tính: <b>{order.packageDetails.weight}kg</b></p>}
+               ) : <p className="text-surface-800 text-sm mb-2 italic">Không có danh sách hàng cụ thể.</p>}
+               {order.packageDetails?.weight && <p className="text-sm font-medium text-surface-700 mt-2 flex items-center gap-1"><Scale size={14}/> Trọng lượng ước tính: <b>{order.packageDetails.weight}kg</b></p>}
                {order.packageDetails?.isFragile && <p className="text-sm font-bold text-red-500 mt-1 flex items-center gap-1"><AlertTriangle size={14}/> Cẩn thận: Hàng dễ vỡ</p>}
              </div>
           )}
@@ -673,30 +673,30 @@ export default function OrderDetail() {
           {/* MUA_HO INFO */}
           {order.serviceType === 'MUA_HO' && (
              <div className="mb-4">
-               <p className="text-slate-500 text-xs mb-1">Danh sách cần mua hộ:</p>
+               <p className="text-surface-500 text-xs mb-1">Danh sách cần mua hộ:</p>
                {order.items?.length > 0 ? (
-                 <div className="bg-blue-50/50 rounded-lg p-3 border border-blue-100 mb-2 shadow-inner">
+                 <div className="bg-surface-50/50 rounded-lg p-3 border border-surface-200 mb-2 shadow-inner">
                    {order.items.map((item, i) => (
-                     <div key={i} className="flex justify-between items-center py-1 border-b border-blue-100/50 last:border-0">
-                        <span className="text-slate-800 text-sm font-bold">• {item.name || item} {item.quantity ? `(x${item.quantity})` : ''}</span>
-                        {item.estimatedPrice && <span className="text-blue-600 font-medium text-sm">{item.estimatedPrice.toLocaleString()}đ</span>}
+                     <div key={i} className="flex justify-between items-center py-1 border-b border-surface-200/50 last:border-0">
+                        <span className="text-surface-800 text-sm font-bold">• {item.name || item} {item.quantity ? `(x${item.quantity})` : ''}</span>
+                        {item.estimatedPrice && <span className="text-brand-600 font-medium text-sm">{item.estimatedPrice.toLocaleString()}đ</span>}
                      </div>
                    ))}
                  </div>
-               ) : <p className="text-slate-800 text-sm mb-2 italic">Không có danh sách hàng (Xem ghi chú của khách).</p>}
+               ) : <p className="text-surface-800 text-sm mb-2 italic">Không có danh sách hàng (Xem ghi chú của khách).</p>}
              </div>
           )}
 
           {/* ALOFOOD INFO */}
           {order.serviceType === 'ALOFOOD' && order.alofoodDetails && (
              <div className="mb-4">
-               <p className="text-slate-500 text-xs mb-1 font-bold uppercase">THÔNG TIN MÓN ĂN:</p>
+               <p className="text-surface-500 text-xs mb-1 font-bold uppercase">THÔNG TIN MÓN ĂN:</p>
                {order.alofoodDetails.cartItems?.length > 0 ? (
                  <div className="bg-amber-50 rounded-lg p-3 border border-amber-100 mb-2 shadow-inner">
                    {order.alofoodDetails.cartItems.map((item, i) => (
                      <div key={i} className="py-2 border-b border-amber-200/50 last:border-0">
                         <div className="flex justify-between items-start">
-                          <span className="text-slate-800 text-sm font-bold flex-1 pr-2">• {item.name} <span className="text-amber-600">(x{item.quantity})</span></span>
+                          <span className="text-surface-800 text-sm font-bold flex-1 pr-2">• {item.name} <span className="text-amber-600">(x{item.quantity})</span></span>
                           <span className="text-amber-700 font-bold text-sm whitespace-nowrap">{(item.price * item.quantity).toLocaleString()}đ</span>
                         </div>
                         {item.note && (
@@ -708,12 +708,12 @@ export default function OrderDetail() {
                      </div>
                    ))}
                  </div>
-               ) : <p className="text-slate-800 text-sm mb-2 italic">Không tìm thấy danh sách món.</p>}
+               ) : <p className="text-surface-800 text-sm mb-2 italic">Không tìm thấy danh sách món.</p>}
                
                {/* Note about shop paying */}
-               <div className="mt-3 p-2 bg-blue-50 border border-blue-100 rounded-lg flex items-center gap-2">
-                 <Wallet size={16} className="text-blue-500 shrink-0"/>
-                 <p className="text-[11px] text-blue-800 font-medium">Bạn cần ứng trước <b>{order.alofoodDetails.foodTotal?.toLocaleString()}đ</b> cho Quán. Khách sẽ thanh toán lại khi nhận hàng.</p>
+               <div className="mt-3 p-2 bg-surface-50 border border-surface-200 rounded-lg flex items-center gap-2">
+                 <Wallet size={16} className="text-brand-500 shrink-0"/>
+                 <p className="text-[11px] text-brand-800 font-medium">Bạn cần ứng trước <b>{order.alofoodDetails.foodTotal?.toLocaleString()}đ</b> cho Quán. Khách sẽ thanh toán lại khi nhận hàng.</p>
                </div>
              </div>
           )}
@@ -722,21 +722,21 @@ export default function OrderDetail() {
           {order.serviceType === 'DIEU_PHOI' && (
              <>
                {(order.subServiceType === 'NAP_TIEN' || order.subServiceType === 'RUT_TIEN') ? (
-                 <div className="mb-4 bg-blue-50/50 p-4 rounded-xl border border-blue-200 relative overflow-hidden">
+                 <div className="mb-4 bg-surface-50/50 p-4 rounded-xl border border-surface-200 relative overflow-hidden">
                    <div className="absolute -right-4 -top-4 text-7xl opacity-[0.05]"><Building2 size={80}/></div>
                    <div className="flex flex-col relative z-10 space-y-2">
-                     <span className="text-[10px] text-blue-500 font-bold uppercase tracking-wider border-b border-blue-100 pb-1">THÔNG TIN GIAO DỊCH ĐỐI TÁC:</span>
-                     <div className="font-medium text-xs text-slate-600 flex justify-between items-center pt-1"><span>Ngân Hàng:</span> <b className="text-blue-800 text-sm border border-blue-200 bg-white px-2 py-0.5 rounded">{order.financialDetails?.bankName || 'Chưa rõ'}</b></div>
-                     <div className="font-medium text-xs text-slate-600 flex justify-between items-center"><span>Tài Khoản:</span> <b className="text-blue-800 text-lg tracking-wider font-black">{order.financialDetails?.bankAccount || 'Rỗng'}</b></div>
-                     <div className="font-medium text-xs text-slate-600 flex justify-between items-center"><span>Chủ TK:</span> <b className="text-blue-800 text-sm uppercase">{order.financialDetails?.bankAccountName || 'Chưa rõ'}</b></div>
-                     <div className="font-medium text-xs text-slate-600 flex justify-between items-center mt-2 pt-2 border-t border-blue-100/50"><span>Yêu cầu giao dịch:</span> <b className="text-orange-600 text-xl font-black bg-orange-100 px-2 rounded-lg">{order.financialDetails?.transactionAmount?.toLocaleString() || 0}đ</b></div>
+                     <span className="text-[10px] text-brand-500 font-bold uppercase tracking-wider border-b border-surface-200 pb-1">THÔNG TIN GIAO DỊCH ĐỐI TÁC:</span>
+                     <div className="font-medium text-xs text-surface-600 flex justify-between items-center pt-1"><span>Ngân Hàng:</span> <b className="text-brand-800 text-sm border border-surface-200 bg-white px-2 py-0.5 rounded">{order.financialDetails?.bankName || 'Chưa rõ'}</b></div>
+                     <div className="font-medium text-xs text-surface-600 flex justify-between items-center"><span>Tài Khoản:</span> <b className="text-brand-800 text-lg tracking-wider font-black">{order.financialDetails?.bankAccount || 'Rỗng'}</b></div>
+                     <div className="font-medium text-xs text-surface-600 flex justify-between items-center"><span>Chủ TK:</span> <b className="text-brand-800 text-sm uppercase">{order.financialDetails?.bankAccountName || 'Chưa rõ'}</b></div>
+                     <div className="font-medium text-xs text-surface-600 flex justify-between items-center mt-2 pt-2 border-t border-surface-200/50"><span>Yêu cầu giao dịch:</span> <b className="text-orange-600 text-xl font-black bg-orange-100 px-2 rounded-lg">{order.financialDetails?.transactionAmount?.toLocaleString() || 0}đ</b></div>
                    </div>
                  </div>
                ) : (
-                 <div className="mb-4 bg-purple-50 p-4 rounded-xl border border-purple-100 relative overflow-hidden">
+                 <div className="mb-4 bg-surface-50 p-4 rounded-xl border border-surface-200 relative overflow-hidden">
                    <div className="absolute -right-4 -top-4 text-7xl opacity-[0.05]"><Wrench size={80}/></div>
-                   <p className="text-purple-800 text-sm flex flex-col relative z-10">
-                     <span className="text-[10px] text-purple-400 font-bold uppercase mb-1 tracking-wider">MÔ TẢ NHIỆM VỤ THỢ:</span>
+                   <p className="text-brand-800 text-sm flex flex-col relative z-10">
+                     <span className="text-[10px] text-brand-400 font-bold uppercase mb-1 tracking-wider">MÔ TẢ NHIỆM VỤ THỢ:</span>
                      <span className="font-black text-lg flex items-center gap-2">
                        {order.subServiceType === 'KEM_THO_DIEN' ? <><Zap size={20}/> Thợ Điện</> : order.subServiceType === 'KEM_THO_NUOC' ? <><Droplet size={20}/> Thợ Nước</> : <><Wrench size={20}/> Sửa Chữa Khác</>}
                      </span>
@@ -748,15 +748,15 @@ export default function OrderDetail() {
 
           {/* XE ÔM / LÁI HỘ INFO (DAT_XE) */}
           {order.serviceType === 'DAT_XE' && order.rideDetails && (
-            <div className="mb-4 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100/50 relative overflow-hidden">
+            <div className="mb-4 bg-surface-50/50 p-4 rounded-xl border border-surface-200/50 relative overflow-hidden">
               <div className="absolute -right-4 -top-4 text-7xl opacity-[0.03]"><Bike size={80}/></div>
-              <p className="text-indigo-800 text-sm flex flex-col relative z-10">
-                <span className="text-[10px] text-indigo-400 font-bold uppercase mb-1 tracking-wider">PHƯƠNG TIỆN YÊU CẦU:</span>
+              <p className="text-brand-800 text-sm flex flex-col relative z-10">
+                <span className="text-[10px] text-brand-400 font-bold uppercase mb-1 tracking-wider">PHƯƠNG TIỆN YÊU CẦU:</span>
                 <span className="font-black text-lg flex items-center gap-2">
                   {order.subServiceType === 'XE_OM' ? <><Bike size={20}/> Xe Máy (Chở khách)</> : order.subServiceType === 'LAI_HO_OTO' ? <><Car size={20}/> Lái hộ Ô Tô</> : <><Key size={20}/> Lái hộ Xe Máy</>}
                 </span>
                 {order.rideDetails?.vehicleClass && (
-                  <span className="text-xs text-indigo-600 font-semibold bg-white px-2 py-0.5 rounded border border-indigo-100 mt-2 max-w-max">
+                  <span className="text-xs text-brand-600 font-semibold bg-white px-2 py-0.5 rounded border border-surface-200 mt-2 max-w-max">
                      {order.subServiceType === 'LAI_HO_OTO' ? `Dòng xe: ${order.rideDetails.vehicleClass}` : `Hạng: ${order.rideDetails.vehicleClass === 'TAY_GA' ? 'Xe Tay Ga' : order.rideDetails.vehicleClass === 'XE_SO' ? 'Xe Số' : 'Côn Tay / Mô Tô'}`}
                   </span>
                 )}
@@ -769,7 +769,7 @@ export default function OrderDetail() {
           {order.note && (
             <div className="bg-amber-50 rounded-xl p-3.5 sm:p-4 border-2 border-amber-200 mb-4 shadow-sm">
               <p className="text-amber-700 text-[11px] sm:text-xs font-black uppercase tracking-wider mb-1.5 flex items-center gap-1.5"><FileText size={16}/> GHI CHÚ ĐƠN HÀNG</p>
-              <p className="text-slate-900 text-base sm:text-lg font-bold whitespace-pre-wrap leading-snug">{order.note}</p>
+              <p className="text-surface-900 text-base sm:text-lg font-bold whitespace-pre-wrap leading-snug">{order.note}</p>
             </div>
           )}
 
@@ -777,9 +777,9 @@ export default function OrderDetail() {
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             
             {/* Cột 1: Tiền Phí/Cước */}
-            <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-slate-200">
-               <div className="absolute -right-3 -top-1 text-slate-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
-               <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">
+            <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
+               <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
+               <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">
                  {order.serviceType === 'DAT_XE' ? 'Cước xe' : order.serviceType === 'DIEU_PHOI' ? 'Phí thợ' : 'Phí giao hàng'}
                </p>
                <div className="flex flex-col relative z-10">
@@ -804,7 +804,7 @@ export default function OrderDetail() {
                    </p>
                  )}
                  {order.rideDetails?.surcharge > 0 && (
-                   <p className="text-[10px] text-purple-600 font-bold mt-1 bg-purple-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-purple-100">
+                   <p className="text-[10px] text-brand-600 font-bold mt-1 bg-surface-50 px-1.5 py-0.5 rounded inline-block max-w-max border border-surface-200">
                      ( đã cộng phí phụ/lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )
                    </p>
                  )}
@@ -818,10 +818,10 @@ export default function OrderDetail() {
             
             {/* Cột 2: Thu Hộ (Giao Hàng/Đơn Ghép) */}
             {order.serviceType === 'DON_GHEP' ? (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-slate-200">
-                <div className="absolute -right-3 -top-1 text-slate-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Tổng tiền ứng Shop</p>
-                <p className="text-blue-600 font-black text-xl sm:text-2xl relative z-10">
+              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
+                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Wallet size={80}/></div>
+                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Tổng tiền ứng Shop</p>
+                <p className="text-brand-600 font-black text-xl sm:text-2xl relative z-10">
                    {(() => {
                      let totalAdvance = 0;
                      order.batchedDeliveries?.forEach(d => {
@@ -834,18 +834,18 @@ export default function OrderDetail() {
                 </p>
               </div>
             ) : (order.serviceType === 'GIAO_HANG' || order.serviceType === 'ALOFOOD') && (order.codAmount > 0 || order.codAmount === 0) && (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-slate-200">
-                <div className="absolute -right-3 -top-1 text-slate-100 opacity-50 group-hover:scale-110 transition-transform"><Diamond size={80}/></div>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">{order.serviceType === 'ALOFOOD' ? 'Tiền đồ ăn (Khách trả)' : 'Cần Thu hộ COD'}</p>
-                <p className="text-blue-600 font-black text-xl sm:text-2xl  relative z-10">{order.serviceType === 'ALOFOOD' ? (order.alofoodDetails?.foodTotal || 0).toLocaleString() + 'đ' : (order.codAmount?.toLocaleString() || 0) + 'đ'}</p>
+              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
+                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><Diamond size={80}/></div>
+                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">{order.serviceType === 'ALOFOOD' ? 'Tiền đồ ăn (Khách trả)' : 'Cần Thu hộ COD'}</p>
+                <p className="text-brand-600 font-black text-xl sm:text-2xl  relative z-10">{order.serviceType === 'ALOFOOD' ? (order.alofoodDetails?.foodTotal || 0).toLocaleString() + 'đ' : (order.codAmount?.toLocaleString() || 0) + 'đ'}</p>
               </div>
             )}
 
             {/* Cột 2: Tiền Hàng Dự Kiến (Mua Hộ) */}
             {order.serviceType === 'MUA_HO' && (
-              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-slate-200">
-                <div className="absolute -right-3 -top-1 text-slate-100 opacity-50 group-hover:scale-110 transition-transform"><ShoppingCart size={80}/></div>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Giá trị hàng hóa (Tạm ứng)</p>
+              <div className="bg-white rounded-xl p-3 flex flex-col justify-center relative overflow-hidden group border border-surface-200">
+                <div className="absolute -right-3 -top-1 text-surface-100 opacity-50 group-hover:scale-110 transition-transform"><ShoppingCart size={80}/></div>
+                <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Giá trị hàng hóa (Tạm ứng)</p>
                 <p className="text-orange-600 font-black text-xl sm:text-2xl  relative z-10">
                   {order.purchaseDetails?.estimatedTotal ? `${order.purchaseDetails.estimatedTotal.toLocaleString()}đ` : 'Thỏa thuận'}
                 </p>
@@ -854,21 +854,21 @@ export default function OrderDetail() {
 
             {/* Cột 3: BLOCK THƯỞNG VÍ (Nằm chung Grid) */}
             {order.adminBonus > 0 && (
-               <div className="bg-slate-50 rounded-xl p-3 flex flex-col justify-center border border-slate-200 relative overflow-hidden group">
-                 <div className="absolute -right-3 -top-1 text-slate-200 opacity-50 group-hover:scale-110 transition-transform"><Gift size={80}/></div>
-                 <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Thưởng Độc quyền</p>
-                 <p className="text-slate-700 font-black text-xl sm:text-2xl  relative z-10">+{order.adminBonus?.toLocaleString()}đ</p>
+               <div className="bg-surface-50 rounded-xl p-3 flex flex-col justify-center border border-surface-200 relative overflow-hidden group">
+                 <div className="absolute -right-3 -top-1 text-surface-200 opacity-50 group-hover:scale-110 transition-transform"><Gift size={80}/></div>
+                 <p className="text-surface-500 text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1">Thưởng Độc quyền</p>
+                 <p className="text-surface-700 font-black text-xl sm:text-2xl  relative z-10">+{order.adminBonus?.toLocaleString()}đ</p>
                </div>
             )}
 
             {/* Cột 4: BLOCK THƯỞNG KPI HẰNG NGÀY (Nằm chung Grid) */}
             {order.kpiBonus > 0 && (
-               <div className={`rounded-xl p-3 flex flex-col justify-center border relative overflow-hidden group ${order.isExpectedKpi ? 'bg-slate-50 border-slate-200 border-dashed' : 'bg-slate-50 border-slate-200'}`}>
-                 <div className={`absolute -right-3 -top-1 text-slate-200 opacity-50 group-hover:scale-110 transition-transform ${order.isExpectedKpi ? 'grayscale opacity-20' : ''}`}><Trophy size={80}/></div>
-                 <p className={`${order.isExpectedKpi ? 'text-slate-500' : 'text-slate-600'} text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1`}>
+               <div className={`rounded-xl p-3 flex flex-col justify-center border relative overflow-hidden group ${order.isExpectedKpi ? 'bg-surface-50 border-surface-200 border-dashed' : 'bg-surface-50 border-surface-200'}`}>
+                 <div className={`absolute -right-3 -top-1 text-surface-200 opacity-50 group-hover:scale-110 transition-transform ${order.isExpectedKpi ? 'grayscale opacity-20' : ''}`}><Trophy size={80}/></div>
+                 <p className={`${order.isExpectedKpi ? 'text-surface-500' : 'text-surface-600'} text-[10px] font-bold uppercase tracking-wider relative z-10 mb-1`}>
                    {order.isExpectedKpi ? 'DỰ KIẾN (NẾU HOÀN THÀNH)' : 'Thưởng hiệu suất đơn hàng'}
                  </p>
-                 <p className={`${order.isExpectedKpi ? 'text-slate-600' : 'text-slate-800'} font-black text-xl sm:text-2xl  relative z-10`}>+{order.kpiBonus?.toLocaleString()}đ</p>
+                 <p className={`${order.isExpectedKpi ? 'text-surface-600' : 'text-surface-800'} font-black text-xl sm:text-2xl  relative z-10`}>+{order.kpiBonus?.toLocaleString()}đ</p>
                </div>
             )}
           </div>
@@ -892,12 +892,12 @@ export default function OrderDetail() {
                 
                 return (
                   <div className="flex flex-col gap-3 mt-4">
-                     <div className="flex justify-between items-center bg-white p-3.5 rounded-xl border border-slate-200">
-                       <span className="text-[11px] text-slate-500 font-bold uppercase flex items-center gap-1">
+                     <div className="flex justify-between items-center bg-white p-3.5 rounded-xl border border-surface-200">
+                       <span className="text-[11px] text-surface-500 font-bold uppercase flex items-center gap-1">
                          <Wallet size={14} /> 
                          {order.serviceType === 'ALOFOOD' ? 'TÀI XẾ CẦN ỨNG CHO QUÁN' : (shopAmount > 0 ? 'TÀI XẾ ỨNG CHO SHOP' : shopAmount < 0 ? 'TÀI XẾ THU TỪ SHOP' : 'KHÔNG ỨNG/THU Ở SHOP')}
                        </span>
-                       <span className="font-black text-xl text-slate-700">
+                       <span className="font-black text-xl text-surface-700">
                          {shopAmount === 0 ? '0đ' : `${Math.abs(shopAmount).toLocaleString()}đ`}
                        </span>
                      </div>
@@ -923,34 +923,34 @@ export default function OrderDetail() {
         {/* Timeline */}
         {order.acceptedAt && (
           <div className="card">
-            <p className="text-xs text-slate-500 mb-3">TIMELINE</p>
+            <p className="text-xs text-surface-500 mb-3">TIMELINE</p>
             <div className="space-y-2">
               <div className="flex gap-3">
-                <span className="text-slate-400"><CheckCircle2 size={16}/></span>
+                <span className="text-surface-400"><CheckCircle2 size={16}/></span>
                 <div>
-                  <p className="text-slate-800 text-sm">Nhận đơn</p>
-                  <p className="text-slate-500 text-xs">{new Date(order.acceptedAt).toLocaleString('vi-VN')}</p>
+                  <p className="text-surface-800 text-sm">Nhận đơn</p>
+                  <p className="text-surface-500 text-xs">{new Date(order.acceptedAt).toLocaleString('vi-VN')}</p>
                 </div>
               </div>
               {order.pickedUpAt && (
                 <div className="flex gap-3">
-                  <span className="text-slate-400"><CheckCircle2 size={16}/></span>
+                  <span className="text-surface-400"><CheckCircle2 size={16}/></span>
                   <div>
-                    <p className="text-slate-800 text-sm">
+                    <p className="text-surface-800 text-sm">
                       {order.serviceType === 'DAT_XE' ? 'Tài xế đã Đón Khách' : order.serviceType === 'MUA_HO' ? 'Tài xế đã Mua Hàng' : order.serviceType === 'ALOFOOD' ? 'Tài xế đã Lấy Đồ Ăn' : 'Lấy hàng'}
                     </p>
-                    <p className="text-slate-500 text-xs">{new Date(order.pickedUpAt).toLocaleString('vi-VN')}</p>
+                    <p className="text-surface-500 text-xs">{new Date(order.pickedUpAt).toLocaleString('vi-VN')}</p>
                   </div>
                 </div>
               )}
               {order.deliveredAt && (
                 <div className="flex gap-3">
-                  <span className="text-slate-400"><CheckCircle2 size={16}/></span>
+                  <span className="text-surface-400"><CheckCircle2 size={16}/></span>
                   <div>
-                    <p className="text-slate-800 text-sm">
+                    <p className="text-surface-800 text-sm">
                       {order.serviceType === 'DAT_XE' ? 'Tài xế đã Trả Khách' : 'Giao hàng'}
                     </p>
-                    <p className="text-slate-500 text-xs">{new Date(order.deliveredAt).toLocaleString('vi-VN')}</p>
+                    <p className="text-surface-500 text-xs">{new Date(order.deliveredAt).toLocaleString('vi-VN')}</p>
                   </div>
                 </div>
               )}

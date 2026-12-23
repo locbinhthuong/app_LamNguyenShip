@@ -14,7 +14,7 @@
     max-height: 100dvh;
     width: 100%;
     overflow: hidden;
-    @apply bg-slate-50 font-sans antialiased;
+    @apply bg-surface-50 font-sans antialiased;
   }
   
   #root {
@@ -31,7 +31,7 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-2xl w-full transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 px-4 rounded-2xl w-full transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   
   .btn-success {
@@ -47,11 +47,11 @@
   }
   
   .input-field {
-    @apply w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all;
+    @apply w-full px-4 py-3 bg-white border border-surface-200 rounded-xl text-surface-800 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all;
   }
   
   .card {
-    @apply bg-white rounded-2xl p-4 border border-slate-200;
+    @apply bg-white rounded-2xl p-4 border border-surface-200;
   }
   
   .status-badge {
@@ -60,7 +60,7 @@
 
   /* CLASS CHUẨN TRỊ LỖI CHẠY FOOTER CỦA IOS WEBVIEW / SAFARI */
   .bottom-nav-safe {
-    @apply fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white;
+    @apply fixed bottom-0 left-0 right-0 z-50 border-t border-surface-200 bg-white;
     /* Xóa các translate, filter 3D nào có thể gây break viewport context */
     transform: translateZ(0);
     -webkit-transform: translateZ(0);

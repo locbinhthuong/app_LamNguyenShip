@@ -17,7 +17,10 @@
     "horizontal overflow",
     "uncaught errors",
     "restored profile navigation / order statistics / all filter / revenue overview / contacts / progress",
-    "profile editing form and weekly schedule remain accessible"
+    "profile save payload / all fields / terms and support / logout and deletion cancel",
+    "weekly schedule",
+    "debt payment / PayOS fallback / manual request payload",
+    "login and registration forms / privacy content"
   ],
   "screenshots": [
     "01-home-offline.png",
@@ -29,7 +32,14 @@
     "05-order-history.png",
     "05-order-statistics-restored.png",
     "06-profile-restored.png",
-    "07-revenue-restored.png"
+    "07-revenue-restored.png",
+    "08-profile-edit.png",
+    "09-weekly-schedule.png",
+    "10-debt-payment.png",
+    "11-withdraw-form.png",
+    "12-login.png",
+    "13-register.png",
+    "14-profile-tier-320.png"
   ],
   "apiMode": "mocked; no live API writes"
 }

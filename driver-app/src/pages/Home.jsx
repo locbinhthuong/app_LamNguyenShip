@@ -15,15 +15,15 @@ import { Capacitor } from '@capacitor/core';
 import { useGps } from '../context/GpsContext';
 
 const STATUS_CONFIG = {
-  ACCEPTED: { label: 'Đã nhận', color: 'bg-blue-500', textColor: 'text-blue-400' },
+  ACCEPTED: { label: 'Đã nhận', color: 'bg-brand-500', textColor: 'text-brand-400' },
   PICKED_UP: { label: 'Đã lấy hàng', color: 'bg-yellow-500', textColor: 'text-yellow-400' },
-  DELIVERING: { label: 'Đang giao', color: 'bg-blue-600', textColor: 'text-blue-600' },
+  DELIVERING: { label: 'Đang giao', color: 'bg-brand-600', textColor: 'text-brand-600' },
   COMPLETED: { label: 'Hoàn thành', color: 'bg-green-500', textColor: 'text-green-400' },
   CANCELLED: { label: 'Đã hủy', color: 'bg-red-500', textColor: 'text-red-400' }
 };
 
 const getServiceBadge = (order) => {
-  const baseClass = "bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 flex items-center gap-1 inline-flex";
+  const baseClass = "bg-surface-100 text-surface-600 px-2 py-0.5 rounded text-[10px] font-bold border border-surface-200 flex items-center gap-1 inline-flex";
   if (order.serviceType === 'DAT_XE') {
     if (order.subServiceType === 'XE_OM') return <span className={baseClass}><Bike size={12}/> CHỞ KHÁCH</span>;
     if (order.subServiceType === 'LAI_HO_XE_MAY') return <span className={baseClass}><Key size={12}/> LÁI HỘ XE MÁY</span>;
@@ -48,13 +48,13 @@ const getOrderSourceBadge = (order) => {
   const isDispatcherOrder = Boolean(order?.createdBy && !order?.customerId);
   if (isDispatcherOrder) {
     return (
-      <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-extrabold border border-purple-200 inline-flex items-center gap-1">
+      <span className="bg-surface-100 text-brand-700 px-2 py-0.5 rounded text-[10px] font-extrabold border border-surface-200 inline-flex items-center gap-1">
         🎧 ĐƠN ĐIỀU PHỐI
       </span>
     );
   }
   return (
-    <span className="bg-sky-100 text-sky-700 px-2 py-0.5 rounded text-[10px] font-extrabold border border-sky-200 inline-flex items-center gap-1">
+    <span className="bg-surface-100 text-brand-700 px-2 py-0.5 rounded text-[10px] font-extrabold border border-surface-200 inline-flex items-center gap-1">
       📱 KHÁCH ĐẶT APP • Liên hệ xác nhận đơn
     </span>
   );
@@ -139,14 +139,14 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
     <div className="card mb-3" onClick={() => navigate(`/order/${order._id}`)}>
       <div className="flex justify-between items-start mb-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-slate-500 font-bold line-clamp-1">{order.orderCode || order._id?.slice(-8).toUpperCase()}</span>
+          <span className="text-xs text-surface-500 font-bold line-clamp-1">{order.orderCode || order._id?.slice(-8).toUpperCase()}</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {getOrderSourceBadge(order)}
             {getServiceBadge(order)}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="text-sm font-bold text-blue-600">
+          <span className="text-sm font-bold text-brand-600">
             {order.codAmount?.toLocaleString()}đ COD
           </span>
           {getFeePaidByBadge(order)}
@@ -154,7 +154,7 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
       </div>
 
       {order.scheduledTime && (
-        <div className="bg-purple-100 border border-purple-200 rounded-lg p-2.5 mb-3 text-sm text-purple-800 font-bold flex items-center gap-2">
+        <div className="bg-surface-100 border border-surface-200 rounded-lg p-2.5 mb-3 text-sm text-brand-800 font-bold flex items-center gap-2">
           ⏰ Hẹn giờ: {new Date(order.scheduledTime).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
         </div>
       )}
@@ -167,32 +167,32 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
 
       <div className="space-y-2 mb-3">
         <div className="flex items-start gap-2">
-          <span className="text-slate-400 mt-1">{order.serviceType === 'DAT_XE' ? <MapPin size={16}/> : <Package size={16}/>}</span>
+          <span className="text-surface-400 mt-1">{order.serviceType === 'DAT_XE' ? <MapPin size={16}/> : <Package size={16}/>}</span>
           <div className="flex-1">
-            <p className="text-xs text-slate-500">{order.serviceType === 'DAT_XE' ? 'Điểm đón' : order.serviceType === 'DIEU_PHOI' ? 'Gặp mặt tại' : 'Lấy hàng'}</p>
-            <p className="text-sm text-slate-800 font-medium line-clamp-2">{order.pickupAddress}</p>
+            <p className="text-xs text-surface-500">{order.serviceType === 'DAT_XE' ? 'Điểm đón' : order.serviceType === 'DIEU_PHOI' ? 'Gặp mặt tại' : 'Lấy hàng'}</p>
+            <p className="text-sm text-surface-800 font-medium line-clamp-2">{order.pickupAddress}</p>
           </div>
         </div>
         {order.serviceType !== 'DIEU_PHOI' && (
           <div className="flex items-start gap-2">
-            <span className="text-slate-400 mt-1"><CheckCircle2 size={16}/></span>
+            <span className="text-surface-400 mt-1"><CheckCircle2 size={16}/></span>
             <div className="flex-1">
-              <p className="text-xs text-slate-500">{order.serviceType === 'DAT_XE' ? 'Điểm đến' : 'Giao hàng'}</p>
-              <p className="text-sm text-slate-800 font-medium line-clamp-2">{order.deliveryAddress}</p>
+              <p className="text-xs text-surface-500">{order.serviceType === 'DAT_XE' ? 'Điểm đến' : 'Giao hàng'}</p>
+              <p className="text-sm text-surface-800 font-medium line-clamp-2">{order.deliveryAddress}</p>
             </div>
           </div>
         )}
       </div>
 
-      <div className="mb-3 flex flex-col gap-1 text-sm text-slate-500 sm:flex-row sm:justify-between">
+      <div className="mb-3 flex flex-col gap-1 text-sm text-surface-500 sm:flex-row sm:justify-between">
         <span className="truncate">👤 {order.customerName}</span>
         <span className="shrink-0">📞 {order.customerPhone}</span>
       </div>
 
       {order.items && order.items.length > 0 && (
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 mb-3">
-          <p className="text-xs font-bold text-slate-500 mb-1">📦 Hàng hóa:</p>
-          <ul className="text-sm font-medium text-slate-800 list-disc list-inside space-y-0.5">
+        <div className="bg-surface-50 border border-surface-200 rounded-lg p-2 mb-3">
+          <p className="text-xs font-bold text-surface-500 mb-1">📦 Hàng hóa:</p>
+          <ul className="text-sm font-medium text-surface-800 list-disc list-inside space-y-0.5">
             {order.items.map((item, idx) => <li key={idx} className="line-clamp-2">{item}</li>)}
           </ul>
         </div>
@@ -201,7 +201,7 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
       {order.serviceType === 'ALOFOOD' && order.alofoodDetails?.cartItems?.length > 0 && (
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-2 mb-3">
           <p className="text-xs font-bold text-orange-600 mb-1">🍔 Món ăn ({order.alofoodDetails.cartItems.length} món):</p>
-          <ul className="text-sm font-medium text-slate-800 space-y-1">
+          <ul className="text-sm font-medium text-surface-800 space-y-1">
             {order.alofoodDetails.cartItems.map((item, idx) => (
               <li key={idx} className="flex justify-between items-start border-b border-orange-100 pb-1 last:border-0 last:pb-0">
                 <span className="flex-1 pr-2">
@@ -220,20 +220,20 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
       )}
 
       {order.note && (
-        <div className="bg-white border border-slate-200 rounded-lg p-2 mb-3 text-sm text-slate-900 font-bold whitespace-pre-wrap">
+        <div className="bg-white border border-surface-200 rounded-lg p-2 mb-3 text-sm text-surface-900 font-bold whitespace-pre-wrap">
           📝 {order.note}
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-slate-100 pt-3">
+      <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
           <span>💵 GIÁ CƯỚC: +{((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
           {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
-          {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-purple-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
+          {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
         </span>
         {order.adminBonus > 0 && (
-          <span className="text-slate-600 font-black text-xs w-full text-center tracking-wide flex items-center justify-center gap-1 bg-slate-50 py-1 rounded-md">
+          <span className="text-surface-600 font-black text-xs w-full text-center tracking-wide flex items-center justify-center gap-1 bg-surface-50 py-1 rounded-md">
             <Gift size={14}/> THƯỞNG HIỆU SUẤT HOÀN THÀNH ĐƠN HÀNG: +{order.adminBonus?.toLocaleString()}đ
           </span>
         )}
@@ -241,7 +241,7 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
           <button
             disabled
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-400 text-white font-bold py-3 w-full text-[15px] rounded-xl shadow-md uppercase tracking-wider"
+            className="bg-surface-400 text-white font-bold py-3 w-full text-[15px] rounded-xl shadow-sm uppercase tracking-wider"
           >
             ĐỌC ĐƠN HÀNG ({cooldown}s)
           </button>
@@ -278,20 +278,20 @@ function ActiveOrderCard({ order, onAction, loading }) {
   const nextAction = getNextAction();
 
   return (
-    <div className="card mb-3 border-2 border-blue-500 relative overflow-hidden" onClick={() => navigate(`/order/${order._id}`)}>
-      <div className="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
+    <div className="card mb-3 border-2 border-brand-500 relative overflow-hidden" onClick={() => navigate(`/order/${order._id}`)}>
+      <div className="absolute top-0 right-0 bg-brand-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
          {config.label}
       </div>
       <div className="flex justify-between items-start mb-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-slate-500 font-bold line-clamp-1">{order.orderCode || order._id?.slice(-8).toUpperCase()}</span>
+          <span className="text-xs text-surface-500 font-bold line-clamp-1">{order.orderCode || order._id?.slice(-8).toUpperCase()}</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {getOrderSourceBadge(order)}
             {getServiceBadge(order)}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 mr-20">
-          <span className="text-sm font-bold text-blue-600">
+          <span className="text-sm font-bold text-brand-600">
             {order.codAmount?.toLocaleString()}đ COD
           </span>
           {getFeePaidByBadge(order)}
@@ -299,7 +299,7 @@ function ActiveOrderCard({ order, onAction, loading }) {
       </div>
 
       {order.scheduledTime && (
-        <div className="bg-purple-100 border border-purple-200 rounded-lg p-2.5 mb-3 text-sm text-purple-800 font-bold flex items-center gap-2">
+        <div className="bg-surface-100 border border-surface-200 rounded-lg p-2.5 mb-3 text-sm text-brand-800 font-bold flex items-center gap-2">
           ⏰ Hẹn giờ: {new Date(order.scheduledTime).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
         </div>
       )}
@@ -346,24 +346,24 @@ function ActiveOrderCard({ order, onAction, loading }) {
 
       <div className="space-y-2 mb-3">
         <div className="flex items-start gap-2">
-          <span className="text-slate-400 mt-1">{order.serviceType === 'DAT_XE' ? <MapPin size={16}/> : <Package size={16}/>}</span>
+          <span className="text-surface-400 mt-1">{order.serviceType === 'DAT_XE' ? <MapPin size={16}/> : <Package size={16}/>}</span>
           <div className="flex-1">
-            <p className="text-xs text-slate-500">{order.serviceType === 'DAT_XE' ? 'Điểm đón' : order.serviceType === 'DIEU_PHOI' ? 'Gặp mặt tại' : 'Lấy hàng'}</p>
-            <p className="text-sm text-slate-800 font-medium line-clamp-2">{order.pickupAddress}</p>
+            <p className="text-xs text-surface-500">{order.serviceType === 'DAT_XE' ? 'Điểm đón' : order.serviceType === 'DIEU_PHOI' ? 'Gặp mặt tại' : 'Lấy hàng'}</p>
+            <p className="text-sm text-surface-800 font-medium line-clamp-2">{order.pickupAddress}</p>
           </div>
         </div>
         {order.serviceType !== 'DIEU_PHOI' && (
           <div className="flex items-start gap-2">
-            <span className="text-slate-400 mt-1"><CheckCircle2 size={16}/></span>
+            <span className="text-surface-400 mt-1"><CheckCircle2 size={16}/></span>
             <div className="flex-1">
-              <p className="text-xs text-slate-500">{order.serviceType === 'DAT_XE' ? 'Điểm đến' : 'Giao hàng'}</p>
-              <p className="text-sm text-slate-800 font-medium line-clamp-2">{order.deliveryAddress}</p>
+              <p className="text-xs text-surface-500">{order.serviceType === 'DAT_XE' ? 'Điểm đến' : 'Giao hàng'}</p>
+              <p className="text-sm text-surface-800 font-medium line-clamp-2">{order.deliveryAddress}</p>
             </div>
           </div>
         )}
       </div>
 
-      <div className="mb-3 flex flex-col gap-1 text-sm text-slate-500 sm:flex-row sm:justify-between">
+      <div className="mb-3 flex flex-col gap-1 text-sm text-surface-500 sm:flex-row sm:justify-between">
         <span className="truncate">👤 {order.customerName}</span>
         <div className="flex justify-between sm:justify-end items-center gap-3">
           <span className="shrink-0">📞 {order.customerPhone}</span>
@@ -374,9 +374,9 @@ function ActiveOrderCard({ order, onAction, loading }) {
       </div>
 
       {order.items && order.items.length > 0 && (
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 mb-3">
-          <p className="text-xs font-bold text-slate-500 mb-1">📦 Hàng hóa:</p>
-          <ul className="text-sm font-medium text-slate-800 list-disc list-inside space-y-0.5">
+        <div className="bg-surface-50 border border-surface-200 rounded-lg p-2 mb-3">
+          <p className="text-xs font-bold text-surface-500 mb-1">📦 Hàng hóa:</p>
+          <ul className="text-sm font-medium text-surface-800 list-disc list-inside space-y-0.5">
             {order.items.map((item, idx) => <li key={idx} className="line-clamp-2">{item}</li>)}
           </ul>
         </div>
@@ -385,7 +385,7 @@ function ActiveOrderCard({ order, onAction, loading }) {
       {order.serviceType === 'ALOFOOD' && order.alofoodDetails?.cartItems?.length > 0 && (
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-2 mb-3">
           <p className="text-xs font-bold text-orange-600 mb-1">🍔 Món ăn ({order.alofoodDetails.cartItems.length} món):</p>
-          <ul className="text-sm font-medium text-slate-800 space-y-1">
+          <ul className="text-sm font-medium text-surface-800 space-y-1">
             {order.alofoodDetails.cartItems.map((item, idx) => (
               <li key={idx} className="flex justify-between items-start border-b border-orange-100 pb-1 last:border-0 last:pb-0">
                 <span className="flex-1 pr-2">
@@ -404,23 +404,23 @@ function ActiveOrderCard({ order, onAction, loading }) {
       )}
 
       {order.note && (
-        <div className="bg-white border border-slate-200 rounded-lg p-2 mb-3 text-sm text-slate-900 font-bold whitespace-pre-wrap">
+        <div className="bg-white border border-surface-200 rounded-lg p-2 mb-3 text-sm text-surface-900 font-bold whitespace-pre-wrap">
           📝 {order.note}
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-slate-100 pt-3">
+      <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
           <span>💵 GIÁ CƯỚC: +{((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
           {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
-          {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-purple-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
+          {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
         </span>
       </div>
       
       {order.adminBonus > 0 && (
-        <div className="mb-2 bg-slate-50 rounded-lg p-2 text-center border border-slate-200 flex items-center justify-center gap-1">
-           <Gift size={14} className="text-slate-600"/> <span className="text-slate-700 font-bold text-xs tracking-wide">THƯỞNG HIỆU SUẤT HOÀN THÀNH ĐƠN HÀNG: +{order.adminBonus?.toLocaleString()}đ</span>
+        <div className="mb-2 bg-surface-50 rounded-lg p-2 text-center border border-surface-200 flex items-center justify-center gap-1">
+           <Gift size={14} className="text-surface-600"/> <span className="text-surface-700 font-bold text-xs tracking-wide">THƯỞNG HIỆU SUẤT HOÀN THÀNH ĐƠN HÀNG: +{order.adminBonus?.toLocaleString()}đ</span>
         </div>
       )}
 
@@ -983,7 +983,7 @@ export default function Home() {
     <div className="driver-redesign driver-home h-full flex flex-col overflow-hidden relative">
       {/* Toast */}
       {showToast && (
-        <div className={`fixed safe-top left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-white font-medium ${
+        <div className={`fixed safe-top left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-sm text-white font-medium ${
           showToast.type === 'error' ? 'bg-red-500' : 'bg-green-500'
         }`}>
           {showToast.message}
@@ -1039,7 +1039,7 @@ export default function Home() {
         >
           {loading ? (
             <div className="flex justify-center py-12">
-              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : !driver?.isOnline ? (
             <div className="mx-auto max-w-lg sm:max-w-xl pb-6"><OfflineCard onToggle={toggleOnline} busy={isOnlineToggling} /></div>
@@ -1060,24 +1060,24 @@ export default function Home() {
           ) : (
             <div className="mx-auto max-w-lg sm:max-w-xl pb-6">
               {/* THANH CHUYỂN ĐỔI CHẾ ĐỘ XEM: DANH SÁCH / BẢN ĐỒ */}
-              <div className="flex items-center justify-between mb-3 bg-white p-1.5 px-3 rounded-2xl border border-slate-200 shadow-xs">
+              <div className="flex items-center justify-between mb-3 bg-white p-1.5 px-3 rounded-2xl border border-surface-200 shadow-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black text-slate-700">
+                  <span className="text-xs font-black text-surface-700">
                     📦 Có {availableOrders.length} đơn có sẵn
                   </span>
                 </div>
-                <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl">
+                <div className="flex items-center gap-1 bg-surface-100 p-0.5 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setViewMode('list')}
-                    className="px-3 py-1 text-xs font-black rounded-lg transition-all bg-white text-blue-600 shadow-xs"
+                    className="px-3 py-1 text-xs font-black rounded-lg transition-all bg-white text-brand-600 shadow-xs"
                   >
                     📋 Danh sách
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode('map')}
-                    className="px-3 py-1 text-xs font-black rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-blue-600"
+                    className="px-3 py-1 text-xs font-black rounded-lg transition-all flex items-center gap-1 text-surface-600 hover:text-brand-600"
                   >
                     <Map size={13} /> Bản đồ
                   </button>
@@ -1097,9 +1097,9 @@ export default function Home() {
                   ))}
                 </>
               ) : (
-                <div className="text-center py-12 text-slate-400 flex flex-col items-center">
-                  <Hourglass size={48} strokeWidth={1} className="mb-4 text-slate-300" />
-                  <p className="font-medium text-slate-600">Không có đơn hàng nào</p>
+                <div className="text-center py-12 text-surface-400 flex flex-col items-center">
+                  <Hourglass size={48} strokeWidth={1} className="mb-4 text-surface-300" />
+                  <p className="font-medium text-surface-600">Không có đơn hàng nào</p>
                   <p className="text-sm mt-1">Đơn mới sẽ xuất hiện tại đây</p>
                 </div>
               )}
@@ -1115,19 +1115,19 @@ export default function Home() {
           <div className="mx-auto max-w-lg sm:max-w-xl pb-6">
             {loading ? (
               <div className="flex justify-center py-12">
-                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : myActiveOrders.length > 0 ? (
               <>
-                <p className="text-slate-500 text-sm mb-3 font-medium">Đơn đang giao</p>
+                <p className="text-surface-500 text-sm mb-3 font-medium">Đơn đang giao</p>
                 {myActiveOrders.map(order => (
                   <ActiveOrderCard key={order._id} order={order} onAction={handleAction} loading={actionLoading === order._id} />
                 ))}
               </>
             ) : (
-              <div className="text-center py-12 text-slate-400 flex flex-col items-center">
-                <Package size={48} strokeWidth={1} className="mb-4 text-slate-300" />
-                <p className="font-medium text-slate-600">Chưa có đơn đang giao</p>
+              <div className="text-center py-12 text-surface-400 flex flex-col items-center">
+                <Package size={48} strokeWidth={1} className="mb-4 text-surface-300" />
+                <p className="font-medium text-surface-600">Chưa có đơn đang giao</p>
                 <p className="text-sm mt-1">Nhận đơn mới ở tab "Chờ nhận"</p>
               </div>
             )}
@@ -1142,20 +1142,20 @@ export default function Home() {
           <div className="mx-auto max-w-lg sm:max-w-xl pb-6">
             {loading ? (
               <div className="flex justify-center py-12">
-                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : historyOrders.length > 0 ? (
               <>
-                <p className="text-slate-500 text-sm mb-3 font-medium">Lịch sử đơn (Gần đây nhất)</p>
+                <p className="text-surface-500 text-sm mb-3 font-medium">Lịch sử đơn (Gần đây nhất)</p>
                 {historyOrders.map(order => <DriverOrderSummary key={order._id} order={order} from="/" />)}
-                <button onClick={() => navigate('/my-orders')} className="w-full text-center py-3 text-blue-600 font-bold bg-blue-50 rounded-xl mt-2 active:bg-blue-100">
+                <button onClick={() => navigate('/my-orders')} className="w-full text-center py-3 text-brand-600 font-bold bg-surface-50 rounded-xl mt-2 active:bg-surface-100">
                   Xem toàn bộ lịch sử đơn
                 </button>
               </>
             ) : (
-              <div className="text-center py-12 text-slate-400 flex flex-col items-center">
-                <ClipboardList size={48} strokeWidth={1} className="mb-4 text-slate-300" />
-                <p className="font-medium text-slate-600">Chưa có lịch sử</p>
+              <div className="text-center py-12 text-surface-400 flex flex-col items-center">
+                <ClipboardList size={48} strokeWidth={1} className="mb-4 text-surface-300" />
+                <p className="font-medium text-surface-600">Chưa có lịch sử</p>
               </div>
             )}
           </div>
@@ -1227,25 +1227,25 @@ export default function Home() {
       {/* PROMINENT DISCLOSURE MODAL FOR GOOGLE PLAY */}
       {showLocationDisclosure && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl animate-fade-in-up">
-            <div className="bg-blue-600 p-4 text-center">
+          <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-sm animate-fade-in-up">
+            <div className="bg-brand-600 p-4 text-center">
               <MapPin size={48} className="mx-auto text-white mb-2" />
               <h3 className="text-lg font-black text-white uppercase tracking-wide">Yêu Cầu Quyền Vị Trí</h3>
             </div>
             <div className="p-5">
-              <p className="text-sm text-slate-700 leading-relaxed mb-4 text-justify font-medium">
-                Ứng dụng <b>AloShipp Driver</b> thu thập dữ liệu vị trí để cho phép hệ thống điều phối đơn hàng, tính toán quãng đường và theo dõi lộ trình giao hàng <b className="text-blue-600">ngay cả khi ứng dụng bị đóng hoặc không sử dụng.</b>
+              <p className="text-sm text-surface-700 leading-relaxed mb-4 text-justify font-medium">
+                Ứng dụng <b>AloShipp Driver</b> thu thập dữ liệu vị trí để cho phép hệ thống điều phối đơn hàng, tính toán quãng đường và theo dõi lộ trình giao hàng <b className="text-brand-600">ngay cả khi ứng dụng bị đóng hoặc không sử dụng.</b>
               </p>
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={handleDeclineDisclosure}
-                  className="flex-1 py-3 px-4 bg-slate-100 text-slate-600 font-bold rounded-xl active:bg-slate-200 transition-colors"
+                  className="flex-1 py-3 px-4 bg-surface-100 text-surface-600 font-bold rounded-xl active:bg-surface-200 transition-colors"
                 >
                   Từ chối
                 </button>
                 <button
                   onClick={handleAcceptDisclosure}
-                  className="flex-1 py-3 px-4 bg-blue-600 text-white font-bold rounded-xl active:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30"
+                  className="flex-1 py-3 px-4 bg-brand-600 text-white font-bold rounded-xl active:bg-brand-700 transition-colors shadow-sm"
                 >
                   Đồng ý
                 </button>

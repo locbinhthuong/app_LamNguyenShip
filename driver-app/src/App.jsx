@@ -89,7 +89,7 @@ const PrivateRoute = ({ children }) => {
   const { driver, loading } = useAuth();
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
-      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );
   return driver ? children : <Navigate to="/login" />;
@@ -924,7 +924,7 @@ function AppContent() {
   return (
     <>
       {forceUpdateConfig && <ForceUpdateModal config={forceUpdateConfig} />}
-      <div className="h-[100dvh] w-full relative overflow-hidden bg-gray-50">
+      <div className="h-[100dvh] w-full relative overflow-hidden bg-surface-50">
       <AnimatePresence initial={false} custom={direction}>
         <Routes location={location} key={location.pathname}>
           <Route path="/login" element={driver ? <Navigate to="/" /> : <AnimatedPage direction={direction}><Login /></AnimatedPage>} />
@@ -961,20 +961,20 @@ function AppContent() {
                 navigate('/');
               }
             }}
-            className={`cursor-pointer bg-slate-900 border shadow-2xl rounded-xl p-2.5 flex items-center gap-3 w-full max-w-md pointer-events-auto active:scale-[0.98] transition-transform ${
+            className={`cursor-pointer bg-surface-900 border shadow-sm rounded-xl p-2.5 flex items-center gap-3 w-full max-w-md pointer-events-auto active:scale-[0.98] transition-transform ${
               pushMessage.isWarning
                 ? 'border-red-500 ring-2 ring-red-500/70'
-                : 'border-slate-700 ring-2 ring-blue-500/50'
+                : 'border-surface-700 ring-2 ring-brand-500/50'
             }`}
           >
             <span className="text-xl animate-pulse shrink-0">{pushMessage.isWarning ? '🚨' : '🔔'}</span>
             <div className="flex-1 min-w-0">
-              <h3 className={`text-[13px] font-bold truncate ${pushMessage.isWarning ? 'text-amber-400' : 'text-blue-400'}`}>
+              <h3 className={`text-[13px] font-bold truncate ${pushMessage.isWarning ? 'text-amber-400' : 'text-brand-200'}`}>
                 {pushMessage.title || "Có đơn hàng mới"}
               </h3>
-              <p className="text-[11px] text-slate-200 line-clamp-2 mt-0.5">{pushMessage.message?.replace(/\n/g, ' 🔜 ')}</p>
+              <p className="text-[11px] text-surface-200 line-clamp-2 mt-0.5">{pushMessage.message?.replace(/\n/g, ' 🔜 ')}</p>
             </div>
-            <div className="shrink-0 bg-red-600 text-white text-[10px] font-black px-3 py-2 rounded-lg ml-1 shadow-md uppercase tracking-wider">
+            <div className="shrink-0 bg-red-600 text-white text-[10px] font-black px-3 py-2 rounded-lg ml-1 shadow-sm uppercase tracking-wider">
               🔕 TẮT
             </div>
           </div>

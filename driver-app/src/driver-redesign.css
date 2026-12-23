@@ -1,4 +1,4 @@
-.driver-redesign {
+:root {
   --driver-bg: #f8f9ff;
   --driver-surface: #fefeff;
   --driver-soft: #eff4ff;
@@ -7,6 +7,8 @@
   --driver-muted: #434655;
   --driver-accent: #aa3900;
   --driver-green: #11833d;
+}
+.driver-redesign {
   background: var(--driver-bg);
   color: var(--driver-ink);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -206,3 +208,22 @@
 @media (prefers-reduced-motion: reduce) {
   .driver-redesign *, .driver-redesign *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Shared appearance for every driver screen, including account forms and dialogs. */
+body { color: var(--driver-ink); background: var(--driver-bg); }
+:where(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--driver-accent); outline-offset: 3px; }
+.driver-page-title { font-size: 18px; line-height: 1.4; font-weight: 750; margin-bottom: 16px; }
+.driver-revenue-today { margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+.driver-revenue-today > span { color: var(--driver-muted); font-size: 13px; }
+.driver-revenue-today > strong { color: var(--driver-green); font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.driver-modal-heading { background: var(--driver-soft); color: var(--driver-ink); border-bottom: 1px solid var(--driver-line); }
+.driver-tier-card { color: var(--driver-ink); }
+@media (max-width: 359px) {
+  .driver-tier-card { padding: 12px; }
+  .driver-tier-card .text-2xl { font-size: 20px; }
+}
+
+.driver-content.pb-0 { padding-bottom: 0; }
+.driver-privacy h1 { font-size: 22px; font-weight: 750; }
+.driver-privacy h2 { font-size: 18px; font-weight: 700; margin: 24px 0 10px; }
+.driver-privacy p + p { margin-top: 12px; }

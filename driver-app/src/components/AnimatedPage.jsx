@@ -90,7 +90,7 @@ export default function AnimatedPage({ children, direction = 1 }) {
 
   return (
     <motion.div
-      className="absolute inset-0 w-full h-full bg-slate-50 overflow-hidden"
+      className="absolute inset-0 w-full h-full bg-surface-50 overflow-hidden"
       custom={direction}
       variants={pageVariants}
       initial="enter"
@@ -104,13 +104,13 @@ export default function AnimatedPage({ children, direction = 1 }) {
       style={{ pointerEvents: 'auto', willChange: 'transform' }}
     >
       {isHomePage ? (
-        <div className="w-full h-full overflow-hidden bg-slate-50">
+        <div className="w-full h-full overflow-hidden bg-surface-50">
           {children}
         </div>
       ) : (
         <div
           id="animated-page-scroll-container"
-          className="w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar pb-24 bg-slate-50"
+          className="w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar pb-24 bg-surface-50"
           style={{ WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain', touchAction: 'pan-y' }}
         >
           {children}

@@ -30,7 +30,7 @@ export function DriverHeader({ onToggle, busy = false, statusLabel, children }) 
       </div>
       <Link to="/profile" className="driver-identity">
         <span className="driver-avatar">{driver?.avatar ? <img src={getFullImageUrl(driver.avatar)} alt="" /> : (driver?.name?.charAt(0) || 'T')}</span>
-        <span className="driver-identity-text"><strong>{driver?.name || 'Tài xế'}</strong><small>{driver?.driverCode || 'Hồ sơ tài xế'}{driver?.vehicleType ? ` · ${driver.vehicleType}` : ''}</small></span>
+        <span className="driver-identity-text"><strong>{driver?.name || 'Tài xế'}</strong><small>{driver?.driverCode || 'Hồ sơ tài xế'}{driver?.vehicleType ? ` · ${{ motorcycle: 'Xe máy', bike: 'Xe đạp', car: 'Ô tô' }[driver.vehicleType] || driver.vehicleType}` : ''}</small></span>
         <ShieldCheck size={17} className="driver-accent" />
       </Link>
       {children}

@@ -145,10 +145,10 @@ export default function IdleWarningModal() {
     const isLevel3 = lockLevel >= 3;
 
     return (
-      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
-        <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border-2 border-red-500">
+      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-surface-950/85 backdrop-blur-md animate-fadeIn">
+        <div className="bg-white w-full max-w-sm rounded-2xl shadow-sm overflow-hidden border-2 border-red-500">
           {/* Header */}
-          <div className={`p-5 text-center relative overflow-hidden ${isLevel3 ? 'bg-gradient-to-r from-red-700 via-red-600 to-rose-700' : 'bg-gradient-to-r from-orange-600 to-red-600'}`}>
+          <div className={`p-5 text-center relative overflow-hidden ${isLevel3 ? 'bg-red-700' : 'bg-brand-600'}`}>
             <div className="mx-auto mb-2.5 w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border-2 border-white/40 shadow-inner">
               <Lock size={32} className="text-white animate-pulse" />
             </div>
@@ -170,20 +170,20 @@ export default function IdleWarningModal() {
               <div className="text-3xl font-black text-red-700 font-mono tracking-widest">
                 {formatDuration(remainingLockMs)}
               </div>
-              <p className="text-[11px] text-slate-500 font-medium mt-1">
+              <p className="text-[11px] text-surface-500 font-medium mt-1">
                 Mở khóa lúc: {new Date(lockedUntilMs).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}{' '}
                 ({new Date(lockedUntilMs).toLocaleDateString('vi-VN')})
               </p>
             </div>
 
             {/* Nội dung cảnh báo */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-700 leading-relaxed space-y-2">
+            <div className="bg-surface-50 border border-surface-200 rounded-2xl p-3.5 text-sm text-surface-700 leading-relaxed space-y-2">
               {isLevel3 ? (
                 <>
                   <p className="font-bold text-red-700">
                     🚫 Tài khoản của bạn đã bị khóa nhận đơn trong 12 tiếng!
                   </p>
-                  <p className="text-xs text-slate-600 font-medium">
+                  <p className="text-xs text-surface-600 font-medium">
                     Sau 15 phút khóa app ở lần cảnh báo 2, bạn vẫn tiếp tục mở Online treo app quá <b>45 phút</b> mà không nhận đơn. Hệ thống đã tự động chuyển bạn sang trạng thái <b>Offline</b> và khóa app <b>12 tiếng</b>.
                   </p>
                 </>
@@ -192,7 +192,7 @@ export default function IdleWarningModal() {
                   <p className="font-bold text-orange-700">
                     ⚠️ Bạn đã treo app thêm 45 phút sau cảnh báo lần 1 mà không nhận đơn!
                   </p>
-                  <p className="text-xs text-slate-600 font-medium">
+                  <p className="text-xs text-surface-600 font-medium">
                     Hệ thống đã tự động chuyển bạn sang trạng thái <b>Offline</b> và khóa tính năng nhận đơn trong <b>15 phút</b>.
                   </p>
                   <div className="bg-amber-100/80 border border-amber-300 rounded-xl p-2.5 text-[11px] text-amber-900 font-bold">
@@ -208,7 +208,7 @@ export default function IdleWarningModal() {
                 <button
                   type="button"
                   onClick={stopWarningSound}
-                  className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black rounded-xl shadow-lg shadow-red-500/30 transition-all flex items-center justify-center gap-2 uppercase text-sm"
+                  className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 uppercase text-sm"
                 >
                   <VolumeX size={18} /> Tắt chuông cảnh báo
                 </button>
@@ -219,7 +219,7 @@ export default function IdleWarningModal() {
                   stopWarningSound();
                   logout();
                 }}
-                className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 text-xs"
+                className="w-full py-2.5 px-4 bg-surface-100 hover:bg-surface-200 text-surface-600 font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 text-xs"
               >
                 <LogOut size={14} /> Đăng xuất tài khoản
               </button>
@@ -233,10 +233,10 @@ export default function IdleWarningModal() {
   // ==================== MODAL CẢNH BÁO LẦN 1 (2 TIẾNG TREO APP) ====================
   if (isLevel1Active) {
     return (
-      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-fadeIn">
-        <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border-2 border-amber-500">
+      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-surface-950/75 backdrop-blur-sm animate-fadeIn">
+        <div className="bg-white w-full max-w-sm rounded-2xl shadow-sm overflow-hidden border-2 border-amber-500">
           {/* Header */}
-          <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-5 text-center relative overflow-hidden">
+          <div className="bg-brand-600 p-5 text-center relative overflow-hidden">
             <div className="mx-auto mb-2.5 w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border-2 border-white/40">
               <AlertTriangle size={34} className="text-white animate-bounce" />
             </div>
@@ -251,10 +251,10 @@ export default function IdleWarningModal() {
           {/* Body */}
           <div className="p-5 space-y-4">
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2">
-              <p className="text-slate-900 font-extrabold text-base leading-snug">
+              <p className="text-surface-900 font-extrabold text-base leading-snug">
                 Bạn còn đang hoạt động không? Hãy xác nhận nếu còn đang hoạt động!
               </p>
-              <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              <p className="text-xs text-surface-600 font-medium leading-relaxed">
                 Hệ thống ghi nhận bạn đã bật <b>Online hơn 2 tiếng</b> nhưng chưa nhận đơn hàng nào.
               </p>
             </div>
@@ -269,7 +269,7 @@ export default function IdleWarningModal() {
                 type="button"
                 disabled={submitting}
                 onClick={handleGoOffline}
-                className="py-3.5 px-4 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-black rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 uppercase text-sm disabled:opacity-50"
+                className="py-3.5 px-4 bg-surface-800 hover:bg-surface-900 active:scale-95 text-white font-black rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 uppercase text-sm disabled:opacity-50"
               >
                 <PowerOff size={18} />
                 Offline
@@ -278,7 +278,7 @@ export default function IdleWarningModal() {
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmActive}
-                className="py-3.5 px-4 bg-green-600 hover:bg-green-700 active:scale-95 text-white font-black rounded-2xl shadow-lg shadow-green-600/30 transition-all flex items-center justify-center gap-2 uppercase text-sm disabled:opacity-50"
+                className="py-3.5 px-4 bg-green-600 hover:bg-green-700 active:scale-95 text-white font-black rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 uppercase text-sm disabled:opacity-50"
               >
                 <CheckCircle2 size={18} />
                 Xác nhận

@@ -10,7 +10,7 @@ fs.mkdirSync(output, { recursive: true });
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--no-proxy-server'] });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['geolocation'], geolocation: { latitude: 10.03, longitude: 105.77 } });
-  const driver = { _id: 'driver-qa', name: 'Tài xế kiểm thử', driverCode: 'TX194196', vehicleType: 'Xe máy', isOnline: false, status: 'active', commissionRate: 15, stats: {}, driverType: 'FULLTIME' };
+  const driver = { _id: 'driver-qa', name: 'Tài xế kiểm thử', driverCode: 'TX194196', phone: '0900000099', vehicleType: 'motorcycle', licensePlate: '65A1-12345', isOnline: false, status: 'active', commissionRate: 15, stats: {}, driverType: 'FULLTIME' };
   const common = { serviceType: 'GIAO_HANG', customerName: 'Khách kiểm thử', customerPhone: '0900000000', receiverName: 'Chị Sui Hằng', receiverPhone: '0900000001', senderName: 'Chộn Lộn Xộn · Cn Trần Nam Phú', senderPhone: '0900000002', pickupAddress: '390F Trần Nam Phú, Tân An, TP Cần Thơ', deliveryAddress: '89 Nguyễn Hiền, khu dân cư 91B', deliveryFee: 45000, codAmount: 245000, adminBonus: 7000, kpiBonus: 1000, createdBy: 'dispatcher', createdAt: '2026-12-23T01:00:00Z', updatedAt: '2026-12-23T01:00:00Z', items: ['Trà sữa x 2'], note: 'Gọi điện trước khi đến sảnh tòa nhà.', feePaidBy: 'RECEIVER' };
   const orders = [
     { ...common, _id: 'active-1', orderCode: 'AS-84920', status: 'ACCEPTED', assignedTo: driver._id, acceptedAt: new Date().toISOString() },
@@ -21,8 +21,13 @@ fs.mkdirSync(output, { recursive: true });
   let walletFailure = false;
   let myOrdersFailure = false;
   let withdrawalCount = 0;
+  let profileSaveCount = 0;
+  let debtMode = false;
+  let paymentCount = 0;
+  let manualPaymentCount = 0;
   const errors = [];
   await context.addInitScript(({ driver }) => {
+    if (sessionStorage.getItem('qa_anonymous')) return;
     localStorage.setItem('driver_token', 'local-qa-fixture');
     localStorage.setItem('driver_info', JSON.stringify(driver));
     localStorage.setItem('location_disclosure_accepted', 'true');
@@ -32,7 +37,10 @@ fs.mkdirSync(output, { recursive: true });
     const endpoint = url.pathname;
     if (endpoint.startsWith('/api/')) {
       let data = {};
-      if (endpoint === '/api/auth/driver/me') data = driver;
+      if (endpoint === '/api/auth/driver/me') {
+        if (route.request().method() === 'PUT') { profileSaveCount++; Object.assign(driver, route.request().postDataJSON()); }
+        data = driver;
+      }
       else if (endpoint === '/api/auth/driver/status') { driver.isOnline = route.request().postDataJSON().isOnline; data = driver; }
       else if (endpoint === '/api/orders/available') data = driver.isOnline && pending.status === 'PENDING' ? [pending] : [];
       else if (endpoint === '/api/orders/my') {
@@ -53,8 +61,15 @@ fs.mkdirSync(output, { recursive: true });
           { _id: 'tx-3', type: 'WITHDRAW_SUCCESS', status: 'SUCCESS', amount: -300000, bankInfo: { bankName: 'Techcombank' }, createdAt: new Date().toISOString() },
         ] };
       } else if (endpoint === '/api/wallets/driver/request-withdraw') { withdrawalCount++; data = {}; }
-      else if (endpoint === '/api/debts/driver/me') data = { transactions: [], unpaidDays: [], pendingDays: [] };
-      else if (endpoint === '/api/announcements') data = [];
+      else if (endpoint === '/api/debts/driver/me') data = { transactions: [], unpaidDays: debtMode ? [{ date: '2026-12-22', amount: 75000 }] : [], pendingDays: [] };
+      else if (endpoint === '/api/payos/driver/create-link') {
+        paymentCount++;
+        assert.deepEqual(route.request().postDataJSON(), { amount: 75000, targetDate: '2026-12-22' });
+        return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, fallbackAllowed: true, message: 'PayOS mock fallback' }) });
+      } else if (endpoint === '/api/debts/driver/request-payment') {
+        manualPaymentCount++;
+        assert.deepEqual(route.request().postDataJSON(), { amount: 75000, targetDate: '2026-12-22' });
+      } else if (endpoint === '/api/announcements') data = [];
       else if (endpoint.startsWith('/api/config/')) data = { value: {} };
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
     }
@@ -88,14 +103,35 @@ fs.mkdirSync(output, { recursive: true });
   await nav.getByRole('link', { name: 'Thông tin cá nhân', exact: true }).click();
   await page.getByRole('heading', { name: 'Thông tin cá nhân', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Bảng Mốc Cấp Bậc & Chiết Khấu' }).waitFor();
+  await page.waitForTimeout(400);
   await screenshot('06-profile-restored');
   await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).click();
   await page.getByRole('heading', { name: 'Cập nhật hồ sơ', exact: true }).waitFor();
+  for (const name of ['name', 'vehicleType', 'licensePlate', 'cccd', 'gplx', 'password']) assert.equal(await page.locator(`[name="${name}"]`).count(), 1);
+  await screenshot('08-profile-edit');
+  await page.locator('[name="name"]').fill('Tài xế đã cập nhật');
+  await page.getByRole('button', { name: 'Lưu hồ sơ', exact: true }).click();
+  await page.getByRole('heading', { name: 'Thông tin cá nhân', exact: true }).waitFor();
+  assert.equal(profileSaveCount, 1);
+  assert.equal(driver.name, 'Tài xế đã cập nhật');
+  await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).click();
   await page.getByRole('button', { name: 'Trở lại', exact: true }).first().click();
+  for (const label of ['Điều khoản sử dụng', 'Chính sách bảo mật', 'Hỗ trợ / Liên hệ']) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await page.getByText('Chưa có điều khoản nào được đăng.').waitFor();
+    await page.getByRole('button', { name: '✕', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.getByRole('heading', { name: 'Xác nhận đăng xuất' }).waitFor();
+  await page.getByRole('button', { name: 'Hủy', exact: true }).click();
+  await page.getByRole('button', { name: 'Yêu cầu Xoá tài khoản', exact: true }).click();
+  await page.getByRole('heading', { name: 'Xoá tài khoản?' }).waitFor();
+  await page.getByRole('button', { name: 'Hủy bỏ', exact: true }).click();
   await page.getByRole('heading', { name: 'Thông tin cá nhân', exact: true }).waitFor();
   await go('/');
   await page.getByRole('button', { name: 'Lịch ca', exact: true }).click();
   await page.getByRole('heading', { name: /Lịch Làm Việc Tuần/ }).waitFor();
+  await screenshot('09-weekly-schedule');
   await page.getByRole('button', { name: /Đăng ký Tuần tới/ }).click();
   await page.getByRole('button', { name: '✕', exact: true }).click();
   await screenshot('01-home-offline');
@@ -152,10 +188,24 @@ fs.mkdirSync(output, { recursive: true });
   await page.getByText(/650[.]000/).first().waitFor();
   await page.getByRole('heading', { name: 'Thống Kê Điểm Thưởng Tuần' }).waitFor();
   await screenshot('07-revenue-restored');
-  await page.getByRole('button', { name: 'Tài Khoản', exact: true }).click();
+  debtMode = true;
+  await page.getByRole('button', { name: 'Tải Lại Mới' }).click();
+  await page.getByRole('button', { name: 'Chọn Bù Điểm Khung Này' }).click();
+  await page.getByRole('heading', { name: 'Mã QR Bù Điểm' }).waitFor();
+  await page.getByRole('button', { name: 'THANH TOÁN QUA PAYOS' }).waitFor();
+  await screenshot('10-debt-payment');
+  await page.getByRole('button', { name: 'THANH TOÁN QUA PAYOS' }).click();
+  await page.getByRole('button', { name: 'ĐÃ CHUYỂN KHOẢN - GỬI YÊU CẦU' }).waitFor();
+  await page.getByRole('button', { name: 'ĐÃ CHUYỂN KHOẢN - GỬI YÊU CẦU' }).click();
+  await page.getByRole('heading', { name: 'Mã QR Bù Điểm' }).waitFor({ state: 'hidden' });
+  assert.equal(paymentCount, 1);
+  assert.equal(manualPaymentCount, 1);
+  debtMode = false;
+  await page.getByRole('tab', { name: 'Tài khoản', exact: true }).click();
   await page.getByText('435.000 đ', { exact: true }).waitFor();
   await screenshot('04-rewards');
   await page.getByRole('button', { name: 'Rút tiền về ngân hàng', exact: true }).click();
+  await screenshot('11-withdraw-form');
   await page.getByPlaceholder('VD: 100.000').fill('100000');
   await page.getByPlaceholder('VD: MBBank, Vietcombank...').fill('MBBank');
   await page.getByPlaceholder('Chỉ nhập số').fill('123456789');
@@ -200,13 +250,36 @@ fs.mkdirSync(output, { recursive: true });
     await page.setViewportSize({ width, height: 844 });
     for (const route of ['/', '/my-orders', '/earnings', '/earnings?tab=wallet', '/profile', '/order/active-1']) {
       await go(route);
-      const overflow = await page.evaluate(() => document.querySelector('#root').scrollWidth > window.innerWidth + 1);
+      const overflow = await page.evaluate(() => [...document.querySelectorAll('#root, #animated-page-scroll-container, .driver-content')].some(element => element.scrollWidth > element.clientWidth + 1));
       assert.equal(overflow, false, `Horizontal overflow: ${route} at ${width}`);
+      if (route === '/profile' && width === 320) {
+        await page.locator('.driver-tier-card').scrollIntoViewIfNeeded();
+        await screenshot('14-profile-tier-320');
+        assert.ok(await page.locator('.driver-tier-card').evaluate(element => element.scrollWidth <= element.clientWidth + 1));
+      }
     }
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { localStorage.removeItem('driver_token'); localStorage.removeItem('driver_info'); sessionStorage.setItem('qa_anonymous', 'true'); });
+  await page.goto(base + '/login');
+  await page.getByRole('button', { name: 'Đăng Nhập', exact: true }).waitFor();
+  await page.locator('#splash-screen').waitFor({ state: 'hidden' });
+  assert.equal(await page.getByPlaceholder('Nhập số điện thoại').count(), 1);
+  assert.equal(await page.getByPlaceholder('Nhập mật khẩu').count(), 1);
+  await screenshot('12-login');
+  await page.getByRole('link', { name: 'Đăng ký làm đối tác' }).click();
+  await page.getByRole('heading', { name: 'Đăng ký Đối tác' }).waitFor();
+  for (const name of ['name', 'phone', 'vehicleType', 'licensePlate', 'password']) assert.equal(await page.locator(`[name="${name}"]`).count(), 1);
+  await page.waitForTimeout(400);
+  await screenshot('13-register');
+  await page.getByRole('link', { name: 'Đăng nhập ngay' }).click();
+  await page.getByRole('button', { name: 'Đăng Nhập', exact: true }).waitFor();
+  await page.goto(base + '/privacy-policy');
+  await page.getByRole('heading', { name: /6. Trung Tâm Hỗ Trợ/ }).scrollIntoViewIfNeeded();
+  assert.ok(await page.locator('.driver-privacy').evaluate(element => element.scrollTop > 0), 'Privacy policy can scroll to support details');
   assert.deepEqual(errors, [], 'No uncaught browser errors');
   const result = { passed: true, viewportWidths: [320, 390, 768], checks: ['offline / online', 'history tabs / search / cancelled filter', 'call and maps links', 'accept / pickup / complete from detail and home', 'receipt / view detail / visible action / scroll reset', 'batch order settlement', 'wallet / withdrawal / revenue', 'API error states', 'horizontal overflow', 'uncaught errors', 'restored profile navigation / order statistics / all filter / revenue overview / contacts / progress'], screenshots: fs.readdirSync(output).filter(name => name !== 'failure.png'), apiMode: 'mocked; no live API writes' };
-  result.checks.push('profile editing form and weekly schedule remain accessible');
+  result.checks.push('profile save payload / all fields / terms and support / logout and deletion cancel', 'weekly schedule', 'debt payment / PayOS fallback / manual request payload', 'login and registration forms / privacy content');
   fs.writeFileSync(path.join(__dirname, 'redesign-results.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   await browser.close();
