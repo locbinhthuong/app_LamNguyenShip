@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const { isDeliveryProofRequired, completionStatuses } = require('../utils/deliveryProofPolicy');
 const Driver = require('../models/Driver');
 const Admin = require('../models/Admin');
 const User = require('../models/User');
@@ -1473,19 +1474,20 @@ const orderController = {
   // POST /api/orders/:id/complete - Hoàn thành đơn hàng
   completeOrder: async (req, res) => {
     try {
-      if (!req.deliveryProof?.photos?.length || req.deliveryProof.photos.length > 2) {
+      const proofRequired = req.deliveryProofRequired ?? isDeliveryProofRequired();
+      if ((proofRequired && !req.deliveryProof?.photos?.length) || req.deliveryProof?.photos?.length > 2) {
         return res.status(400).json({ success: false, message: 'Vui lòng chụp 1–2 ảnh xác nhận giao hàng trước khi hoàn thành.' });
       }
       const { id } = req.params;
-      const { rating, ratingComment, lateReason } = req.body;
+      const { rating, ratingComment, lateReason } = req.body || {};
       const nowCompleted = new Date();
 
       const order = await Order.findOneAndUpdate(
-        { _id: id, status: { $in: ['PICKED_UP', 'DELIVERING'] }, assignedTo: req.driver._id },
+        { _id: id, status: { $in: completionStatuses(proofRequired) }, assignedTo: req.driver._id },
         {
           status: 'COMPLETED',
           deliveredAt: nowCompleted,
-          deliveryProof: req.deliveryProof
+          ...(req.deliveryProof ? { deliveryProof: req.deliveryProof } : {})
         },
         { new: true }
       ).populate('assignedTo', 'name phone driverCode vehicleType licensePlate avatar currentLocation stats');

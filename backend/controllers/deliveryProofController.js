@@ -1,6 +1,7 @@
 const multer = require('multer');
 const fs = require('node:fs/promises');
 const Order = require('../models/Order');
+const { isDeliveryProofRequired, completionStatuses } = require('../utils/deliveryProofPolicy');
 const { MAX_PHOTOS, MAX_FILE_BYTES, proofPath, storePhotos, removePhotos } = require('../utils/deliveryProofStorage');
 
 const upload = multer({
@@ -16,10 +17,13 @@ function completeWithPhotos(completeOrder) {
       const order = await Order.findOne({ _id: req.params.id, assignedTo: req.driver._id });
       if (!order) return res.status(404).json({ success: false, message: 'Không tìm thấy đơn được giao cho bạn.' });
       if (order.status === 'COMPLETED') return res.json({ success: true, data: order, message: 'Đơn đã hoàn thành.' });
-      if (!['PICKED_UP', 'DELIVERING'].includes(order.status)) return res.status(409).json({ success: false, message: 'Cần xác nhận đã lấy hàng trước khi hoàn thành.' });
+      req.deliveryProofRequired = isDeliveryProofRequired();
+      if (!completionStatuses(req.deliveryProofRequired).includes(order.status)) return res.status(409).json({ success: false, message: 'Cần xác nhận đã lấy hàng trước khi hoàn thành.' });
       await new Promise((resolve, reject) => upload(req, res, error => error ? reject(error) : resolve()));
-      proof = await storePhotos(req.files);
-      req.deliveryProof = proof;
+      if (req.files?.length || req.deliveryProofRequired) {
+        proof = await storePhotos(req.files);
+        req.deliveryProof = proof;
+      }
       await completeOrder(req, res);
     } catch (error) {
       const status = error instanceof multer.MulterError ? 400 : error.name === 'CastError' ? 400 : error.status || 500;

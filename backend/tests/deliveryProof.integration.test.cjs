@@ -13,12 +13,16 @@ const sharp = require('sharp');
 test('delivery evidence API, completion, access and physical expiry', { timeout: 180000 }, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aloshipp-proof-test-'));
   process.env.ORDER_PROOF_DIR = root;
+  const previousPolicy = process.env.DELIVERY_PROOF_REQUIRED;
+  process.env.DELIVERY_PROOF_REQUIRED = 'true';
   process.env.JWT_SECRET = 'isolated-delivery-proof-fixture-secret';
   const notificationPath = require.resolve('../utils/notification');
   require.cache[notificationPath] = { id: notificationPath, filename: notificationPath, loaded: true, exports: { sendNotification: async () => {}, sendMultipleNotifications: async () => {} } };
   let mongo;
   let server;
   t.after(async () => {
+    if (previousPolicy === undefined) delete process.env.DELIVERY_PROOF_REQUIRED;
+    else process.env.DELIVERY_PROOF_REQUIRED = previousPolicy;
     if (server) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
     await mongoose.disconnect();
     if (mongo) await mongo.stop();
@@ -148,4 +152,43 @@ test('delivery evidence API, completion, access and physical expiry', { timeout:
     assert.equal((await fs.readdir(root)).length, 0);
     assert.ok(await Order.exists({ _id: next._id, status: 'COMPLETED' }));
   });
+  await t.test('default rollout allows old JSON clients, new photos and one settlement on retry', async () => {
+    delete process.env.DELIVERY_PROOF_REQUIRED;
+    const legacy = await makeOrder({ status: 'ACCEPTED' });
+    const finishLegacy = () => fetch(`${base}/${legacy._id}/complete`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token(driver)}`, 'Content-Type': 'application/json', 'X-App-Version': '1.8.37' },
+      body: JSON.stringify({ lateReason: 'Legacy client' }),
+    });
+    assert.equal((await finishLegacy()).status, 200);
+    assert.equal((await finishLegacy()).status, 200);
+    const saved = await Order.findById(legacy._id);
+    assert.equal(saved.status, 'COMPLETED');
+    assert.equal(saved.lateReason, 'Legacy client');
+    assert.equal(saved.deliveryProof?.count, undefined);
+    assert.equal(await Debt.countDocuments({ orderId: legacy._id }), 1);
+    const modern = await makeOrder();
+    assert.equal((await send(modern, [jpg, png])).status, 200);
+    assert.equal((await Order.findById(modern._id)).deliveryProof.count, 2);
+    const noPhoto = await makeOrder();
+    assert.equal((await send(noPhoto)).status, 200);
+    const invalid = await makeOrder();
+    assert.equal((await send(invalid, [Buffer.from('not an image')])).status, 400);
+    assert.equal((await send(invalid, [jpg, jpg, jpg])).status, 400);
+    assert.equal((await Order.findById(invalid._id)).status, 'PICKED_UP');
+  });
+  await t.test('turning enforcement on rejects legacy completion and cannot be disabled by request', async () => {
+    process.env.DELIVERY_PROOF_REQUIRED = 'true';
+    const legacy = await makeOrder();
+    const response = await fetch(`${base}/${legacy._id}/complete`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token(driver)}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deliveryProofRequired: false, deliveryProof: { photos: [{ id: 'forged' }] } }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await Order.findById(legacy._id)).status, 'PICKED_UP');
+    assert.equal(await Debt.countDocuments({ orderId: legacy._id }), 0);
+    assert.equal((await send(legacy, [jpg])).status, 200);
+    process.env.DELIVERY_PROOF_REQUIRED = 'false';
+    assert.equal((await send(await makeOrder())).status, 200);
+  });
+
 });

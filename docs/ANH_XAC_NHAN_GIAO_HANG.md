@@ -3,12 +3,34 @@
 ## Hành vi đã triển khai
 
 - Người trả ship: công thức dùng chung giữa driver, frontend khách/shop và admin. Shop trả => thu khách tiền hàng, ứng shop = tiền hàng trừ phí; khách trả => thu khách tiền hàng cộng phí, ứng shop đủ tiền hàng. Nếu ứng âm thì tài xế nhận phần chênh lệch từ shop. Đơn ghép dùng người trả tại từng điểm; AloFood dùng tiền món. Không đổi tỷ lệ chiết khấu/thưởng.
-- Từ trang chủ hoặc chi tiết, tài xế đã lấy hàng mới được hoàn thành. Bấm hoàn thành mở màn chụp trực tiếp 1–2 ảnh, cho xem trước/chụp lại. Thiếu ảnh không thể gửi; upload thất bại giữ ảnh trong phiên đang mở để thử lại. Đóng/tải lại app thì chụp lại, không lưu ảnh nhạy cảm vào localStorage.
+- Trên app mới, từ trang chủ hoặc chi tiết, tài xế đã lấy hàng mới được hoàn thành. Bấm hoàn thành mở màn chụp trực tiếp 1–2 ảnh, cho xem trước/chụp lại. Thiếu ảnh không thể gửi; upload thất bại giữ ảnh trong phiên đang mở để thử lại. Đóng/tải lại app thì chụp lại, không lưu ảnh nhạy cảm vào localStorage.
 - Native dùng `@capacitor/camera` 7.0.5, camera trực tiếp và `saveToGallery: false`; kết quả Base64 chỉ xử lý trong bộ nhớ, không lưu Base64 vào database. Web dùng getUserMedia, cần HTTPS và quyền camera. Khi đóng màn chụp, camera dừng và URL tạm được giải phóng.
 - Mỗi ảnh phía client được nén JPEG tối đa 450 KiB; hai ảnh cùng trường ghi chú dưới mức 1 MiB thường gặp ở proxy. Backend nhận tối đa 2 ảnh, mỗi ảnh tối đa 5 MiB, giải mã kiểm tra JPEG/PNG/WebP tĩnh, giới hạn 40 triệu pixel, xoay đúng hướng, thu gọn tối đa 1600px và mã hóa lại JPEG không kèm EXIF.
-- API hoàn thành nhận multipart, trường `photos` 1–2 file và `lateReason` nếu có. Kiểm tra tài xế được giao đơn và trạng thái ở server. Lưu ảnh và metadata trước khi chuyển trạng thái nguyên tử; yêu cầu gửi lại với đơn đã hoàn thành không tính thêm công nợ/thưởng.
+- API hoàn thành nhận multipart, trường `photos` 1–2 file và `lateReason` nếu có. Kiểm tra tài xế được giao đơn và trạng thái ở server; chế độ tương thích cũng nhận JSON không ảnh của app cũ. Lưu ảnh và metadata trước khi chuyển trạng thái nguyên tử; yêu cầu gửi lại với đơn đã hoàn thành không tính thêm công nợ/thưởng.
 - Admin > Quản lý đơn hàng > đơn hoàn tất > **Ảnh giao hàng**: xem 1–2 ảnh, phóng to, thời gian gửi/hết hạn. Đơn cũ không có ảnh vẫn xem lịch sử bình thường.
-- Phiên bản native mới: **1.8.38, build 128**. Backend không miễn yêu cầu ảnh cho app cũ; cần cập nhật native hoặc dùng bản web mới khi triển khai.
+- Phiên bản native mới: **1.8.38, build 128**. Backend mặc định chưa bắt buộc ảnh để app cũ tiếp tục hoàn thành đơn trong giai đoạn chờ duyệt store. App mới vẫn chụp ảnh để kiểm thử đầy đủ.
+
+## Bật/tắt bắt buộc ảnh khi phát hành
+
+Công tắc chỉ nằm phía máy chủ: `DELIVERY_PROOF_REQUIRED`.
+
+| Giá trị | App cũ không gửi ảnh | App mới/TestFlight gửi ảnh |
+|---|---|---|
+| Không khai báo hoặc `false` (mặc định) | Hoàn thành như trước, giữ công nợ/thưởng | Vẫn kiểm tra/lưu ảnh, admin xem, tự xóa sau 72 giờ |
+| `true` | Chặn hoàn thành khi chưa có ảnh | Phải có 1–2 ảnh hợp lệ và đã lấy hàng |
+
+Trong giai đoạn chờ App Store/Google Play, để `DELIVERY_PROOF_REQUIRED=false` trong `backend/.env`. Nếu không khai báo thì bản backend mới cũng mặc định false. **Phải pull và restart backend mới; sửa Git không thay đổi VPS đang chạy.** Không sửa client, không tắt API upload hay tác vụ dọn ảnh. Ảnh sai định dạng/quá dung lượng/quá 2 ảnh vẫn bị từ chối ngay cả khi chưa bắt buộc.
+
+Sau khi hai bản store sẵn sàng và tài xế cập nhật, đổi thành `DELIVERY_PROOF_REQUIRED=true` rồi restart backend. Nếu PM2 đang giữ biến này trong environment, cập nhật cùng giá trị khi restart:
+
+```bash
+# Hiện tại: sau khi cập nhật mã, giữ chế độ tương thích (thay TEN_BACKEND bằng process đúng).
+DELIVERY_PROOF_REQUIRED=false pm2 restart TEN_BACKEND --update-env
+# Chỉ chạy về sau khi muốn bắt buộc ảnh; đồng thời đổi backend/.env thành true.
+DELIVERY_PROOF_REQUIRED=true pm2 restart TEN_BACKEND --update-env
+```
+
+Không tự bật theo ngày hoặc tự bật chỉ vì upload TestFlight thành công. JSON/header từ app không thể thay công tắc phía server. Chế độ tương thích giữ cả các trạng thái hoàn thành mà API cũ từng nhận, tránh chặn ứng dụng chưa cập nhật.
 
 ## Dữ liệu và xóa tự động
 
@@ -46,7 +68,7 @@ Chưa chạy lệnh trên VPS. Không kích hoạt workflow phát hành native v
 
 ## Kiểm chứng
 
-- `node --test shared/orderSettlement.test.mjs backend/tests/orderPayments.test.cjs backend/tests/deliveryProof.integration.test.cjs`: 21 kiểm tra đạt. Database tạm riêng, không đọc `.env` hay ghi production.
+- `node --test shared/orderSettlement.test.mjs backend/tests/orderPayments.test.cjs backend/tests/deliveryProof.integration.test.cjs`: 23 kiểm tra đạt. Database tạm riêng, không đọc `.env` hay ghi production.
 - API thực trên database tạm: thiếu ảnh/3 ảnh/quá dung lượng/giả ảnh bị chặn; đúng người/đúng trạng thái; lưu 1–2 ảnh và nén; gọi lặp/đồng thời không nhân đôi công nợ/thưởng; sai quyền không xem được; hết hạn bị chặn trước tác vụ dọn; xóa file thật giữ đơn; xóa lỗi retry; dọn mồ côi và chạy bù sau 72 giờ.
 - `driver-app/qa/redesign-smoke.cjs`: trình duyệt Chrome thực, camera kiểm thử của Chrome, API giả lập; đủ hai điểm vào hoàn thành, chụp lại/tối đa 2 ảnh, payload multipart dưới 1 MiB, lỗi upload và thử lại, toàn bộ hồi quy giao diện 320/390/440/768px.
 - Cùng script với `QA_PHOTO_ONLY=1`: camera bị từ chối quyền và thử lại, dừng camera khi đóng, modal/CTA không tràn ở 320×640, hủy không đổi trạng thái đơn.
