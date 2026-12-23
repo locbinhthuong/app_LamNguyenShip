@@ -1,0 +1,6 @@
+desc 'Check Apple build numbers before building the driver app'
+lane :prepare_driver_testflight do
+  Dir.chdir(File.expand_path('..', __dir__)) do
+    load './scripts/prepare-driver-testflight.rb'
+  end
+end
