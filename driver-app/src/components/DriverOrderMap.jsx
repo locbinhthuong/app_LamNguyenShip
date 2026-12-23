@@ -1,3 +1,5 @@
+import ShippingPayerBadge from './ShippingPayerBadge';
+import { money, orderFee } from '../utils/orderPresentation';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
@@ -168,7 +170,7 @@ export default function DriverOrderMap({
           serviceIcon = '🛵';
         }
 
-        const fee = firstOrder.deliveryFee ? `${Math.round(firstOrder.deliveryFee / 1000)}k` : 'Ship';
+        const fee = orderFee(firstOrder) ? `${Math.round(orderFee(firstOrder) / 1000)}k` : 'Ship';
 
         pinHtml = `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'">
@@ -460,6 +462,7 @@ export default function DriverOrderMap({
               </div>
             </div>
 
+            <ShippingPayerBadge order={currentOrder} />
             {/* Dòng 3: Cước Ship & COD */}
             <div className="flex items-center justify-between px-1.5 py-1 bg-surface-50/60 rounded-xl border border-surface-100">
               <div>
@@ -473,8 +476,8 @@ export default function DriverOrderMap({
               <div className="text-right">
                 <span className="text-[10px] uppercase font-bold text-surface-400 block">Tiền ship nhận</span>
                 <span className="text-base font-black text-emerald-600">
-                  {currentOrder.deliveryFee > 0 
-                    ? `${currentOrder.deliveryFee.toLocaleString('vi-VN')}đ` 
+                  {orderFee(currentOrder) > 0
+                    ? money(orderFee(currentOrder))
                     : 'Thỏa thuận'}
                 </span>
               </div>

@@ -321,6 +321,8 @@ fs.mkdirSync(output, { recursive: true });
   const detailCases = [
     { id: 'sender-fee', serviceType: 'GIAO_HANG', feePaidBy: 'SENDER', deliveryFee: 30000, codAmount: 20000, adminBonus: 0, kpiBonus: 0, items: [], note: '', expected: ['Tài xế thu từ shop', '10.000 đ', '20.000 đ'] },
     { id: 'food-fee', serviceType: 'ALOFOOD', deliveryFee: 30000, codAmount: 0, alofoodDetails: { foodTotal: 120000, cartItems: [{ name: 'Món kiểm thử', quantity: 2, price: 60000 }] }, expected: ['Tiền đồ ăn (khách trả)', '120.000 đ', '150.000 đ'] },
+    { id: 'food-sender', serviceType: 'ALOFOOD', feePaidBy: 'SENDER', deliveryFee: 30000, codAmount: 0, alofoodDetails: { foodTotal: 120000 }, expected: ['Shop trả ship', '90.000 đ', '120.000 đ'] },
+    { id: 'zero-sender', serviceType: 'GIAO_HANG', feePaidBy: 'SENDER', deliveryFee: 30000, codAmount: 0, expected: ['Shop trả ship', 'Tài xế thu từ shop', '30.000 đ'] },
     { id: 'purchase-fee', serviceType: 'MUA_HO', deliveryFee: 35000, purchaseDetails: { estimatedTotal: 80000 }, receiverPhone2: '0900000003', expected: ['Giá trị hàng hóa (tạm ứng)', '80.000 đ', 'Đã cộng phí mua hộ: 5.000 đ'] },
     { id: 'ride-fee', serviceType: 'DAT_XE', subServiceType: 'LAI_HO_OTO', deliveryFee: 100000, codAmount: 0, rideDetails: { surcharge: 20000, vehicleClass: '7 chỗ' }, expected: ['Cước xe', '120.000 đ', 'Đã cộng phí phụ/lái hộ: 20.000 đ'] },
     { id: 'dispatch-fee', serviceType: 'DIEU_PHOI', subServiceType: 'NAP_TIEN', deliveryFee: 30000, codAmount: 0, financialDetails: { bankName: 'Ngân hàng kiểm thử', bankAccount: '123456789', transactionAmount: 200000 }, expected: ['Phí thợ', '30.000 đ'] },

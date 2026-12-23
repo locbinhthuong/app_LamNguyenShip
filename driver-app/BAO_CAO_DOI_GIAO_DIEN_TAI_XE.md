@@ -166,3 +166,13 @@ Kết quả máy chạy lưu ở [qa/redesign-results.json](qa/redesign-results.
 - Các trang `Home.jsx`, `OrderDetail.jsx`, `MyOrders.jsx`, `Earnings.jsx`, `Profile.jsx`, `Login.jsx`, `Register.jsx`, `PrivacyPolicy.jsx`: dùng cùng bộ trình bày; giữ API và luồng hiện có.
 
 Chạy kiểm thử sau build bằng `node qa/redesign-smoke.cjs` khi đã có Playwright và Chrome. Có thể chỉ định đường dẫn module Playwright qua biến `PLAYWRIGHT_MODULE`. Mặc định script nạp file trong `dist` qua cơ chế định tuyến kiểm thử, không cần server hoặc truy cập mạng thật.
+
+
+## Người trả ship và đối soát tiền
+
+- Nhãn Shop trả ship / Khách trả ship thống nhất ở đơn treo, lịch sử, bản đồ, popup nhận đơn, chi tiết và xác nhận hoàn thành. Đơn ghép hỗn hợp ghi Ship theo từng điểm và hiển thị người trả ở từng điểm.
+- Công thức chung `shared/orderSettlement.mjs`: shop trả => ứng shop = tiền hàng - ship, thu khách = tiền hàng; khách trả => ứng shop = tiền hàng, thu khách = tiền hàng + ship. Số ứng âm được hiển thị là tài xế thu từ shop.
+- AloFood dùng tiền món thay vì COD và tôn trọng người trả ship. Phí cồng kềnh, phụ thu và các phụ phí riêng được cộng một lần; thưởng không tính vào tiền khách trả. Phí mưa/mua hộ đã nằm trong phí gốc không cộng lại.
+- Đơn ghép cộng từng điểm, backend đồng bộ tổng COD/phí/phụ thu khi thay đổi tài chính; admin chỉnh phụ thu và người trả ở từng điểm. Không chạy sửa dữ liệu lịch sử hàng loạt, không đổi chính sách chiết khấu.
+- Trang khách và thống kê shop dùng cùng công thức, thống kê phân bổ ship theo đúng người trả kể cả đơn ghép.
+- Kiểm chứng: 14 bài kiểm tra thuần/model không kết nối database; build driver/frontend/admin; bộ kiểm tra trình duyệt thực với API giả lập ở 320/390/440/768px đều đạt. Ảnh chi tiết kiểm tra không còn thanh trắng hay thông tin liên hệ trùng.

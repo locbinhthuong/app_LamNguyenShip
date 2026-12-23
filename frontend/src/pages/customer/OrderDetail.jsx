@@ -1,3 +1,4 @@
+import { orderSettlement, shippingPayerLabel } from '../../../../shared/orderSettlement.mjs';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, MapPin, Navigation, Package, DollarSign, Clock, CheckCircle2, Truck, Info, PhoneCall, RefreshCcw, LocateFixed, Check, X, Star } from 'lucide-react';
@@ -679,10 +680,10 @@ export default function OrderDetail() {
                  <span className="text-sm text-slate-600 font-medium">Phí Dịch Vụ / Giao Hàng</span>
                  <div className="flex flex-col items-end">
                    <span className="font-black text-slate-800">
-                     {order.deliveryFee > 0 ? `${((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ` : <span className="text-blue-500 text-xs italic">Đang cập nhật...</span>}
+                     {orderSettlement(order).shippingFee > 0 ? `${orderSettlement(order).shippingFee.toLocaleString()}đ` : <span className="text-blue-500 text-xs italic">Đang cập nhật...</span>}
                    </span>
-                   {order.serviceType !== 'DON_GHEP' && order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && order.deliveryFee > 0 && (
-                      <span className="text-[10px] text-slate-500 font-bold mt-0.5">{order.feePaidBy === 'SENDER' ? '(Shop trả ship)' : '(Khách trả ship)'}</span>
+                   {shippingPayerLabel(order) && (
+                      <span className="text-[10px] text-slate-500 font-bold mt-0.5">{shippingPayerLabel(order)}</span>
                    )}
                    {order.serviceType === 'MUA_HO' && order.deliveryFee > 0 && (
                      <span className="text-[10px] text-emerald-700 font-bold mt-0.5">
@@ -714,7 +715,7 @@ export default function OrderDetail() {
 
               {order.financialDetails?.surcharge > 0 && (
                 <div className="flex justify-between items-center px-2">
-                   <span className="text-sm text-slate-500">Phụ phí (Cồng kềnh, Mưa,...)</span>
+                   <span className="text-sm text-slate-500">Đã cộng phụ phí giao dịch</span>
                    <span className="font-medium text-slate-700">{order.financialDetails.surcharge.toLocaleString()}đ</span>
                 </div>
               )}
@@ -728,14 +729,11 @@ export default function OrderDetail() {
 
               <div className="border-t border-dashed border-slate-200 my-2"></div>
               
-              {order.serviceType !== 'DON_GHEP' && (() => {
-                const totalShipFee = (order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.financialDetails?.surcharge || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0);
-                const shopAmount = order.feePaidBy === 'SENDER' ? ((order.codAmount || 0) - totalShipFee) : (order.codAmount || 0);
-                const customerAmount = order.feePaidBy === 'SENDER' ? (order.codAmount || 0) : ((order.codAmount || 0) + totalShipFee);
-                
+              {(() => {
+                const { shopAmount, customerAmount } = orderSettlement(order);
                 return (
                   <div className="flex flex-col gap-3">
-                     {order.serviceType !== 'ALOFOOD' && (
+                     {!['DAT_XE', 'DIEU_PHOI'].includes(order.serviceType) && (
                        <div className="flex justify-between items-center px-1">
                          <span className="text-[10px] text-slate-500 font-bold uppercase">
                            {shopAmount > 0 ? 'TÀI XẾ ỨNG CHO SHOP' : shopAmount < 0 ? 'TÀI XẾ THU TỪ SHOP' : 'TÀI XẾ KHÔNG CẦN ỨNG/THU Ở SHOP'}
@@ -749,7 +747,7 @@ export default function OrderDetail() {
                      <div className="flex justify-between items-end px-1 bg-red-50 p-3 rounded-xl border border-red-100">
                        <div className="flex flex-col">
                          <span className="text-xs text-red-600 font-bold uppercase">TỔNG TÀI XẾ THU CỦA KHÁCH</span>
-                         <span className="text-[10px] text-red-500 italic">({order.feePaidBy === 'SENDER' ? 'Chỉ thu COD vì Shop đã trả ship' : 'Đã bao gồm Tiền Ship + COD'})</span>
+                         <span className="text-[10px] text-red-500 italic">({order.serviceType === 'DON_GHEP' ? 'Cộng theo người trả ship từng điểm' : order.feePaidBy === 'SENDER' ? 'Chỉ thu tiền hàng, shop chịu phí ship' : 'Tiền hàng + phí ship'})</span>
                        </div>
                        <span className="font-black text-2xl text-red-600">
                          {customerAmount.toLocaleString()}đ

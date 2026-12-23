@@ -142,9 +142,9 @@ const orderSchema = new mongoose.Schema({
       lat: { type: Number, default: null },
       lng: { type: Number, default: null }
     },
-    codAmount: { type: Number, default: 0 },
-    fee: { type: Number, default: 0 },
-    extraSurcharge: { type: Number, default: 0 },
+    codAmount: { type: Number, default: 0, min: 0 },
+    fee: { type: Number, default: 0, min: 0 },
+    extraSurcharge: { type: Number, default: 0, min: 0 },
     feePaidBy: { type: String, enum: ['SENDER', 'RECEIVER'], default: 'RECEIVER' },
     distanceKm: { type: Number, default: 0 },
     note: { type: String, default: '' },
@@ -327,6 +327,15 @@ const orderSchema = new mongoose.Schema({
   timestamps: true,
   toJSON: { virtuals: true },
   toObject: { virtuals: true }
+});
+
+// Each batch stop owns its fee and payer. Keep persisted totals in sync when
+// payment data changes; status-only saves must not rewrite historical amounts.
+orderSchema.pre('validate', async function() {
+  if (this.serviceType !== 'DON_GHEP' || !this.batchedDeliveries?.length) return;
+  if (!this.isNew && !['batchedDeliveries', 'codAmount', 'deliveryFee', 'extraSurcharge'].some(field => this.isModified(field))) return;
+  const { batchTotals } = await import('../../shared/orderSettlement.mjs');
+  Object.assign(this, batchTotals(this.batchedDeliveries));
 });
 
 // Indexes cho truy vấn nhanh

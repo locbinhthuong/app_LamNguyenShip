@@ -1,3 +1,4 @@
+import { orderSettlement } from '../../../shared/orderSettlement.mjs';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createOrder, getDrivers, searchSavedPlaces, matchSavedPlace, upsertSavedPlace } from '../services/api';
@@ -999,11 +1000,8 @@ export default function CreateOrder() {
                 </button>
               </div>
               {(() => {
-                const codVal = parseInt(form.codAmount || 0) || 0;
-                const shipVal = (parseInt(form.deliveryFee || 0) || 0) + (parseInt(form.bulkyFee || 0) || 0) + (parseInt(form.extraSurcharge || 0) || 0);
+                const { shopAmount: shopAdvance, customerAmount: customerCollect } = orderSettlement({ ...form, packageDetails: { bulkyFee: form.bulkyFee } });
                 const isSenderPay = form.feePaidBy === 'SENDER';
-                const shopAdvance = isSenderPay ? (codVal - shipVal) : codVal;
-                const customerCollect = isSenderPay ? codVal : (codVal + shipVal);
                 return (
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-semibold text-slate-600 border-t border-slate-200/80">
                     <span>

@@ -1,3 +1,4 @@
+import { orderSettlement } from '../../../../shared/orderSettlement.mjs';
 import React, { useState, useEffect, useMemo } from 'react';
 import { PackageCheck, CheckCircle, XCircle, TrendingUp, DollarSign, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -75,7 +76,7 @@ const ShopStatistics = () => {
     const now = new Date();
     now.setHours(23, 59, 59, 999); // Tính đến cuối ngày hôm nay
     
-    const getRevenue = (o) => serviceTab === 'alofood' ? (o.alofoodDetails?.foodTotal || 0) : (o.codAmount || 0);
+    const getRevenue = o => orderSettlement(o).goodsAmount;
     
     let chartData = [];
     let totalRevenue = 0;
@@ -98,9 +99,10 @@ const ShopStatistics = () => {
         const match = chartData.find(c => c.name === formatDate(od));
         if (match) {
           match.revenue += getRevenue(o);
-          match.shipping += (o.deliveryFee || 0);
-          if (o.feePaidBy === 'SENDER') match.shopPaid += (o.deliveryFee || 0);
-          else match.customerPaid += (o.deliveryFee || 0);
+          const settlement = orderSettlement(o);
+          match.shipping += settlement.shippingFee;
+          match.shopPaid += settlement.shopPaidShipping;
+          match.customerPaid += settlement.customerPaidShipping;
           match.orders += 1;
         }
       });
@@ -117,9 +119,10 @@ const ShopStatistics = () => {
           const match = chartData.find(c => c.weekOffset === diffWeeks);
           if (match) {
             match.revenue += getRevenue(o);
-            match.shipping += (o.deliveryFee || 0);
-          if (o.feePaidBy === 'SENDER') match.shopPaid += (o.deliveryFee || 0);
-          else match.customerPaid += (o.deliveryFee || 0);
+            const settlement = orderSettlement(o);
+            match.shipping += settlement.shippingFee;
+            match.shopPaid += settlement.shopPaidShipping;
+            match.customerPaid += settlement.customerPaidShipping;
             match.orders += 1;
           }
         }
@@ -135,9 +138,10 @@ const ShopStatistics = () => {
         const match = chartData.find(c => c.month === od.getMonth() && c.year === od.getFullYear());
         if (match) {
           match.revenue += getRevenue(o);
-          match.shipping += (o.deliveryFee || 0);
-          if (o.feePaidBy === 'SENDER') match.shopPaid += (o.deliveryFee || 0);
-          else match.customerPaid += (o.deliveryFee || 0);
+          const settlement = orderSettlement(o);
+          match.shipping += settlement.shippingFee;
+          match.shopPaid += settlement.shopPaidShipping;
+          match.customerPaid += settlement.customerPaidShipping;
           match.orders += 1;
         }
       });

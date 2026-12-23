@@ -1,3 +1,5 @@
+import ShippingPayerBadge from './ShippingPayerBadge';
+import { money, orderFee } from '../utils/orderPresentation';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { acceptOrder, rejectNearestAssignment } from '../services/api';
@@ -143,12 +145,8 @@ export default function NearestOrderPopup() {
           <div className="flex items-center justify-between border-b pb-3">
              <div className="text-xs text-surface-500 font-medium uppercase">Phí ship</div>
                <div className="font-bold text-xl text-green-600 flex flex-col items-end">
-                 {order.deliveryFee > 0 ? `${((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString('vi-VN')}đ` : 'Thỏa thuận'}
-                 {order.serviceType !== 'DON_GHEP' && order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && order.deliveryFee > 0 && (
-                   <span className={`text-[10px] mt-0.5 font-extrabold px-2 py-0.5 rounded-md leading-tight ${order.feePaidBy === 'SENDER' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}`}>
-                     {order.feePaidBy === 'SENDER' ? '🏪 Shop trả ship' : '👤 Khách trả ship'}
-                   </span>
-                 )}
+                 {orderFee(order) > 0 ? money(orderFee(order)) : 'Thỏa thuận'}
+                 <ShippingPayerBadge order={order} />
                </div>
           </div>
           

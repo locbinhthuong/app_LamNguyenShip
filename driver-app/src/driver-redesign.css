@@ -250,3 +250,19 @@ body { color: var(--driver-ink); background: var(--driver-bg); }
 .driver-customer-total > span { font-weight: 650; }
 .driver-customer-total small { display: block; color: var(--driver-muted); font-size: 10px; font-weight: 400; margin-top: 2px; }
 .driver-customer-total strong { font-size: 21px; color: var(--driver-accent); margin-left: auto; }
+.driver-payer-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid #c4c5d7;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #34415b;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.driver-payer-badge.payer-sender { background: #fff0db; border-color: #eac599; color: #923400; }
+.driver-payer-badge.payer-receiver { background: #e2f8eb; border-color: #b6d9c4; color: #116539; }

@@ -1,3 +1,5 @@
+import ShippingPayerBadge from '../components/ShippingPayerBadge';
+import { orderFee } from '../utils/orderPresentation';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -61,21 +63,7 @@ const getOrderSourceBadge = (order) => {
   );
 };
 
-const getFeePaidByBadge = (order) => {
-  if (!order || ['DON_GHEP', 'DAT_XE', 'DIEU_PHOI'].includes(order.serviceType)) return null;
-  if (order.feePaidBy === 'SENDER') {
-    return (
-      <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-extrabold border border-amber-300 inline-flex items-center gap-1">
-        🏪 Shop trả ship
-      </span>
-    );
-  }
-  return (
-    <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-extrabold border border-emerald-200 inline-flex items-center gap-1">
-      👤 Khách trả ship
-    </span>
-  );
-};
+const getFeePaidByBadge = order => <ShippingPayerBadge order={order} />;
 
 const getCardDriverReminder = (reminder) => {
   if (!reminder) return '';
@@ -188,7 +176,7 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
 
       <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
-          <span>💵 GIÁ CƯỚC: +{((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</span>
+          <span>💵 GIÁ CƯỚC: +{orderFee(order).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
           {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
           {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
@@ -372,7 +360,7 @@ function ActiveOrderCard({ order, onAction, loading }) {
 
       <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
-          <span>💵 GIÁ CƯỚC: +{((order.deliveryFee || 0) + (order.packageDetails?.bulkyFee || 0) + (order.rideDetails?.surcharge || 0) + (order.extraSurcharge || 0)).toLocaleString()}đ</span>
+          <span>💵 GIÁ CƯỚC: +{orderFee(order).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
           {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
           {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}

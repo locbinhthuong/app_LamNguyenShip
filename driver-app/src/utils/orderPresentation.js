@@ -1,6 +1,7 @@
+import { orderSettlement } from '../../../shared/orderSettlement.mjs';
 export const money = (value) => `${Number(value || 0).toLocaleString('vi-VN')} đ`;
 export const orderCode = (order) => order.orderCode || order._id?.slice(-8).toUpperCase() || '';
-export const orderFee = (order) => Number(order.deliveryFee || 0) + Number(order.packageDetails?.bulkyFee || 0) + Number(order.rideDetails?.surcharge || 0) + Number(order.extraSurcharge || 0);
+export const orderFee = (order) => orderSettlement(order).shippingFee;
 export const orderBonus = (order) => Number(order.adminBonus || 0) + Number(order.kpiBonus || 0);
 export const orderStatus = {
   PENDING: 'Chờ nhận', ACCEPTED: 'Đang đến điểm lấy', PICKED_UP: 'Đang giao hàng',

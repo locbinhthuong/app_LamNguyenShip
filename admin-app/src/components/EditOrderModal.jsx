@@ -1,3 +1,4 @@
+import { batchTotals, orderSettlement } from '../../../shared/orderSettlement.mjs';
 import { useState, useEffect } from 'react';
 import CurrencyInput from './CurrencyInput';
 import api from '../services/api';
@@ -122,12 +123,7 @@ export default function EditOrderModal({ isOpen, onClose, order, onSave }) {
       const updated = [...prev.batchedDeliveries];
       updated[index] = { ...updated[index], [field]: value };
       
-      // Tự động tính lại tổng COD nếu đổi COD từng điểm
-      if (field === 'codAmount') {
-         const newTotalCod = updated.reduce((sum, d) => sum + (Number(d.codAmount) || 0), 0);
-         return { ...prev, batchedDeliveries: updated, codAmount: newTotalCod };
-      }
-      return { ...prev, batchedDeliveries: updated };
+      return { ...prev, batchedDeliveries: updated, ...batchTotals(updated) };
     });
   };
 
@@ -423,6 +419,10 @@ export default function EditOrderModal({ isOpen, onClose, order, onSave }) {
                            <CurrencyInput name={`fee_${index}`} value={delivery.fee} onChange={e => handleBatchedChange(index, 'fee', Number(e.target.value))} min="0" className="w-full rounded-lg border border-slate-200 p-2 text-xs font-bold text-green-600 bg-slate-50 focus:border-purple-400 focus:outline-none" />
                         </div>
                         <div>
+                           <label className="block text-[10px] font-semibold text-slate-500 mb-1">Phụ thu điểm giao</label>
+                           <CurrencyInput name={`extra_${index}`} value={delivery.extraSurcharge || 0} onChange={e => handleBatchedChange(index, 'extraSurcharge', Number(e.target.value))} min="0" className="w-full rounded-lg border border-slate-200 p-2 text-xs font-bold bg-slate-50" />
+                        </div>
+                        <div>
                            <label className="block text-[10px] font-semibold text-slate-500 mb-1">Người trả ship</label>
                            <select value={delivery.feePaidBy || 'RECEIVER'} onChange={e => handleBatchedChange(index, 'feePaidBy', e.target.value)} className="w-full rounded-lg border border-slate-200 p-2 text-xs font-bold text-sky-600 bg-slate-50 focus:border-purple-400 focus:outline-none">
                               <option value="RECEIVER">Khách nhận trả</option>
@@ -475,7 +475,7 @@ export default function EditOrderModal({ isOpen, onClose, order, onSave }) {
                  {order.serviceType === 'DAT_XE' ? 'Cước xe' : 'Phí giao hàng (Ship)'}
               </label>
               <div className="flex gap-2">
-                 <CurrencyInput name="deliveryFee" value={formData.deliveryFee} onChange={handleChange} min="0" className="w-full rounded-lg border border-slate-300 p-2 text-sm bg-slate-50 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100" />
+                 <CurrencyInput name="deliveryFee" readOnly={order.serviceType === 'DON_GHEP'} value={formData.deliveryFee} onChange={handleChange} min="0" className="w-full rounded-lg border border-slate-300 p-2 text-sm bg-slate-50 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100" />
                  {order.serviceType !== 'DAT_XE' && order.serviceType !== 'DIEU_PHOI' && order.serviceType !== 'DON_GHEP' && (
                    <select name="feePaidBy" value={formData.feePaidBy} onChange={handleChange} className="rounded-lg border border-slate-300 p-2 text-sm bg-slate-50 font-bold focus:border-blue-500 focus:outline-none">
                      <option value="RECEIVER">Khách trả</option>
@@ -493,6 +493,14 @@ export default function EditOrderModal({ isOpen, onClose, order, onSave }) {
             </div>
           </div>
 
+          {order.serviceType === 'DON_GHEP' && <p className="text-xs text-slate-500">Tổng COD, phí ship và phụ thu được cộng từ từng điểm giao. Sửa phí và người trả ship tại điểm tương ứng.</p>}
+          {!['DAT_XE', 'DIEU_PHOI'].includes(order.serviceType) && (() => {
+            const settlement = orderSettlement({ ...order, ...formData, packageDetails: { bulkyFee: formData.bulkyFee }, rideDetails: { surcharge: formData.surcharge } });
+            return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm space-y-2" aria-label="Đối soát tiền đơn">
+              <p>{settlement.shopAmount < 0 ? 'Tài xế thu từ shop' : 'Tài xế ứng cho shop'}: <strong>{Math.abs(settlement.shopAmount).toLocaleString('vi-VN')}đ</strong></p>
+              <p>Tổng thu của khách: <strong>{settlement.customerAmount.toLocaleString('vi-VN')}đ</strong></p>
+            </div>;
+          })()}
           {/* Dòng Bonus riêng biệt */}
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -522,7 +530,7 @@ export default function EditOrderModal({ isOpen, onClose, order, onSave }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-blue-500 mb-1">Phụ thu thêm (Tùy chọn)</label>
-              <CurrencyInput name="extraSurcharge" value={formData.extraSurcharge} onChange={handleChange} min="0" className="w-full rounded-lg border border-slate-300 p-2 text-sm bg-slate-50 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100" />
+              <CurrencyInput name="extraSurcharge" readOnly={order.serviceType === 'DON_GHEP'} value={formData.extraSurcharge} onChange={handleChange} min="0" className="w-full rounded-lg border border-slate-300 p-2 text-sm bg-slate-50 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100" />
             </div>
           </div>
 
