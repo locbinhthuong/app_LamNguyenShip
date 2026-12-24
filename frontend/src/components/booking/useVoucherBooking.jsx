@@ -10,15 +10,16 @@ export default function useVoucherBooking() {
   setBusy(true);setError('');
   try {
    const orders=payload.isMultiple?payload.orders:[payload];
+   if(orders.length>1)throw new Error('ONE_USE_MULTIPLE');
    const quotes=await Promise.all(orders.map(async order=>(await api.post('/vouchers/quote',{code,order})).data.data));
    setPending({payload,quotes,submit,code:code.trim().toUpperCase()});
    setTimeout(()=>document.querySelector('.voucher-entry')?.scrollIntoView({block:'center',behavior:'smooth'}),0);
-  }catch(e){setError(e.response?.data?.message||'Không kiểm tra được mã. Vui lòng thử lại.');setTimeout(()=>document.querySelector('.voucher-entry')?.scrollIntoView({block:'center',behavior:'smooth'}),0)}
+  }catch(e){setError(e.message==='ONE_USE_MULTIPLE'?'Mỗi mã chỉ dùng cho một đơn. Vui lòng đặt riêng đơn dùng voucher hoặc bỏ mã để tạo nhiều đơn.':e.response?.data?.message||'Không kiểm tra được mã. Vui lòng thử lại.');setTimeout(()=>document.querySelector('.voucher-entry')?.scrollIntoView({block:'center',behavior:'smooth'}),0)}
   finally{setBusy(false)}
  };
  const confirm=async()=>{
   if(busy||!pending)return;setBusy(true);
-  try{const p=pending.payload;await pending.submit(p.isMultiple?{...p,orders:p.orders.map(o=>({...o,voucherCode:pending.code}))}:{...p,voucherCode:pending.code});setPending(null)}catch(e){setError(e.response?.data?.message||'Không đặt được đơn. Vui lòng thử lại.')}finally{setBusy(false)}
+  try{const p=pending.payload;await pending.submit(p.isMultiple?{...p,orders:p.orders.map(o=>({...o,voucherCode:pending.code}))}:{...p,voucherCode:pending.code});setPending(null);window.dispatchEvent(new Event('vouchers_changed'))}catch(e){setError(e.response?.data?.message||'Không đặt được đơn. Vui lòng thử lại.')}finally{setBusy(false)}
  };
  const element=<section className="voucher-entry rounded-xl border border-orange-200 bg-orange-50 p-3 mb-4 text-sm">
   <label className="font-semibold block" htmlFor="shipping-voucher">Mã giảm phí ship</label>

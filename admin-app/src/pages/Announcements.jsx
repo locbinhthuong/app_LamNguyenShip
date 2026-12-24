@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, uploadMedia, getFullImageUrl } from '../services/api';
 
+import VoucherSettings from '../components/VoucherSettings';
+import PromoVoucherPicker from '../components/PromoVoucherPicker';
+
 export default function Announcements() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -9,7 +12,7 @@ export default function Announcements() {
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentId, setCurrentId] = useState(null);
-  const [form, setForm] = useState({ type: 'NEWS', title: '', content: '', imageUrl: '', videoUrl: '', isActive: true });
+  const [form, setForm] = useState({ type: 'NEWS', title: '', content: '', imageUrl: '', videoUrl: '', isActive: true, voucherCodes: [] });
   
   const [isUploading, setIsUploading] = useState(false);
   const [mediaFile, setMediaFile] = useState(null);
@@ -34,7 +37,7 @@ export default function Announcements() {
   useEffect(() => { loadData(); }, []);
 
   const openAddModal = () => {
-    setForm({ type: 'NEWS', title: '', content: '', imageUrl: '', videoUrl: '', isActive: true });
+    setForm({ type: 'NEWS', title: '', content: '', imageUrl: '', videoUrl: '', isActive: true, voucherCodes: [] });
     setMediaFile(null);
     setMediaPreviewUrl(null);
     setMultipleFiles([]);
@@ -51,6 +54,7 @@ export default function Announcements() {
       content: item.content, 
       imageUrl: item.imageUrl || '', 
       videoUrl: item.videoUrl || '', 
+      voucherCodes: item.voucherCodes || [],
       isActive: item.isActive 
     });
     setMediaFile(null);
@@ -205,6 +209,7 @@ export default function Announcements() {
         </button>
       </div>
 
+      <details className="mb-6 bg-white border rounded-xl p-4"><summary className="font-bold cursor-pointer">Tạo và quản lý mã giảm phí ship</summary><p className="text-sm py-3">Tạo mã tại đây, sau đó chọn Đăng tin mới → Khuyến mãi để gắn nhiều mã vào bài đăng.</p><VoucherSettings /></details>
       {loading ? (
         <div className="flex justify-center h-40 items-center">
           <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
@@ -387,6 +392,7 @@ export default function Announcements() {
                   </div>
                </div>
 
+               {form.type === 'PROMO' && <PromoVoucherPicker value={form.voucherCodes || []} onChange={voucherCodes=>setForm({...form,voucherCodes})} />}
                {/* Tiêu đề & Nội dung */}
                {form.type === 'PAYMENT_QR' ? (
                  <>

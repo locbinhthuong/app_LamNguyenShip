@@ -841,8 +841,7 @@ const orderController = {
         ipAddress: req.ip
       });
 
-      await require('../utils/vouchers').attachVoucher(order, req.body.voucherCode, req.customer);
-      await order.save();
+      await require('../utils/voucherUsage').saveWithVoucher(order, req.body.voucherCode, req.customer);
 
       if (req.io) {
         const payload = typeof order.toObject === 'function' ? order.toObject({ virtuals: true }) : order;

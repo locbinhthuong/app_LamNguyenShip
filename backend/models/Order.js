@@ -391,12 +391,15 @@ orderSchema.virtual('orderCode').get(function() {
 });
 
 orderSchema.add({
+ voucherUseKey: {type:String,immutable:true,select:false},
  voucher: { code: String, title: String, kind: String, value: Number, maxDiscount: Number, minShipping: Number, discount: Number, sponsor: String },
  voucherCreditSettled: {type:Boolean,default:false},
  loyaltySettled: {type:Boolean,default:false},
  loyaltyPending: {type:Boolean,select:false}
 });
 orderSchema.index({status:1,loyaltySettled:1});
+orderSchema.index({voucherUseKey:1},{unique:true,partialFilterExpression:{voucherUseKey:{$type:'string'}},name:'voucher_one_use'});
+orderSchema.index({customerId:1,'voucher.code':1});
 orderSchema.index({loyaltyPending:1});
 orderSchema.index({status:1,voucherCreditSettled:1});
 orderSchema.pre('validate', function() {

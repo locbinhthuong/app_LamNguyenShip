@@ -84,8 +84,7 @@ body.customer-ui {
 .customer-ui .delivery-addresses { inset: auto; width: 100%; }
 .customer-ui .parcel-selector input[type="radio"] { accent-color: #ad282a; }
 
-.customer-identity-row{display:flex;align-items:center;gap:10px;min-height:54px;margin-bottom:8px}
-.customer-brand-logo{width:76px;height:44px;object-fit:contain;flex-shrink:0}
+.customer-identity-row{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:8px}
 .customer-identity-account{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .customer-identity-account img,.customer-identity-account>span{width:34px;height:34px;object-fit:cover;border-radius:50%;flex-shrink:0;background:oklch(0.94 0.04 80);display:grid;place-items:center}
 .customer-identity-account strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}

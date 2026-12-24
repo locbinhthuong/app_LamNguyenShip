@@ -192,8 +192,7 @@ exports.createFoodOrder = async (req, res) => {
       status: 'WAITING_SHOP'
     });
 
-    await require('../utils/vouchers').attachVoucher(newOrder, req.body.voucherCode, await User.findById(customerId));
-    await newOrder.save();
+    await require('../utils/voucherUsage').saveWithVoucher(newOrder, req.body.voucherCode, await User.findById(customerId));
     
     // Customer/shop pushes are delivered by the durable notification worker.
     // Gửi sự kiện qua socket cho Cửa hàng và Admin

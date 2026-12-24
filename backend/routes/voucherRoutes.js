@@ -5,10 +5,19 @@ const {validateVoucher,attachVoucher,authoritativeVoucherPrice}=require('../util
 const run=fn=>async(req,res)=>{try{await fn(req,res)}catch(e){res.status(e.code===11000?409:e.status||400).json({success:false,message:e.code===11000?'Mã ưu đãi đã tồn tại.':e.message})}};
 router.get('/admin',verifyToken,onlyAdmin,run(async(req,res)=>res.json({success:true,data:await Voucher.find().sort({createdAt:-1}).limit(500)})));
 router.post('/admin',verifyToken,onlyAdmin,run(async(req,res)=>res.status(201).json({success:true,data:await Voucher.create(validateVoucher(req.body))})));
-router.put('/admin/:id',verifyToken,onlyAdmin,run(async(req,res)=>{const data=await Voucher.findByIdAndUpdate(req.params.id,{$set:validateVoucher(req.body)},{new:true,runValidators:true});res.status(data?200:404).json({success:!!data,data,message:data?'Đã lưu':'Không tìm thấy mã'})}));
+router.post('/admin/bulk',verifyToken,onlyAdmin,run(async(req,res)=>{
+ if(!Array.isArray(req.body.codes)||!req.body.codes.length||req.body.codes.length>50)throw new Error('Nhập từ 1 đến 50 mã mỗi lần.');
+ const specs=req.body.codes.map(code=>validateVoucher({...req.body,code}));
+ if(new Set(specs.map(s=>s.code)).size!==specs.length)throw new Error('Danh sách có mã trùng lặp.');
+ const created=[],skipped=[],failed=[];
+ for(const spec of specs){try{created.push(await Voucher.create(spec))}catch(e){if(e.code===11000)skipped.push(spec.code);else failed.push(spec.code)}}
+ res.json({success:true,data:{created,skipped,failed}});
+}));
+router.put('/admin/:id',verifyToken,onlyAdmin,run(async(req,res)=>{const payload=validateVoucher(req.body);const old=await Voucher.findById(req.params.id);if(old&&old.code!==payload.code)throw new Error('Không đổi mã đã tạo. Hãy tạo mã mới để giữ đúng lịch sử sử dụng.');const data=await Voucher.findByIdAndUpdate(req.params.id,{$set:payload},{new:true,runValidators:true});res.status(data?200:404).json({success:!!data,data,message:data?'Đã lưu':'Không tìm thấy mã'})}));
 router.get('/mine',verifyToken,onlyCustomer,run(async(req,res)=>{
  const {memberTier}=await import('../../shared/membership.mjs');const points=req.customer.membershipPoints||0,tier=memberTier(points);
- res.json({success:true,data:{points,tier,vouchers:await Voucher.find({active:true,tiers:tier,startsAt:{$lte:new Date()},endsAt:{$gt:new Date()}}).sort({endsAt:1}).limit(100)}});
+ const used=await require('../utils/voucherUsage').unavailableCodes(req.customer._id);
+ res.json({success:true,data:{points,tier,vouchers:await Voucher.find({code:{$nin:used},active:true,tiers:tier,startsAt:{$lte:new Date()},endsAt:{$gt:new Date()}}).sort({endsAt:1})}});
 }));
 router.post('/quote',verifyToken,onlyCustomer,run(async(req,res)=>{
  let payload={...req.body.order};

@@ -1,0 +1,15 @@
+.membership-benefits { margin:16px; padding:16px; border:1px solid var(--tier-border); border-radius:16px; background:var(--tier-bg); color:#342b28; font-size:14px; }
+.membership-benefits[data-tier="BRONZE"] { --tier-bg:linear-gradient(130deg,#fff6ec,#f4dfcc); --tier-border:#b77949; --tier-ink:#7c411c; --tier-chip:#ffe7cd; }
+.membership-benefits[data-tier="SILVER"] { --tier-bg:linear-gradient(130deg,#fafcff,#dfe7ef); --tier-border:#8899ad; --tier-ink:#34485e; --tier-chip:#e6eef7; }
+.membership-benefits[data-tier="GOLD"] { --tier-bg:linear-gradient(130deg,#fffcee,#ffe8a3); --tier-border:#b58a20; --tier-ink:#735000; --tier-chip:#fff1bd; }
+.membership-benefits[data-tier="VIP"] { --tier-bg:linear-gradient(130deg,#fcf5ff,#e8d6fa); --tier-border:#9862ba; --tier-ink:#652888; --tier-chip:#f3e5ff; }
+.membership-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-weight:700; }
+.membership-tier { display:inline-flex; padding:5px 10px; border:1px solid var(--tier-border); border-radius:999px; background:var(--tier-chip); color:var(--tier-ink); }
+.membership-points { font-size:22px; color:var(--tier-ink); font-weight:800; }
+.membership-thresholds { font-size:12px; line-height:1.6; margin:8px 0 14px; color:#514b49; }
+.voucher-cards { display:grid; gap:10px; margin-top:10px; }
+.voucher-offer { border:1px dashed #ce976a; border-radius:12px; padding:12px; background:#fffcf6; color:#46382f; font-size:13px; line-height:1.55; }
+.voucher-offer-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.voucher-offer-heading strong { overflow-wrap:anywhere; min-width:0; }
+.voucher-offer-heading button { border:1px solid #d5ab87; padding:8px 10px; border-radius:8px; color:#823e17; background:#fff0dc; font-weight:700; min-height:40px; }
+.voucher-offer-terms { color:#62544b; font-size:12px; margin-top:5px; }

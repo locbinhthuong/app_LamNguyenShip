@@ -3,13 +3,16 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Bell, PackageCheck, Gift, ChevronRight, Megaphone } from 'lucide-react';
 import { getOrderNotifications, getMyOrders, getFullImageUrl, api } from '../../services/api';
 import useAnnouncements from '../../hooks/useAnnouncements';
+import useMyVouchers from '../../hooks/useMyVouchers';
+import VoucherCards from '../../components/VoucherCards';
+import '../../components/membership-benefits.css';
 
 const date = value => new Date(value).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 const merge = (previous, incoming) => [...new Map([...previous, ...incoming].map(item => [item._id, item])).values()]
   .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b._id.localeCompare(a._id));
 const statusText = { WAITING_SHOP: 'Chờ cửa hàng xác nhận', DRAFT: 'Chờ báo giá', PENDING: 'Đang tìm tài xế', ACCEPTED: 'Tài xế đã nhận đơn', PICKED_UP: 'Tài xế đã lấy hàng', DELIVERING: 'Đang giao hàng', COMPLETED: 'Đã hoàn thành', CANCELLED: 'Đã hủy' };
 
-function Bulletin({ item }) {
+function Bulletin({ item, vouchers = [] }) {
   const content = item.content || '';
   return <article className="bulletin-card" data-announcement-id={item._id}>
     {item.imageUrl && !item.videoUrl && <img src={getFullImageUrl(item.imageUrl)} alt={item.title || 'Bảng tin AloShipp'} loading="lazy" />}
@@ -18,6 +21,7 @@ function Bulletin({ item }) {
       <span className="bulletin-kind">{item.type === 'PROMO' ? 'KHUYẾN MÃI' : item.type === 'NEWS' ? 'TIN TỨC' : 'TỪ ALOSHIPP'}</span>
       <h3>{item.title}</h3>
       {content.length > 240 ? <><p>{content.slice(0, 240)}…</p><details><summary>Đọc đầy đủ</summary><p>{content}</p></details></> : <p>{content}</p>}
+      {item.type==='PROMO' && <VoucherCards vouchers={vouchers.filter(v=>(item.voucherCodes||[]).includes(v.code))} />}
       <time dateTime={item.createdAt}>{date(item.createdAt)}</time>
     </div>
   </article>;
@@ -25,6 +29,7 @@ function Bulletin({ item }) {
 
 export default function CustomerNotifications() {
   const navigate = useNavigate();
+  const {data:benefits,error:voucherError}=useMyVouchers();
   const [searchParams] = useSearchParams();
   const [events, setEvents] = useState([]);
   const [snapshots, setSnapshots] = useState([]);
@@ -113,7 +118,8 @@ export default function CustomerNotifications() {
         {announcementError && <p className="notification-error" role="status">{announcementError}</p>}
         {announcementsLoading && <p className="notification-empty">Đang tải bảng tin…</p>}
         {!announcementsLoading && !announcementError && !bulletins.length && <p className="notification-empty">Chưa có tin mới. AloShipp sẽ cập nhật ưu đãi tại đây.</p>}
-        {bulletins.map(item => <Bulletin key={item._id} item={item} />)}
+        {voucherError && bulletins.some(item=>item.voucherCodes?.length>0) && <p role="status" className="notification-error">{voucherError}</p>}
+        {bulletins.map(item => <Bulletin key={item._id} item={item} vouchers={benefits?.vouchers||[]} />)}
       </section>
       {notices.length > 0 && <section className="notification-section" aria-labelledby="system-heading"><div className="notification-section-header"><Megaphone size={22} /><h2 id="system-heading">Thông tin từ AloShipp</h2></div>{notices.map(item => <Bulletin key={item._id} item={item} />)}</section>}
     </div>

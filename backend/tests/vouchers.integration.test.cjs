@@ -11,6 +11,8 @@ test('voucher pricing, unchanged principal and driver subsidy recovery',{timeout
  const user=await User.create({name:'Customer',phone:'0900000101',password:'fixture',role:'CUSTOMER'}),driver=await Driver.create({name:'Driver',phone:'0900000102',password:'fixture'});
  const spec={code:'ship10',title:'Ship thử',kind:'FIXED',value:10000,maxDiscount:0,minShipping:0,services:['GIAO_HANG','DAT_XE','MUA_HO','DIEU_PHOI','DON_GHEP','ALOFOOD'],tiers:['BRONZE'],startsAt:new Date(Date.now()-1000),endsAt:new Date(Date.now()+86400000),active:true};
  await Voucher.create(validateVoucher(spec));
+ let voucherSequence=0;
+ const freshCode=async()=>{const code=`SHIPSINGLE${++voucherSequence}`;await Voucher.create(validateVoucher({...spec,code}));return code};
  await t.test('validation, expiry, eligibility and cap',async()=>{
   for(const invalid of [{...spec,kind:'BAD'},{...spec,value:-1},{...spec,kind:'PERCENT',value:101},{...spec,tiers:[]},{...spec,endsAt:spec.startsAt}])assert.throws(()=>validateVoucher(invalid));
   assert.equal(discountFor({kind:'PERCENT',value:50,maxDiscount:8000},30000),8000);assert.equal(discountFor({kind:'FIXED',value:50000},20000),20000);
@@ -22,7 +24,7 @@ test('voucher pricing, unchanged principal and driver subsidy recovery',{timeout
   assert.equal(payload.deliveryFee,20000);assert.equal(payload.codAmount,350000);assert.equal(payload.extraSurcharge,7000);
  });
  for(const feePaidBy of ['SENDER','RECEIVER'])await t.test(`${feePaidBy}: correct cash, gross income and exactly-once wallet credit`,async()=>{
-  const order=new Order({customerName:'Customer',customerPhone:user.phone,customerId:user._id,assignedTo:driver._id,status:'DELIVERING',serviceType:'GIAO_HANG',deliveryFee:30000,codAmount:350000,feePaidBy});await attachVoucher(order,'SHIP10',user);await order.save();
+  const order=new Order({customerName:'Customer',customerPhone:user.phone,customerId:user._id,assignedTo:driver._id,status:'DELIVERING',serviceType:'GIAO_HANG',deliveryFee:30000,codAmount:350000,feePaidBy});await attachVoucher(order,await freshCode(),user);await order.save();
   const cash=orderSettlement(order);assert.equal(cash.shippingFee,20000);assert.equal(cash.grossShippingFee,30000);assert.equal(cash.goodsAmount,350000);assert.equal(cash.customerAmount,feePaidBy==='SENDER'?350000:370000);assert.equal(cash.shopAmount,feePaidBy==='SENDER'?330000:350000);
   const before=(await Driver.findById(driver._id)).walletBalance||0;
   await Order.findOneAndUpdate({_id:order._id,status:'DELIVERING'},{$set:{status:'COMPLETED'}},{new:true});await Promise.all(Array.from({length:6},()=>settleVoucherCredit(order._id)));
@@ -31,15 +33,15 @@ test('voucher pricing, unchanged principal and driver subsidy recovery',{timeout
   await assert.rejects(Order.findByIdAndUpdate(order._id,{$set:{deliveryFee:5000}}),/không được sửa/);
  });
  await t.test('batch allocates one discount across stops and never discounts goods',async()=>{
-  const order=new Order({customerName:'Customer',customerPhone:user.phone,customerId:user._id,serviceType:'DON_GHEP',status:'PENDING',batchedDeliveries:[{fee:6000,codAmount:50000,feePaidBy:'SENDER'},{fee:14000,codAmount:70000,feePaidBy:'RECEIVER'}]});await attachVoucher(order,'SHIP10',user);await order.save();const cash=orderSettlement(order);assert.equal(cash.shippingDiscount,10000);assert.equal(cash.goodsAmount,120000);assert.equal(cash.stops[0].shippingDiscount,6000);assert.equal(cash.stops[1].shippingDiscount,4000);
+  const order=new Order({customerName:'Customer',customerPhone:user.phone,customerId:user._id,serviceType:'DON_GHEP',status:'PENDING',batchedDeliveries:[{fee:6000,codAmount:50000,feePaidBy:'SENDER'},{fee:14000,codAmount:70000,feePaidBy:'RECEIVER'}]});await attachVoucher(order,await freshCode(),user);await order.save();const cash=orderSettlement(order);assert.equal(cash.shippingDiscount,10000);assert.equal(cash.goodsAmount,120000);assert.equal(cash.stops[0].shippingDiscount,6000);assert.equal(cash.stops[1].shippingDiscount,4000);
   order.batchedDeliveries[1].fee=1000;await order.save();assert.equal(order.voucher.discount,7000);order.status='CANCELLED';await order.save();assert.equal(await Wallet.countDocuments({orderId:order._id}),0);
  });
  await t.test('all service types and admin-priced dispatch preserve principal',async()=>{
-  for(const serviceType of spec.services.filter(s=>s!=='DON_GHEP')){const o=new Order({customerName:'Test',customerPhone:user.phone,serviceType,deliveryFee:20000,codAmount:100000,alofoodDetails:{foodTotal:100000},financialDetails:{transactionAmount:5000000}});await attachVoucher(o,'SHIP10',user);await o.save();assert.equal(o.voucher.discount,10000);assert.equal(o.codAmount,100000);assert.equal(o.financialDetails.transactionAmount,5000000)}
-  const o=new Order({customerName:'Test',customerPhone:user.phone,serviceType:'DIEU_PHOI',deliveryFee:0});await attachVoucher(o,'SHIP10',user);await o.save();assert.equal(o.voucher.discount,0);o.deliveryFee=15000;await o.save();assert.equal(o.voucher.discount,10000);
+  for(const serviceType of spec.services.filter(s=>s!=='DON_GHEP')){const o=new Order({customerName:'Test',customerPhone:user.phone,serviceType,deliveryFee:20000,codAmount:100000,alofoodDetails:{foodTotal:100000},financialDetails:{transactionAmount:5000000}});await attachVoucher(o,await freshCode(),user);await o.save();assert.equal(o.voucher.discount,10000);assert.equal(o.codAmount,100000);assert.equal(o.financialDetails.transactionAmount,5000000)}
+  const o=new Order({customerName:'Test',customerPhone:user.phone,serviceType:'DIEU_PHOI',deliveryFee:0});await attachVoucher(o,await freshCode(),user);await o.save();assert.equal(o.voucher.discount,0);o.deliveryFee=15000;await o.save();assert.equal(o.voucher.discount,10000);
  });
  await t.test('ledger failure after atomic credit recovers without double payment',async()=>{
-  const o=new Order({customerName:'Test',customerPhone:user.phone,assignedTo:driver._id,status:'DELIVERING',serviceType:'GIAO_HANG',deliveryFee:20000});await attachVoucher(o,'SHIP10',user);await o.save();const before=(await Driver.findById(driver._id)).walletBalance;const original=Wallet.updateOne;Wallet.updateOne=()=>Promise.reject(new Error('temporary ledger outage'));
+  const o=new Order({customerName:'Test',customerPhone:user.phone,assignedTo:driver._id,status:'DELIVERING',serviceType:'GIAO_HANG',deliveryFee:20000});await attachVoucher(o,await freshCode(),user);await o.save();const before=(await Driver.findById(driver._id)).walletBalance;const original=Wallet.updateOne;Wallet.updateOne=()=>Promise.reject(new Error('temporary ledger outage'));
   try{await Order.findByIdAndUpdate(o._id,{$set:{status:'COMPLETED'}},{new:true})}finally{Wallet.updateOne=original}
   await settleVoucherCredit(o._id);assert.equal((await Driver.findById(driver._id)).walletBalance,before+10000);assert.equal(await Wallet.countDocuments({orderId:o._id}),1);
  });

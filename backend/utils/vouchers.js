@@ -24,6 +24,8 @@ async function attachVoucher(order,code,user){
  if(typeof code!=='string'||code.length>40)throw invalid('Mã ưu đãi không hợp lệ.');
  const terms=await Voucher.findOne({code:code.trim().toUpperCase(),active:true}).lean();
  if(!terms||terms.startsAt>new Date()||terms.endsAt<=new Date())throw invalid('Mã ưu đãi không tồn tại, chưa đến hạn hoặc đã hết hạn.');
+ if(!user?._id)throw invalid('Vui lòng đăng nhập để dùng mã.',401);
+ await require('./voucherUsage').assertAvailable(user._id,terms.code);
  const {memberTier}=await import('../../shared/membership.mjs');
  if(!terms.services.includes(order.serviceType)||!terms.tiers.includes(memberTier(user.membershipPoints||0)))throw invalid('Mã chưa áp dụng cho dịch vụ hoặc hạng thành viên của bạn.');
  const {orderSettlement}=await import('../../shared/orderSettlement.mjs');
