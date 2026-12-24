@@ -207,8 +207,8 @@ fs.mkdirSync(output, { recursive: true });
   const rainBox = await page.getByRole('button', { name: 'Báo mưa', exact: true }).boundingBox();
   assert.ok(rainBox.y > scheduleBox.y && Math.abs(rainBox.x - scheduleBox.x) < 1);
   await page.getByRole('button', { name: 'Báo mưa', exact: true }).click();
-  await page.getByRole('button', { name: 'Báo mưa ngay', exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  await page.getByRole('heading', { name: 'Chụp ảnh báo mưa', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Đóng chụp ảnh', exact: true }).click();
 
   // Regression: clicking Map used to throw `orderCooldowns is not defined` and unmount #root.
   availableOverride = [];

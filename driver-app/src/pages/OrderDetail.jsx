@@ -428,7 +428,7 @@ export default function OrderDetail() {
       return (
         <button 
           onClick={() => {
-            if (driver?.isPriority5s) {
+            if (driver?.isPriority5s === true) {
               handleAction('accept');
             } else {
               setConfirmAccept(true);

@@ -60,9 +60,9 @@
 		<string>remote-notification</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>AloShipp Driver cần quyền truy cập Camera để chụp ảnh đại diện và ảnh xác nhận giao hàng trước khi hoàn thành đơn.</string>
+	<string>AloShipp Driver cần quyền truy cập Camera để chụp ảnh đại diện, ảnh xác nhận giao hàng và ảnh báo mưa khi đang chạy đơn.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>AloShipp Driver chỉ lưu ảnh vào thư viện khi bạn yêu cầu; ảnh xác nhận giao hàng không được tự lưu vào thư viện.</string>
+	<string>AloShipp Driver chỉ lưu ảnh vào thư viện khi bạn yêu cầu; ảnh xác nhận giao hàng và báo mưa không được tự lưu vào thư viện.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>AloShipp Driver cần quyền truy cập Thư viện ảnh để bạn có thể chọn ảnh đại diện cho hồ sơ của mình.</string>
 </dict>

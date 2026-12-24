@@ -6,7 +6,8 @@ import { acceptOrder, rejectNearestAssignment } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function NearestOrderPopup() {
-  const { loadProfile } = useAuth();
+  const { driver, loadProfile } = useAuth();
+  const [confirmOrderId, setConfirmOrderId] = useState(null);
   const [order, setOrder] = useState(null);
   const [timeLeft, setTimeLeft] = useState(30);
   const [initialTime, setInitialTime] = useState(30);
@@ -17,6 +18,7 @@ export default function NearestOrderPopup() {
     const handleAssignment = (e) => {
       const newOrder = e.detail;
       if (newOrder) {
+        setConfirmOrderId(null);
         setOrder(newOrder);
         const timeout = newOrder.timeoutDuration || 30;
         setTimeLeft(timeout);
@@ -58,7 +60,12 @@ export default function NearestOrderPopup() {
   }, [timeLeft, order]);
 
   const handleAccept = async () => {
-    if (loading) return;
+    if (loading || !order || timeLeft <= 0) return;
+    if (driver?.isPriority5s !== true && confirmOrderId !== (order._id || order.id)) {
+      setConfirmOrderId(order._id || order.id);
+      return;
+    }
+    setConfirmOrderId(null);
     setLoading(true);
     try {
       const res = await acceptOrder(order._id || order.id);
@@ -190,20 +197,21 @@ export default function NearestOrderPopup() {
           </div>
         </div>
 
+        {confirmOrderId === (order._id || order.id) && <p role="status" className="px-4 pt-3 text-sm font-semibold text-surface-700">Bạn có chắc chắn muốn nhận đơn này không?</p>}
         <div className="p-4 bg-surface-50 flex gap-3">
           <button
-            onClick={() => handleReject(false)}
+            onClick={() => confirmOrderId ? setConfirmOrderId(null) : handleReject(false)}
             disabled={loading}
             className="flex-1 py-3 px-4 bg-white border-2 border-surface-200 text-surface-600 font-bold rounded-xl active:scale-95 transition-transform"
           >
-            ❌ BỎ QUA
+            {confirmOrderId ? 'Hủy' : '❌ BỎ QUA'}
           </button>
           <button
             onClick={handleAccept}
             disabled={loading}
             className="flex-[2] py-3 px-4 bg-brand-600 text-white font-bold rounded-xl shadow-sm active:scale-95 transition-transform flex items-center justify-center"
           >
-            {loading ? 'ĐANG NHẬN ĐƠN...' : '✅ NHẬN ĐƠN NGAY'}
+            {loading ? 'ĐANG NHẬN ĐƠN...' : confirmOrderId ? 'Xác nhận nhận đơn' : '✅ NHẬN ĐƠN NGAY'}
           </button>
         </div>
       </div>

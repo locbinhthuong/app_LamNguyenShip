@@ -284,6 +284,7 @@ connectDB()
       `);
       
       require('./utils/deliveryProofCleanup').startDeliveryProofCleanup();
+      require('./utils/rainProofCleanup').startRainProofCleanup();
 
       // Start the reconciliation cron job
       const { reconcilePayOS } = require('./scripts/reconcile_payos');

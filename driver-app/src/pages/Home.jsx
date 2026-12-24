@@ -394,6 +394,8 @@ export default function Home() {
   const navigate = useNavigate();
   const [availableOrders, setAvailableOrders] = useState([]);
   const [myActiveOrders, setMyActiveOrders] = useState([]);
+  const [orderErrors, setOrderErrors] = useState({});
+  const loadSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
   const [filter, setFilter] = useState('available');
@@ -523,6 +525,7 @@ export default function Home() {
   const [rainConfig, setRainConfig] = useState({ isEnabled: false, amount: 5000 });
   const [reportingRain, setReportingRain] = useState(false);
   const [showRainConfirm, setShowRainConfirm] = useState(false);
+  const rainRequestId = useRef(null);
   const [rainReportedRecently, setRainReportedRecently] = useState(false);
 
   // GPS Tracking via Context
@@ -539,28 +542,28 @@ export default function Home() {
   const loadData = useCallback(async (isBackground = false) => {
     try {
       if (!isBackground) setLoading(true);
-      const [available, myAllRes] = await Promise.all([
-        getAvailableOrders(),
-        getMyOrders({ limit: 40 })
+      const sequence = ++loadSequence.current;
+      const current = () => sequence === loadSequence.current;
+      const errors = {};
+      await Promise.allSettled([
+        getAvailableOrders().then(available => {
+          if (available.success === false) throw new Error();
+          if (current()) setAvailableOrders(Array.isArray(available.data) ? available.data : []);
+        }).catch(() => { errors.available = 'Không tải được đơn chờ nhận.'; }),
+        getMyOrders({ limit: 'all' }).then(myAllRes => {
+          if (myAllRes.success === false) throw new Error();
+          if (!current()) return;
+          const allMyOrders = Array.isArray(myAllRes.data) ? myAllRes.data : [];
+          const statusWeight = { DELIVERING: 3, PICKED_UP: 2, ACCEPTED: 1 };
+          setMyActiveOrders(allMyOrders.filter(o => statusWeight[o.status]).sort((a, b) =>
+            statusWeight[b.status] - statusWeight[a.status] || new Date(b.updatedAt) - new Date(a.updatedAt)));
+          setHistoryOrders(allMyOrders.filter(o => ['COMPLETED', 'CANCELLED'].includes(o.status))
+            .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 15));
+        }).catch(() => { errors.active = errors.history = 'Không tải được đơn đang giữ và lịch sử. Vui lòng thử lại.'; })
+          .finally(() => { if (current()) { setOrderErrors(previous => ({ ...previous, active: errors.active, history: errors.history })); setLoading(false); } })
       ]);
-      setAvailableOrders(Array.isArray(available.data) ? available.data : []);
-      
-      const allMyOrders = Array.isArray(myAllRes.data) ? myAllRes.data : [];
-      let activeArr = allMyOrders.filter(o => ['ACCEPTED', 'PICKED_UP', 'DELIVERING'].includes(o.status));
-      
-      const statusWeight = { 'DELIVERING': 3, 'PICKED_UP': 2, 'ACCEPTED': 1 };
-      
-      activeArr.sort((a, b) => {
-         const w1 = statusWeight[a.status] || 0;
-         const w2 = statusWeight[b.status] || 0;
-         if (w1 !== w2) return w2 - w1;
-         return new Date(b.updatedAt) - new Date(a.updatedAt);
-      });
-      setMyActiveOrders(activeArr);
-      
-      const historyArr = allMyOrders.filter(o => ['COMPLETED', 'CANCELLED'].includes(o.status)).sort((a,b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 15);
-      setHistoryOrders(historyArr);
-
+      if (!current()) return;
+      setOrderErrors(errors);
       // Nạp Doanh thu nóng trong ngày & cấu hình phụ phí mưa chạy ngầm (không chặn hiển thị đơn)
       getDriverRevenue().then(revenueRes => {
         if (revenueRes?.success && revenueRes.data) {
@@ -733,6 +736,8 @@ export default function Home() {
 
     window.addEventListener('driver_new_order', handleNewOrder);
     window.addEventListener('driver_nearest_order_assignment', handleNewOrder);
+    window.addEventListener('driver_refresh_orders_data', loadBackground);
+    window.addEventListener('online', loadBackground);
     window.addEventListener('driver_force_assigned', loadBackground); // Lắng nghe sự kiện Gán Đơn
     window.addEventListener('driver_order_accepted', handleOrderAccepted);
     window.addEventListener('driver_order_cancelled', handleOrderLost);
@@ -763,6 +768,8 @@ export default function Home() {
       window.removeEventListener('focus_available_orders', handleFocusAvailable);
       window.removeEventListener('driver_new_order', handleNewOrder);
       window.removeEventListener('driver_nearest_order_assignment', handleNewOrder);
+      window.removeEventListener('driver_refresh_orders_data', loadBackground);
+      window.removeEventListener('online', loadBackground);
       window.removeEventListener('driver_force_assigned', loadBackground);
       window.removeEventListener('driver_order_accepted', handleOrderAccepted);
       window.removeEventListener('driver_order_cancelled', handleOrderLost);
@@ -778,27 +785,30 @@ export default function Home() {
 
   const handleReportRain = () => {
     if (reportingRain) return;
-    if (rainConfig.isEnabled) {
-      showNotification(`🌧️ Chế độ mưa hiện đang BẬT (+${(Number(rainConfig.amount) || 5000).toLocaleString('vi-VN')}đ/đơn)!`, 'info');
+    if (!myActiveOrders.length) {
+      showNotification('Bạn cần có đơn đang nhận hoặc đang giao để báo mưa.', 'info');
       return;
     }
     if (rainReportedRecently) {
       showNotification('Bạn vừa gửi báo mưa rồi! Vui lòng chờ Admin xác nhận.', 'info');
       return;
     }
+    rainRequestId.current = crypto.randomUUID();
     setShowRainConfirm(true);
   };
 
-  const confirmReportRain = async () => {
-    setShowRainConfirm(false);
+  const confirmReportRain = async photos => {
     setReportingRain(true);
     try {
-      const res = await reportRain();
+      const res = await reportRain(photos, rainRequestId.current);
+      if (res.success === false) throw new Error(res.message);
+      setShowRainConfirm(false);
       showNotification(res.message || 'Đã gửi báo mưa tới Admin thành công!');
       setRainReportedRecently(true);
       setTimeout(() => setRainReportedRecently(false), 3 * 60 * 1000);
     } catch (err) {
       showNotification(err.response?.data?.message || 'Không thể gửi báo mưa', 'error');
+      throw err;
     } finally {
       setReportingRain(false);
     }
@@ -818,6 +828,7 @@ export default function Home() {
         showNotification(res.message || 'Không thể nhận đơn', 'error');
         return;
       }
+      loadSequence.current++;
       const existing = availableOrders.find(o => o._id === orderId);
       const updatedOrder = res.data || (existing ? { ...existing, status: 'ACCEPTED', acceptedAt: new Date().toISOString() } : null);
       setAvailableOrders(prev => prev.filter(o => o._id !== orderId));
@@ -849,6 +860,7 @@ export default function Home() {
         return;
       }
 
+      loadSequence.current++;
       if (action === 'pickup') {
         setMyActiveOrders(prev => prev.map(o =>
           o._id === orderId
@@ -952,7 +964,7 @@ export default function Home() {
           <button className="driver-income" onClick={() => navigate('/earnings?tab=revenue')}><small>Thu nhập hôm nay <span>›</span></small><strong>{dailyStats.fee.toLocaleString('vi-VN')} đ</strong></button>
           <div className="driver-home-tools">
             <button onClick={() => setShowScheduleModal(true)}><ClipboardList size={14} />Lịch ca</button>
-            <button onClick={handleReportRain} disabled={!rainConfig.isEnabled && (reportingRain || rainReportedRecently)}><CloudRain size={14} />{rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 5000).toLocaleString('vi-VN')}đ` : reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : 'Báo mưa'}</button>
+            <button onClick={handleReportRain} disabled={!myActiveOrders.length || reportingRain || rainReportedRecently} title={!myActiveOrders.length ? 'Cần có đơn đang chạy để báo mưa' : 'Chụp ảnh báo mưa'}><CloudRain size={14} />{reportingRain ? 'Đang gửi…' : rainReportedRecently ? 'Đã báo mưa' : rainConfig.isEnabled ? `Đang mưa +${Number(rainConfig.amount || 5000).toLocaleString('vi-VN')}đ` : 'Báo mưa'}</button>
           </div>
         </div>
       </div>
@@ -962,6 +974,7 @@ export default function Home() {
         <button role="tab" aria-selected={filter === 'history'} onClick={() => switchToTab('history')}><ClipboardList size={15} />Lịch sử</button>
       </div>
 
+      {orderErrors[filter] && <div role="alert" className="driver-error">{orderErrors[filter]} <button onClick={() => loadData(true)}>Thử lại</button></div>}
       {/* Swipeable Content Container - Khóa trục dọc/ngang độc lập, không xung đột 2 thanh cuộn */}
       <div 
         ref={scrollRef}
@@ -995,7 +1008,7 @@ export default function Home() {
             <div className="flex justify-center py-12">
               <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
             </div>
-          ) : !driver?.isOnline ? (
+          ) : orderErrors.available && !availableOrders.length ? null : !driver?.isOnline ? (
             <div className="mx-auto max-w-lg sm:max-w-xl pb-6"><OfflineCard onToggle={toggleOnline} busy={isOnlineToggling} /></div>
           ) : viewMode === 'map' ? (
             /* VIEW BẢN ĐỒ VỪA VẶN HOÀN TOÀN KHUNG NHÌN, KHÔNG BỊ CUỘN TRANG */
@@ -1004,7 +1017,7 @@ export default function Home() {
                 orders={availableOrders}
                 driverCoords={currentCoords || (driver?.currentLocation?.lat ? { lat: Number(driver.currentLocation.lat), lng: Number(driver.currentLocation.lng) } : null)}
                 onAcceptOrder={(orderId) => {
-                  driver?.isPriority5s ? handleAccept(orderId) : setConfirmAcceptOrder(orderId);
+                  driver?.isPriority5s === true ? handleAccept(orderId) : setConfirmAcceptOrder(orderId);
                 }}
                 onRefresh={() => loadData(true)}
                 onClose={() => setViewMode('list')}
@@ -1044,7 +1057,7 @@ export default function Home() {
                       key={order._id} 
                       order={order} 
                       isFulltimeDriver={driver?.driverType !== 'PARTTIME'}
-                      onAccept={() => { (driver?.isPriority5s || driver?.driverType !== 'PARTTIME') ? handleAccept(order._id) : setConfirmAcceptOrder(order._id) }} 
+                      onAccept={() => { driver?.isPriority5s === true ? handleAccept(order._id) : setConfirmAcceptOrder(order._id) }}
                       loading={actionLoading === order._id || confirmAcceptOrder === order._id} 
                     />
                   ))}
@@ -1070,7 +1083,7 @@ export default function Home() {
               <div className="flex justify-center py-12">
                 <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
               </div>
-            ) : myActiveOrders.length > 0 ? (
+            ) : orderErrors.active && !myActiveOrders.length ? null : myActiveOrders.length > 0 ? (
               <>
                 <p className="text-surface-500 text-sm mb-3 font-medium">Đơn đang giao</p>
                 {myActiveOrders.map(order => (
@@ -1097,7 +1110,7 @@ export default function Home() {
               <div className="flex justify-center py-12">
                 <div className="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
               </div>
-            ) : historyOrders.length > 0 ? (
+            ) : orderErrors.history && !historyOrders.length ? null : historyOrders.length > 0 ? (
               <>
                 <p className="text-surface-500 text-sm mb-3 font-medium">Lịch sử đơn (Gần đây nhất)</p>
                 {historyOrders.map(order => <DriverOrderSummary key={order._id} order={order} from="/" />)}
@@ -1165,17 +1178,7 @@ export default function Home() {
         isDestructive={false}
       />
 
-      {/* Rain Report Confirm Modal */}
-      <ConfirmModal
-        isOpen={showRainConfirm}
-        title="Báo trời mưa tới Admin?"
-        message="Hệ thống sẽ gửi thông báo và chuông báo động tới Admin để xác nhận và kích hoạt phụ phí mưa (+5.000đ hoặc mức cấu hình) cộng trực tiếp vào tiền ship cho tất cả các đơn hàng."
-        confirmText="Báo mưa ngay"
-        cancelText="Đóng"
-        onConfirm={confirmReportRain}
-        onCancel={() => setShowRainConfirm(false)}
-        isDestructive={false}
-      />
+      {showRainConfirm && <DeliveryProofDialog purpose="rain" onClose={() => setShowRainConfirm(false)} onSubmit={confirmReportRain} />}
 
       {proofOrder && <DeliveryProofDialog orderCode={proofOrder.orderCode || proofOrder._id.slice(-8)} onClose={() => setProofOrder(null)} onSubmit={photos => handleAction(proofOrder._id, 'complete', photos)} />}
       {/* PROMINENT DISCLOSURE MODAL FOR GOOGLE PLAY */}

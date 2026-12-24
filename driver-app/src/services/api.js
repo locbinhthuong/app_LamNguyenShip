@@ -242,7 +242,11 @@ export const getActiveAnnouncements = async () => {
 
 export default api;
 export const getAppVersionConfig = async () => { const response = await api.get(`/api/config/APP_VERSION_CONFIG?t=${new Date().getTime()}`); return response.data; };
-export const reportRain = async () => { const response = await api.post('/api/drivers/report-rain'); return response.data; };
+export const reportRain = async (photos, requestId) => {
+  const body = new FormData();
+  photos.forEach((photo, index) => body.append('photos', photo, `rain-${index + 1}.jpg`));
+  return (await api.post('/api/drivers/rain-reports', body, { headers: { 'X-Request-Id': requestId }, timeout: 60000 })).data;
+};
 export const getRainConfig = async () => { const response = await api.get(`/api/config/RAIN_SURCHARGE_CONFIG?t=${new Date().getTime()}`); return response.data; };
 
 // ==================== LỊCH LÀM VIỆC TUẦN ====================

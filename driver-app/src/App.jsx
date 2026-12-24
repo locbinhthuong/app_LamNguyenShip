@@ -756,7 +756,7 @@ function AppContent() {
       };
       const pingInterval = setInterval(sendPing, 30000);
       sendPing(); // Gọi ngay lần đầu
-      socketRef.current.on('connect', sendPing);
+      socketRef.current.on('connect', () => { sendPing(); window.dispatchEvent(new CustomEvent('driver_refresh_orders_data')); });
 
       socketRef.current.on('force_logout', (data) => {
         setLogoutAlert(data.message || 'Tài khoản của bạn đã được đăng nhập ở thiết bị khác!');

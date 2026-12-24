@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "Cold start restores ACCEPTED",
+    "Cold start restores PICKED_UP",
+    "Cold start restores DELIVERING",
+    "My Orders opens active orders by default",
+    "/ keeps owned order when available API fails",
+    "/my-orders keeps owned order when available API fails",
+    "Slow available API does not delay displaying owned orders",
+    "Old-created active order remains visible beyond 40 recent orders",
+    "Owned API failure retains existing list, cold start shows error, retry restores it",
+    "Realtime refresh and assignment synchronize My Orders",
+    "Rain: permission retry, mandatory 1–2 fresh photos, retained on network failure, same retry ID",
+    "Rain evidence can be sent while the global rain surcharge is already enabled",
+    "Rain unavailable without active orders"
+  ]
+}

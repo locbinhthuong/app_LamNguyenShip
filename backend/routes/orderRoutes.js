@@ -27,6 +27,7 @@ router.post('/:id/deliver', verifyToken, onlyDriver, orderController.deliveringO
 
 // POST /api/orders/:id/complete - Hoàn thành
 router.post('/:id/complete', verifyToken, onlyDriver, deliveryProof.completeWithPhotos(orderController.completeOrder));
+router.get('/:id/rain-reports', verifyToken, driverOrAdmin, require('../controllers/rainReportController').listForOrder);
 router.get('/:id/delivery-photos', verifyToken, driverOrAdmin, deliveryProof.listPhotos);
 router.get('/:id/delivery-photos/:photoId', verifyToken, driverOrAdmin, deliveryProof.getPhoto);
 

@@ -1,3 +1,4 @@
+import RainEvidence from './RainEvidence';
 import { useState, useEffect } from 'react';
 import { getRainConfig, updateRainConfig } from '../services/configService';
 import { useToast } from '../context/ToastContext';
@@ -121,7 +122,7 @@ export default function RainConfirmModal() {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
+      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl max-h-[92dvh] overflow-y-auto animate-in zoom-in-95 duration-200 flex flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -170,6 +171,7 @@ export default function RainConfirmModal() {
             </div>
           )}
 
+          <RainEvidence reportId={reportData?.reportId} />
           {/* Trạng thái hiện tại */}
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
             <span className="text-slate-600 font-bold">Trạng thái phụ phí mưa:</span>

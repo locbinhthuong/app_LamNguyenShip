@@ -391,3 +391,8 @@ export const getAdminWeeklySchedules = async (weekKey = '') => {
 };
 
 export default api;
+
+export const getOrderRainReports = async id => (await api.get(`/api/orders/${id}/rain-reports`)).data.data;
+export const getRainReportsToday = async () => (await api.get('/api/drivers/rain-reports/today')).data.data;
+export const getRainReport = async id => (await api.get(`/api/drivers/rain-reports/${id}`)).data.data;
+export const getRainPhoto = async (id, photoId) => (await api.get(`/api/drivers/rain-reports/${id}/photos/${photoId}`, { responseType: 'blob' })).data;

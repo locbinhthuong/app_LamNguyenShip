@@ -5,7 +5,8 @@ import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { compressDeliveryPhoto } from '../utils/deliveryPhoto';
 
-export default function DeliveryProofDialog({ orderCode, onClose, onSubmit }) {
+export default function DeliveryProofDialog({ orderCode, onClose, onSubmit, purpose = 'delivery' }) {
+  const rain = purpose === 'rain';
   const [photos, setPhotos] = useState([]);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [capturing, setCapturing] = useState(false);
@@ -99,7 +100,7 @@ export default function DeliveryProofDialog({ orderCode, onClose, onSubmit }) {
     setError('');
     stopCamera();
     try { await onSubmit(photos.map(photo => photo.blob)); }
-    catch (failure) { if (mounted.current) setError(failure.response?.data?.message || 'Chưa hoàn thành được đơn. Ảnh vẫn còn ở đây, hãy kiểm tra mạng và thử lại.'); }
+    catch (failure) { if (mounted.current) setError(failure.response?.data?.message || 'Chưa gửi được ảnh. Ảnh vẫn còn ở đây, hãy kiểm tra mạng và thử lại.'); }
     finally { lock.current = false; if (mounted.current) setBusy(false); }
   };
 
@@ -115,15 +116,15 @@ export default function DeliveryProofDialog({ orderCode, onClose, onSubmit }) {
 
   return createPortal(<div className="driver-proof-backdrop driver-redesign">
     <section className="driver-proof-dialog" role="dialog" aria-modal="true" aria-labelledby="proof-title" tabIndex={-1} ref={dialog} onKeyDown={onKeyDown}>
-      <header><div><h2 id="proof-title">Ảnh xác nhận giao hàng</h2><small>Đơn #{orderCode}</small></div><button className="driver-icon-button" aria-label="Đóng chụp ảnh" disabled={busy || capturing} onClick={onClose}><X size={20} /></button></header>
+      <header><div><h2 id="proof-title">{rain ? 'Chụp ảnh báo mưa' : 'Ảnh xác nhận giao hàng'}</h2><small>{rain ? 'Gắn với các đơn bạn đang chạy' : `Đơn #${orderCode}`}</small></div><button className="driver-icon-button" aria-label="Đóng chụp ảnh" disabled={busy || capturing} onClick={onClose}><X size={20} /></button></header>
       <div className="driver-proof-body">
-        <p>Chụp rõ hàng đã giao. Cần ít nhất 1 ảnh, tối đa 2 ảnh để hoàn thành đơn.</p>
-        <div className="driver-proof-photos">{photos.map((photo, index) => <figure key={photo.url}><img src={photo.url} alt={`Ảnh giao hàng ${index + 1}`} /><button className="driver-secondary" disabled={busy || capturing} aria-label={`Xóa ảnh ${index + 1}`} onClick={() => { URL.revokeObjectURL(photo.url); urls.current.delete(photo.url); setPhotos(current => current.filter(item => item !== photo)); }}><Trash2 size={15} />Chụp lại</button></figure>)}</div>
-        {cameraOpen ? <div className="driver-proof-camera"><video ref={video} autoPlay playsInline muted aria-label="Camera chụp giao hàng" /><div><button className="driver-primary" onClick={capture} disabled={capturing}>Chụp ảnh</button><button className="driver-secondary" onClick={stopCamera} disabled={capturing}>Đóng camera</button></div></div> : <button className="driver-secondary w-full" onClick={openCamera} disabled={busy || capturing || photos.length >= 2}><CameraIcon size={18} />{capturing ? 'Đang mở camera…' : `Chụp ảnh (${photos.length}/2)`}</button>}
+        <p>{rain ? 'Chụp rõ tình trạng mưa tại nơi đang giao hàng. Cần 1–2 ảnh để gửi báo mưa cho admin.' : 'Chụp rõ hàng đã giao. Cần ít nhất 1 ảnh, tối đa 2 ảnh để hoàn thành đơn.'}</p>
+        <div className="driver-proof-photos">{photos.map((photo, index) => <figure key={photo.url}><img src={photo.url} alt={`${rain ? 'Ảnh báo mưa' : 'Ảnh giao hàng'} ${index + 1}`} /><button className="driver-secondary" disabled={busy || capturing} aria-label={`Xóa ảnh ${index + 1}`} onClick={() => { URL.revokeObjectURL(photo.url); urls.current.delete(photo.url); setPhotos(current => current.filter(item => item !== photo)); }}><Trash2 size={15} />Chụp lại</button></figure>)}</div>
+        {cameraOpen ? <div className="driver-proof-camera"><video ref={video} autoPlay playsInline muted aria-label={rain ? 'Camera chụp báo mưa' : 'Camera chụp giao hàng'} /><div><button className="driver-primary" onClick={capture} disabled={capturing}>Chụp ảnh</button><button className="driver-secondary" onClick={stopCamera} disabled={capturing}>Đóng camera</button></div></div> : <button className="driver-secondary w-full" onClick={openCamera} disabled={busy || capturing || photos.length >= 2}><CameraIcon size={18} />{capturing ? 'Đang mở camera…' : `Chụp ảnh (${photos.length}/2)`}</button>}
         {error && <p role="alert" className="driver-proof-error">{error}</p>}
-        <p className="driver-help">Ảnh được lưu cùng đơn để đối soát và tự xóa sau 3 ngày. Đơn chỉ hoàn thành khi ảnh gửi thành công.</p>
+        <p className="driver-help">{rain ? 'Ảnh lưu cùng các đơn đang chạy và tự xóa lúc sang ngày mới (00:00 giờ Việt Nam). Báo mưa không tự thay đổi phí đơn hàng.' : 'Ảnh được lưu cùng đơn để đối soát và tự xóa sau 3 ngày. Đơn chỉ hoàn thành khi ảnh gửi thành công.'}</p>
       </div>
-      <footer><button className="driver-primary w-full" disabled={!photos.length || busy || capturing || cameraOpen} onClick={submit}>{busy ? 'Đang gửi ảnh và hoàn thành…' : 'Gửi ảnh & hoàn thành đơn'}</button></footer>
+      <footer><button className="driver-primary w-full" disabled={!photos.length || busy || capturing || cameraOpen} onClick={submit}>{busy ? 'Đang gửi ảnh…' : rain ? 'Gửi ảnh & báo mưa' : 'Gửi ảnh & hoàn thành đơn'}</button></footer>
     </section>
   </div>, document.body);
 }

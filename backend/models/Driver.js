@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const driverSchema = new mongoose.Schema({
+  lastRainReportAt: Date,
   name: {
     type: String,
     required: [true, 'Tên tài xế là bắt buộc'],

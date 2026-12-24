@@ -2,13 +2,18 @@ const express = require('express');
 const { body } = require('express-validator');
 const router = express.Router();
 const driverController = require('../controllers/driverController');
+const rain = require('../controllers/rainReportController');
 const { verifyToken, onlyAdmin, onlyDriver } = require('../middleware/auth');
 
 // POST /api/drivers/report-rain - Tài xế bấm nút báo mưa
-router.post('/report-rain', verifyToken, onlyDriver, driverController.reportRain);
+router.post('/rain-reports', verifyToken, onlyDriver, rain.reportRain);
+router.post('/report-rain', verifyToken, onlyDriver, rain.reportRain);
 
 // Tất cả routes bên dưới đều cần admin
 router.use(verifyToken, onlyAdmin);
+router.get('/rain-reports/today', rain.listToday);
+router.get('/rain-reports/:reportId', rain.getReport);
+router.get('/rain-reports/:reportId/photos/:photoId', rain.getPhoto);
 
 // GET /api/drivers - Danh sách tài xế
 router.get('/', driverController.getAllDrivers);
