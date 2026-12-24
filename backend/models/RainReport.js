@@ -13,6 +13,15 @@ const schema = new mongoose.Schema({
   uploadedAt: { type: Date, required: true },
   expiresAt: { type: Date, required: true },
   deletedAt: Date,
+  approval: {
+    status: { type: String, enum: ['PROCESSING', 'APPROVED'] },
+    amount: Number,
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
+    approvedAt: Date,
+    completedAt: Date,
+    appliedOrders: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Order' }],
+    skippedOrders: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Order' }],
+  },
 }, { timestamps: true });
 schema.index({ driverId: 1, requestId: 1 }, { unique: true });
 schema.index({ orders: 1, uploadedAt: -1 });

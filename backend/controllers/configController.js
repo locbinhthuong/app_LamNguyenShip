@@ -62,6 +62,11 @@ exports.getConfig = async (req, res) => {
       }
     }
     
+    if (key === 'RAIN_SURCHARGE_CONFIG') {
+      const data = config.toObject();
+      data.value = { ...data.value, isEnabled: false, approvalMode: 'PER_REPORT', reportedBy: null };
+      return res.status(200).json({ success: true, data });
+    }
     res.status(200).json({ success: true, data: config });
   } catch (error) {
     console.error('Lỗi khi lấy cấu hình:', error);
@@ -79,9 +84,14 @@ exports.updateConfig = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Dữ liệu cấu hình không hợp lệ' });
     }
 
+    if (key === 'RAIN_SURCHARGE_CONFIG' && value.isEnabled) {
+      return res.status(400).json({ success: false, message: 'Phí mưa chỉ được duyệt riêng theo báo mưa của tài xế. Hãy mở Báo mưa tài xế để duyệt.' });
+    }
+    const savedValue = key === 'RAIN_SURCHARGE_CONFIG'
+      ? { ...value, isEnabled: false, approvalMode: 'PER_REPORT', reportedBy: null } : value;
     const config = await Config.findOneAndUpdate(
       { key },
-      { value },
+      { value: savedValue },
       { new: true, upsert: true } // Nếu chưa có thì tạo mới
     );
 
@@ -89,91 +99,8 @@ exports.updateConfig = async (req, res) => {
       console.log('Phát sóng ép cập nhật Socket tới toàn bộ tài xế:', config.value.driverApp);
       req.io.emit('force_app_update', config.value.driverApp);
       req.io.to('drivers').emit('force_app_update', config.value.driverApp);
-    } else if (key === 'RAIN_SURCHARGE_CONFIG') {
-      const Order = require('../models/Order');
-      const isEnabled = Boolean(config.value?.isEnabled);
-      const rainAmount = Number(config.value?.amount) || 5000;
-
-      if (isEnabled && rainAmount > 0) {
-        try {
-          // BẬT MƯA: Chỉ áp dụng cộng tiền cho đơn chưa nhận (PENDING) hoặc chưa lấy hàng (ACCEPTED)
-          const eligibleOrders = await Order.find({
-            status: { $in: ['PENDING', 'ACCEPTED'] },
-            isRainSurchargeApplied: { $ne: true }
-          });
-
-          for (const ord of eligibleOrders) {
-            ord.deliveryFee = (Number(ord.deliveryFee) || 0) + rainAmount;
-            ord.isRainSurchargeApplied = true;
-            ord.rainSurchargeAmount = rainAmount;
-            const rainNote = `[ĐANG MƯA - Đã cộng phụ phí mưa ${rainAmount.toLocaleString('vi-VN')}đ vào tiền ship]`;
-            if (!ord.driverReminder || !ord.driverReminder.includes('[ĐANG MƯA')) {
-              ord.driverReminder = ord.driverReminder ? `${ord.driverReminder}\n${rainNote}` : rainNote;
-            }
-            await ord.save();
-
-            if (req.io) {
-              const payload = typeof ord.toObject === 'function' ? ord.toObject({ virtuals: true }) : ord;
-              req.io.to('admins').emit('order_updated', payload);
-              if (ord.assignedTo) {
-                req.io.to(`driver_${ord.assignedTo.toString()}`).emit('order_updated', payload);
-              }
-              if (ord.status === 'PENDING') {
-                req.io.to('drivers').emit('order_updated', payload);
-              }
-            }
-          }
-          console.log(`[RainMode ON] Đã cộng phụ phí mưa +${rainAmount}đ cho ${eligibleOrders.length} đơn chưa lấy hàng!`);
-        } catch (errActive) {
-          console.error('[RainMode ON] Lỗi cộng phụ phí mưa:', errActive);
-        }
-      } else if (!isEnabled) {
-        try {
-          // TẮT MƯA: Chỉ trừ tiền các đơn tài xế chưa nhận (PENDING) hoặc chưa lấy hàng (ACCEPTED).
-          // Những đơn tài xế đã lấy hàng (PICKED_UP, DELIVERING) thì tiền phí ship VẪN GIỮ NGUYÊN!
-          const refundableOrders = await Order.find({
-            status: { $in: ['PENDING', 'ACCEPTED'] },
-            $or: [
-              { isRainSurchargeApplied: true },
-              { rainSurchargeAmount: { $gt: 0 } },
-              { driverReminder: { $regex: /\[ĐANG MƯA/ } }
-            ]
-          });
-
-          for (const ord of refundableOrders) {
-            const amountToSubtract = ord.rainSurchargeAmount || rainAmount;
-            ord.deliveryFee = Math.max(0, (Number(ord.deliveryFee) || 0) - amountToSubtract);
-            ord.isRainSurchargeApplied = false;
-            ord.rainSurchargeAmount = 0;
-            if (ord.driverReminder) {
-              ord.driverReminder = ord.driverReminder
-                .replace(/\n?\[ĐANG MƯA[^\]]*\]/g, '')
-                .trim();
-            }
-            await ord.save();
-
-            if (req.io) {
-              const payload = typeof ord.toObject === 'function' ? ord.toObject({ virtuals: true }) : ord;
-              req.io.to('admins').emit('order_updated', payload);
-              if (ord.assignedTo) {
-                req.io.to(`driver_${ord.assignedTo.toString()}`).emit('order_updated', payload);
-              }
-              if (ord.status === 'PENDING') {
-                req.io.to('drivers').emit('order_updated', payload);
-              }
-            }
-          }
-          console.log(`[RainMode OFF] Đã hoàn lại tiền ship cho ${refundableOrders.length} đơn chưa lấy hàng! Đơn đã lấy hàng vẫn giữ nguyên.`);
-        } catch (errOff) {
-          console.error('[RainMode OFF] Lỗi trừ phụ phí mưa khi tắt mưa:', errOff);
-        }
-      }
-
-      if (req.io) {
-        console.log('Phát sóng thay đổi Chế độ mưa Socket:', config.value);
-        req.io.emit('rain_mode_changed', config.value);
-      }
     }
+
 
     res.status(200).json({ success: true, data: config, message: 'Đã cập nhật cấu hình thành công' });
   } catch (error) {

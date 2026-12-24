@@ -280,7 +280,8 @@ const getRainSurchargeConfig = async () => {
     const surchargeDoc = await Config.findOne({ key: 'RAIN_SURCHARGE_CONFIG' });
     if (surchargeDoc && surchargeDoc.value) {
       return {
-        isEnabled: Boolean(surchargeDoc.value.isEnabled),
+        isEnabled: false, // Rain is approved per report/driver; never applied to unassigned orders.
+        approvalMode: 'PER_REPORT',
         amount: Number(surchargeDoc.value.amount) || 5000,
         updatedAt: surchargeDoc.value.updatedAt || surchargeDoc.updatedAt,
         reportedBy: surchargeDoc.value.reportedBy || null

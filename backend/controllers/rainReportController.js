@@ -53,7 +53,8 @@ async function reportRain(req, res) {
     const payload = publicReport(report);
     try {
       const config = await Config.findOne({ key: 'RAIN_SURCHARGE_CONFIG' });
-      payload.isAlreadyEnabled = Boolean(config?.value?.isEnabled);
+      payload.isAlreadyEnabled = false;
+      payload.approvalMode = 'PER_REPORT';
       payload.suggestedAmount = Number(config?.value?.amount) || 5000;
       req.io?.to('admins').emit('driver_reported_rain', payload);
       const Admin = require('../models/Admin');

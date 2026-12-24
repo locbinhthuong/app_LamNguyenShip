@@ -396,3 +396,4 @@ export const getOrderRainReports = async id => (await api.get(`/api/orders/${id}
 export const getRainReportsToday = async () => (await api.get('/api/drivers/rain-reports/today')).data.data;
 export const getRainReport = async id => (await api.get(`/api/drivers/rain-reports/${id}`)).data.data;
 export const getRainPhoto = async (id, photoId) => (await api.get(`/api/drivers/rain-reports/${id}/photos/${photoId}`, { responseType: 'blob' })).data;
+export const approveRainReport = async (id, amount) => (await api.post(`/api/drivers/rain-reports/${id}/approve`, { amount })).data;

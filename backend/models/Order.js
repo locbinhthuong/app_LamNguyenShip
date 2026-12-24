@@ -272,6 +272,14 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  rainApproval: {
+    reportId: { type: mongoose.Schema.Types.ObjectId, ref: 'RainReport' },
+    driverId: { type: mongoose.Schema.Types.ObjectId, ref: 'Driver' },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
+    approvedAt: Date,
+    amount: Number,
+    allocations: [{ _id: false, stopId: mongoose.Schema.Types.ObjectId, amount: Number }],
+  },
   feePaidBy: {
     type: String,
     enum: ['SENDER', 'RECEIVER'],
@@ -340,6 +348,21 @@ const orderSchema = new mongoose.Schema({
 // Each batch stop owns its fee and payer. Keep persisted totals in sync when
 // payment data changes; status-only saves must not rewrite historical amounts.
 orderSchema.pre('validate', async function() {
+  // A surcharge approved for one driver must not transfer to another driver
+  // when admin recalls/reassigns an unfinished order via the normal save path.
+  const proof = this.rainApproval;
+  if (proof?.driverId && !['COMPLETED', 'CANCELLED'].includes(this.status) &&
+      (String(this.assignedTo?._id || this.assignedTo || '') !== String(proof.driverId) || ['PENDING', 'DRAFT'].includes(this.status))) {
+    this.deliveryFee = Math.max(0, Number(this.deliveryFee || 0) - Number(proof.amount || 0));
+    for (const allocation of proof.allocations || []) {
+      const stop = this.batchedDeliveries?.find(item => String(item._id) === String(allocation.stopId));
+      if (stop) stop.fee = Math.max(0, Number(stop.fee || 0) - allocation.amount);
+    }
+    this.isRainSurchargeApplied = false;
+    this.rainSurchargeAmount = 0;
+    this.rainApproval = undefined;
+    this.driverReminder = (this.driverReminder || '').replace(/\n?\[PHÍ MƯA RIÊNG[^\]]*\]/g, '').trim();
+  }
   if (this.serviceType !== 'DON_GHEP' || !this.batchedDeliveries?.length) return;
   if (!this.isNew && !['batchedDeliveries', 'codAmount', 'deliveryFee', 'extraSurcharge'].some(field => this.isModified(field))) return;
   const { batchTotals } = await import('../../shared/orderSettlement.mjs');

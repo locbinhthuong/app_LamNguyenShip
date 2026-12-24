@@ -11,7 +11,7 @@ export default function OrderRainModal({ order, onClose }) {
   const keyDown = event => {
     if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
     if (event.key !== 'Tab') return;
-    const buttons = [...panel.current.querySelectorAll('button:not(:disabled)')];
+    const buttons = [...panel.current.querySelectorAll('button:not(:disabled), input:not(:disabled)')];
     if (event.shiftKey && [buttons[0], panel.current].includes(document.activeElement)) { event.preventDefault(); buttons.at(-1)?.focus(); }
     else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus(); }
   };

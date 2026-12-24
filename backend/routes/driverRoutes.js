@@ -13,6 +13,7 @@ router.post('/report-rain', verifyToken, onlyDriver, rain.reportRain);
 router.use(verifyToken, onlyAdmin);
 router.get('/rain-reports/today', rain.listToday);
 router.get('/rain-reports/:reportId', rain.getReport);
+router.post('/rain-reports/:reportId/approve', require('../controllers/rainApprovalController').approve);
 router.get('/rain-reports/:reportId/photos/:photoId', rain.getPhoto);
 
 // GET /api/drivers - Danh sách tài xế

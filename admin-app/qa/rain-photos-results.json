@@ -5,7 +5,8 @@
     "authenticated image requests",
     "two thumbnails / enlarge / keyboard",
     "expired / legacy / request failure and retry",
-    "open preview disappears at expiry"
+    "open preview disappears at expiry",
+    "approval uses report-specific endpoint, retries and never toggles global rain"
   ],
   "apiMode": "mocked; no production writes"
 }

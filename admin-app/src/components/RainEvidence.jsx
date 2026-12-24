@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getRainReport, getRainReportsToday, getOrderRainReports, getRainPhoto } from '../services/api';
+import { getRainReport, getRainReportsToday, getOrderRainReports, getRainPhoto, approveRainReport } from '../services/api';
 
 function ReportPhotos({ report }) {
   const [photos, setPhotos] = useState([]);
@@ -8,6 +8,20 @@ function ReportPhotos({ report }) {
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [selected, setSelected] = useState(null);
+  const [approval, setApproval] = useState(report.approval);
+  const [amount, setAmount] = useState(report.approval?.amount || 5000);
+  const [approving, setApproving] = useState(false);
+  const [approvalError, setApprovalError] = useState('');
+  const approve = async () => {
+    if (approving) return;
+    setApproving(true); setApprovalError('');
+    try {
+      const result = await approveRainReport(report.reportId || report._id, Number(amount));
+      setApproval(result.data.approval);
+      window.dispatchEvent(new CustomEvent('rain_approval_changed'));
+    } catch (error) { setApprovalError(error.response?.data?.message || 'Không duyệt được. Thử lại cùng mức phí để tiếp tục.'); }
+    finally { setApproving(false); }
+  };
   useEffect(() => {
     let cancelled = false;
     const urls = [];
@@ -46,6 +60,12 @@ function ReportPhotos({ report }) {
       {selected && <img src={photos.find(photo => photo.id === selected)?.url} alt="Ảnh báo mưa phóng to" className="w-full rounded-lg" />}
       <p className="text-xs">Tự xóa lúc {new Date(report.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} (giờ Việt Nam).</p>
     </>}
+    {approval?.status === 'APPROVED' ? <p className="rounded-lg bg-emerald-50 text-emerald-800 p-3">Đã duyệt +{Number(approval.amount).toLocaleString('vi-VN')}đ/đơn cho riêng tài xế này · {approval.appliedOrders?.length || 0} đơn được cộng{approval.skippedOrders?.length ? ` · ${approval.skippedOrders.length} đơn bỏ qua (đã có phí mưa, đã kết thúc hoặc đổi tài xế)` : ''}.</p> : (!expired || approval?.status === 'PROCESSING') && <div className="space-y-2 border-t border-blue-100 pt-3">
+      <label className="block font-semibold">Phí mưa mỗi đơn của {report.driverName}<input type="number" aria-label={`Phí mưa ${report.driverCode}`} min="1" max="1000000" step="1000" value={amount} disabled={approving || !!approval?.approvedAt} onChange={event => setAmount(event.target.value)} className="mt-1 w-full border rounded-lg p-2" /></label>
+      <p className="text-xs text-slate-500">Chỉ các đơn trên còn thuộc tài xế này. Không cộng cho tài xế khác hoặc đơn nhận sau báo mưa.</p>
+      {approvalError && <p role="alert" className="text-red-700">{approvalError}</p>}
+      <button onClick={approve} disabled={approving || loading || !!error || !Number.isSafeInteger(Number(amount)) || Number(amount) <= 0 || Number(amount) > 1000000} className="w-full rounded-xl bg-blue-600 text-white font-bold px-3 py-3 disabled:opacity-50">{approving ? 'Đang duyệt…' : `Duyệt mưa riêng ${report.driverName} (+${Number(amount || 0).toLocaleString('vi-VN')}đ/đơn)`}</button>
+    </div>}
   </article>;
 }
 

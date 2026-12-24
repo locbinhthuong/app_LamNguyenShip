@@ -14,11 +14,22 @@ const sharp = require('../../backend/node_modules/sharp');
     const order = { _id: 'proof-order', orderCode: 'QA-PHOTO', status: 'COMPLETED', customerName: 'Khách kiểm thử', customerPhone: '0900000000', pickupAddress: 'Shop kiểm thử', deliveryAddress: 'Điểm giao kiểm thử', deliveryFee: 30000, codAmount: 350000, serviceType: 'GIAO_HANG', feePaidBy: 'SENDER', createdAt: '2026-12-23T00:00:00Z' };
     let mode = 'active';
     let imageReads = 0;
+    let approvalPosts = 0;
+    let globalWrites = 0;
+    let approvalFailure = true;
     const jpeg = await sharp({ create: { width: 600, height: 400, channels: 3, background: '#b4b7d1' } }).jpeg().toBuffer();
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.pathname.startsWith('/api/')) {
         let data = {};
+        if (url.pathname === '/api/config/RAIN_SURCHARGE_CONFIG' && route.request().method() === 'PUT') globalWrites++;
+        if (url.pathname === '/api/drivers/rain-reports/rain-fixture/approve') {
+          assert.equal(route.request().headers().authorization,'Bearer fixture-admin-token');
+          assert.deepEqual(route.request().postDataJSON(),{amount:5000});
+          approvalPosts++;
+          if (approvalFailure) return route.fulfill({status:500,json:{success:false,message:'Fixture approval retry'}});
+          return route.fulfill({json:{success:true,data:{approval:{status:'APPROVED',amount:5000,appliedOrders:['proof-order'],skippedOrders:[]}}}});
+        }
         if (url.pathname === '/api/auth/admin/me') data = { _id: 'admin-fixture', name: 'Admin kiểm thử', role: 'admin', phone: '0900000001' };
         else if (url.pathname === '/api/orders') return route.fulfill({ json: { success: true, data: [order], pagination: { currentPage: 1, totalPages: 1, totalItems: 1 } } });
         else if (url.pathname === '/api/orders/proof-order/rain-reports' || url.pathname === '/api/drivers/rain-reports/today' || url.pathname === '/api/drivers/rain-reports/rain-fixture') {
@@ -84,8 +95,18 @@ const sharp = require('../../backend/node_modules/sharp');
     await page.getByRole('button',{name:'Phóng to ảnh báo mưa 2'}).waitFor();
     assert.equal(await page.getByRole('img',{name:/^Ảnh báo mưa [12]$/}).count(),2);
     await page.screenshot({path:path.join(__dirname,'screenshots/rain-notification.png')});
+    const approve = page.getByRole('button',{name:/^Duyệt mưa riêng/});
+    await approve.click();
+    await page.getByRole('alert').filter({hasText:'Fixture approval retry'}).waitFor();
+    approvalFailure=false;
+    await approve.click();
+    await page.getByText(/Đã duyệt \+5.000đ\/đơn cho riêng tài xế này/).waitFor();
+    assert.equal(approvalPosts,2);
+    assert.equal(globalWrites,0);
+    assert.equal(await approve.count(),0);
+    await page.screenshot({path:path.join(__dirname,'screenshots/rain-approved-driver-only.png')});
     assert.deepEqual(errors, []);
-    const result = { passed: true, checks: ['admin order history and realtime notification render rain photos', 'authenticated image requests', 'two thumbnails / enlarge / keyboard', 'expired / legacy / request failure and retry', 'open preview disappears at expiry'], apiMode: 'mocked; no production writes' };
+    const result = { passed: true, checks: ['admin order history and realtime notification render rain photos', 'authenticated image requests', 'two thumbnails / enlarge / keyboard', 'expired / legacy / request failure and retry', 'open preview disappears at expiry', 'approval uses report-specific endpoint, retries and never toggles global rain'], apiMode: 'mocked; no production writes' };
     fs.writeFileSync(path.join(__dirname, 'rain-photos-results.json'), JSON.stringify(result, null, 2));
     console.log(result);
   } finally { await browser.close(); }
