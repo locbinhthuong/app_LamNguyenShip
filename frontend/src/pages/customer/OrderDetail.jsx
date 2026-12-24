@@ -680,7 +680,7 @@ export default function OrderDetail() {
                  <span className="text-sm text-slate-600 font-medium">Phí Dịch Vụ / Giao Hàng</span>
                  <div className="flex flex-col items-end">
                    <span className="font-bold text-slate-800">
-                     {orderSettlement(order).shippingFee > 0 ? `${orderSettlement(order).shippingFee.toLocaleString()}đ` : <span className="text-blue-500 text-xs italic">Đang cập nhật...</span>}
+                     {(orderSettlement(order).shippingFee > 0 || order.voucher?.discount > 0) ? `${orderSettlement(order).shippingFee.toLocaleString()}đ` : <span className="text-blue-500 text-xs italic">Đang cập nhật...</span>}
                    </span>
                    {shippingPayerLabel(order) && (
                       <span className="text-xs text-slate-500 font-bold mt-0.5">{shippingPayerLabel(order)}</span>
@@ -697,7 +697,7 @@ export default function OrderDetail() {
                    )}
                    {order.packageDetails?.bulkyFee > 0 && (
                      <span className="text-xs text-orange-600 font-medium mt-0.5">
-                       ( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )
+                       ( phụ phí {order.packageDetails?.kind === 'CAKE' ? 'bánh kem' : order.packageDetails?.kind === 'FLOWERS' ? 'bó hoa' : 'cồng kềnh'}: {order.packageDetails.bulkyFee.toLocaleString()}đ )
                      </span>
                    )}
                    {order.rideDetails?.surcharge > 0 && (
@@ -720,6 +720,7 @@ export default function OrderDetail() {
                 </div>
               )}
 
+              {order.voucher?.code && <div className="text-sm text-green-800 p-3 bg-green-50 rounded-xl"><strong>Voucher {order.voucher.code}</strong><p>AloShipp giảm phí ship: −{orderSettlement(order).shippingDiscount.toLocaleString('vi-VN')}đ</p><p>Tiền hàng/COD giữ nguyên.</p></div>}
               {order.serviceType !== 'ALOFOOD' && order.codAmount > 0 && (
                 <div className="flex justify-between items-center bg-blue-50 p-3 rounded-2xl border border-blue-100">
                    <span className="text-sm text-blue-800 font-bold">Thu hộ tiền hàng (COD)</span>

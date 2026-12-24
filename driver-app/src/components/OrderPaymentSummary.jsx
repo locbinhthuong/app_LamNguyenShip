@@ -26,9 +26,11 @@ export default function OrderPaymentSummary({ order, onViewCompletion }) {
       {showAmount && <div><dt>{amountLabel}</dt><dd>{amount}</dd></div>}
     </dl>
     <ShippingPayerBadge order={order} />
+    {settlement.shippingDiscount > 0 && <div className="driver-payment-bonuses"><p><span>Voucher {order.voucher.code}, giảm tiền thu</span><strong>−{money(settlement.shippingDiscount)}</strong></p><p><span>AloShipp bù vào ví khi hoàn thành</span><strong>+{money(settlement.platformSubsidy)}</strong></p></div>}
+    {!hasSettlement && settlement.shippingDiscount > 0 && <p className="driver-customer-total">Cước khách trả sau voucher: {money(settlement.shippingFee)}</p>}
     <ul className="driver-fee-notes">
       {order.serviceType === 'MUA_HO' && <li>Đã cộng phí mua hộ: 5.000 đ</li>}
-      {order.packageDetails?.bulkyFee > 0 && <li>Đã cộng phí cồng kềnh: {money(order.packageDetails.bulkyFee)}</li>}
+      {order.packageDetails?.bulkyFee > 0 && <li>Đã cộng phí loại hàng: {money(order.packageDetails.bulkyFee)}</li>}
       {order.rideDetails?.surcharge > 0 && <li>Đã cộng phí phụ/lái hộ: {money(order.rideDetails.surcharge)}</li>}
       {order.extraSurcharge > 0 && <li>Đã cộng phụ thu thêm: {money(order.extraSurcharge)}</li>}
       {order.financialDetails?.surcharge > 0 && <li>Đã cộng phụ phí giao dịch: {money(order.financialDetails.surcharge)}</li>}

@@ -104,6 +104,11 @@ exports.getRestaurantMenu = async (req, res) => {
 exports.createFoodOrder = async (req, res) => {
   try {
     const customerId = req.user.id;
+    if (req.body.voucherCode) {
+      const store = await User.findById(req.body.shopId).lean();
+      if (!store) return res.status(404).json({success:false,message:'Không tìm thấy quán ăn'});
+      req.body = await require('../utils/vouchers').authoritativeVoucherPrice({...req.body,serviceType:'ALOFOOD',pickupCoordinates:store.defaultLocation});
+    }
     const { 
       shopId, 
       cartItems, 
@@ -187,41 +192,10 @@ exports.createFoodOrder = async (req, res) => {
       status: 'WAITING_SHOP'
     });
 
+    await require('../utils/vouchers').attachVoucher(newOrder, req.body.voucherCode, await User.findById(customerId));
     await newOrder.save();
     
-    // Gửi thông báo đẩy về cho cửa hàng
-    try {
-      if (shop && shop.fcmToken) {
-        const { sendNotification } = require('../utils/notification');
-        const titleShop = "🔔 Có đơn đặt đồ ăn mới!";
-        const itemsStrShop = cartItems.map(item => `${item.quantity}x ${item.name}${item.note ? ` (${item.note})` : ''}`).join(', ');
-        const bodyShop = `Khách: ${customerName} - ${customerPhone}\nGiao đến: ${deliveryAddress}\nMón: ${itemsStrShop}\nGhi chú: ${note || 'Không có'}`;
-        
-        const finalBodyShop = bodyShop.length > 250 ? bodyShop.substring(0, 247) + '...' : bodyShop;
-        
-        await sendNotification(shop.fcmToken, titleShop, finalBodyShop, { url: `/shop/activity` });
-      }
-    } catch (pushErr) {
-      console.error('Error sending push to shop for AloFood:', pushErr);
-    }
-
-    // Gửi thông báo đẩy về cho khách hàng
-    try {
-      const { sendNotification } = require('../utils/notification');
-      const customer = await User.findById(customerId);
-      if (customer && customer.fcmToken) {
-        const title = "🥘 Đặt đơn đồ ăn thành công!";
-        const itemsStr = cartItems.map(item => `${item.quantity}x ${item.name}`).join(', ');
-        const body = `Món: ${itemsStr}\nGiao đến: ${deliveryAddress}\nNgười nhận: ${customerName} - ${customerPhone}\nGhi chú: ${note || 'Không có'}`;
-        
-        const finalBody = body.length > 250 ? body.substring(0, 247) + '...' : body;
-        
-        await sendNotification(customer.fcmToken, title, finalBody, { url: `/customer/order/${newOrder._id}` });
-      }
-    } catch (pushErr) {
-      console.error('Error sending push to customer for AloFood:', pushErr);
-    }
-
+    // Customer/shop pushes are delivered by the durable notification worker.
     // Gửi sự kiện qua socket cho Cửa hàng và Admin
     if (req.io) {
       req.io.to(`shop_${shopId.toString()}`).emit('order_status_updated', newOrder);
@@ -230,6 +204,7 @@ exports.createFoodOrder = async (req, res) => {
 
     res.json({ success: true, data: newOrder });
   } catch (error) {
+    if(error.status) return res.status(error.status).json({success:false,message:error.message});
     console.error('Error creating food order:', error);
     res.status(500).json({ success: false, message: 'Lỗi khi tạo đơn' });
   }

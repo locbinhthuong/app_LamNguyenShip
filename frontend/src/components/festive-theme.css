@@ -80,3 +80,23 @@ body.customer-ui {
 
 .customer-ui .tet-auth-page button[type="submit"] { background: var(--ui-action); color: #fff8ed; box-shadow: none; }
 .customer-ui .tet-auth-page input { background: #fff5e7; border-color: #e7ccb0; }
+
+.customer-ui .delivery-addresses { inset: auto; width: 100%; }
+.customer-ui .parcel-selector input[type="radio"] { accent-color: #ad282a; }
+
+.customer-identity-row{display:flex;align-items:center;gap:10px;min-height:54px;margin-bottom:8px}
+.customer-brand-logo{width:76px;height:44px;object-fit:contain;flex-shrink:0}
+.customer-identity-account{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.customer-identity-account img,.customer-identity-account>span{width:34px;height:34px;object-fit:cover;border-radius:50%;flex-shrink:0;background:oklch(0.94 0.04 80);display:grid;place-items:center}
+.customer-identity-account strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.customer-bell-wrap{position:relative;flex-shrink:0;z-index:65}
+.customer-bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border:1px solid oklch(0.85 0.04 65);border-radius:14px;color:oklch(0.48 0.16 30);background:oklch(0.98 0.015 80)}
+.customer-bell .notification-dot{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:oklch(0.52 0.21 30)}
+.customer-bell.is-ringing svg{animation:customer-bell-ring .9s ease-out}
+@keyframes customer-bell-ring{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(18deg)}30%,60%{transform:rotate(-15deg)}}
+.customer-mini-feed{position:absolute;right:0;top:52px;width:min(340px,calc(100vw - 32px));max-height:65dvh;overflow-y:auto;border:1px solid oklch(0.85 0.04 65);border-radius:16px;padding:14px;background:oklch(0.99 0.008 80);box-shadow:0 8px 28px oklch(0.35 0.025 45 / .16);color:oklch(0.3 0.02 45);font-size:13px}
+.customer-mini-feed h3{font-weight:700;margin-top:10px;padding:6px 0}
+.mini-notification{display:flex;flex-direction:column;text-align:left;gap:3px;width:100%;padding:11px 0;border-bottom:1px solid oklch(0.91 0.02 70)}
+.mini-notification span,.customer-mini-feed p{font-size:12px;color:oklch(0.47 0.025 60)}
+.mini-feed-link{display:block;width:100%;padding:12px 0;color:oklch(0.48 0.16 30);font-weight:650;text-align:left}
+@media(prefers-reduced-motion:reduce){.customer-bell.is-ringing svg{animation:none}}

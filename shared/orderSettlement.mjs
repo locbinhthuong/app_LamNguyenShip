@@ -2,12 +2,14 @@
 const number = value => Number(value || 0);
 export const supportsShippingPayer = order => !['DAT_XE', 'DIEU_PHOI'].includes(order.serviceType);
 
-export function settleAmount(goodsAmount, shippingFee, feePaidBy = 'RECEIVER') {
+export function settleAmount(goodsAmount, shippingFee, feePaidBy = 'RECEIVER', discount = 0) {
   const goods = number(goodsAmount);
-  const fee = number(shippingFee);
+  const gross = number(shippingFee);
+  const shippingDiscount = Math.min(Math.max(0, number(discount)), Math.max(0, gross));
+  const fee = gross - shippingDiscount;
   const senderPays = feePaidBy === 'SENDER';
   return {
-    goodsAmount: goods, shippingFee: fee, feePaidBy,
+    goodsAmount: goods, shippingFee: fee, grossShippingFee: gross, shippingDiscount, platformSubsidy: shippingDiscount, feePaidBy,
     shopAmount: goods - (senderPays ? fee : 0),
     customerAmount: goods + (senderPays ? 0 : fee),
     shopPaidShipping: senderPays ? fee : 0,
@@ -15,8 +17,8 @@ export function settleAmount(goodsAmount, shippingFee, feePaidBy = 'RECEIVER') {
   };
 }
 
-export function stopSettlement(stop) {
-  return settleAmount(stop.codAmount, number(stop.fee) + number(stop.extraSurcharge), stop.feePaidBy);
+export function stopSettlement(stop, discount = 0) {
+  return settleAmount(stop.codAmount, number(stop.fee) + number(stop.extraSurcharge), stop.feePaidBy, discount);
 }
 
 export function batchTotals(stops = []) {
@@ -29,11 +31,15 @@ export function batchTotals(stops = []) {
 
 export function orderSettlement(order) {
   if (order.serviceType === 'DON_GHEP' && order.batchedDeliveries?.length) {
-    const stops = order.batchedDeliveries.map(stopSettlement);
+    let remaining = Math.max(0, number(order.voucher?.discount));
+    const stops = order.batchedDeliveries.map(stop => {
+      const discount = Math.min(remaining, Math.max(0,number(stop.fee)));
+      remaining -= discount; return stopSettlement(stop, discount);
+    });
     const result = stops.reduce((total, stop) => {
-      for (const key of ['goodsAmount', 'shippingFee', 'shopAmount', 'customerAmount', 'shopPaidShipping', 'customerPaidShipping']) total[key] += stop[key];
+      for (const key of ['goodsAmount', 'shippingFee', 'grossShippingFee', 'shippingDiscount', 'platformSubsidy', 'shopAmount', 'customerAmount', 'shopPaidShipping', 'customerPaidShipping']) total[key] += stop[key];
       return total;
-    }, { goodsAmount: 0, shippingFee: 0, shopAmount: 0, customerAmount: 0, shopPaidShipping: 0, customerPaidShipping: 0 });
+    }, { goodsAmount: 0, shippingFee: 0, grossShippingFee: 0, shippingDiscount: 0, platformSubsidy: 0, shopAmount: 0, customerAmount: 0, shopPaidShipping: 0, customerPaidShipping: 0 });
     const payers = new Set(stops.map(stop => stop.feePaidBy));
     return { ...result, feePaidBy: payers.size === 1 ? stops[0].feePaidBy : 'MIXED', stops };
   }
@@ -43,7 +49,7 @@ export function orderSettlement(order) {
     + number(order.financialDetails?.surcharge);
   const goods = order.serviceType === 'ALOFOOD' ? order.alofoodDetails?.foodTotal
     : order.serviceType === 'MUA_HO' ? (order.purchaseDetails?.estimatedTotal || order.codAmount) : order.codAmount;
-  return settleAmount(goods, fee, order.feePaidBy);
+  return settleAmount(goods, fee, order.feePaidBy, order.voucher?.discount);
 }
 
 export function shippingPayerLabel(order) {

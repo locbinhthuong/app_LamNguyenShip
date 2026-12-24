@@ -55,6 +55,10 @@ test('API and auth hook deliver one verification update and clean up listeners',
     } }
   });
   const { useAuthSocket } = load('src/hooks/useAuthSocket.jsx', {
+    '../utils/customerAlerts': load('src/utils/customerAlerts.js', {
+      '@capacitor/core': { Capacitor: { isNativePlatform: () => false } },
+      '@capacitor-community/native-audio': { NativeAudio: {} }
+    }),
     react: { useEffect: effect => { cleanup = effect(); } },
     '../context/ToastContext': { useToast: () => ({ showToast: (...args) => toasts.push(args) }) },
     '../services/api': api,

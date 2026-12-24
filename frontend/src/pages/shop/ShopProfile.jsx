@@ -1,3 +1,5 @@
+import { revokeCustomerPush } from '../../hooks/useCustomerPush';
+import MembershipBenefits from '../../components/MembershipBenefits';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -83,8 +85,9 @@ export default function ShopProfile() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (window.confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+      await revokeCustomerPush();
       disconnectSocket();
       localStorage.clear();
       window.dispatchEvent(new Event('auth_change'));
@@ -242,6 +245,7 @@ export default function ShopProfile() {
   return (
     <div className="shop-profile-page ui-page w-full flex flex-col min-h-screen bg-slate-50 font-sans pb-24 shadow-none overflow-x-hidden relative">
 
+      <MembershipBenefits />
       {/* HEADER */}
       <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center justify-between shadow-none border-b border-slate-100">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-slate-600 active:scale-90 transition-transform">

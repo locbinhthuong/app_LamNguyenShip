@@ -160,19 +160,7 @@ exports.acceptAlofoodOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Đơn hàng không hợp lệ hoặc đã xử lý' });
     }
 
-    if (order.customerId) {
-      const User = require('../models/User');
-      const { sendNotification } = require('../utils/notification');
-      const customer = await User.findById(order.customerId);
-      if (customer && customer.fcmToken) {
-        await sendNotification(
-          customer.fcmToken, 
-          "✅ Quán đã nhận đơn!", 
-          `Đơn hàng #${order.orderCode} đã được quán xác nhận và đang tìm tài xế giao cho bạn.`, 
-          { url: `/customer/order/${order._id}` }
-        );
-      }
-    }
+    // Customer push is handled by the durable order notification worker.
 
     if (req.io) {
       const { emitNewOrder } = require('../sockets/index');
@@ -210,19 +198,7 @@ exports.rejectAlofoodOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Đơn hàng không hợp lệ hoặc đã xử lý' });
     }
 
-    if (order.customerId) {
-      const User = require('../models/User');
-      const { sendNotification } = require('../utils/notification');
-      const customer = await User.findById(order.customerId);
-      if (customer && customer.fcmToken) {
-        await sendNotification(
-          customer.fcmToken, 
-          "❌ Quán đã hủy đơn", 
-          `Đơn hàng #${order.orderCode} bị hủy. Lý do: ${cancelReason}`, 
-          { url: `/customer/order/${order._id}` }
-        );
-      }
-    }
+    // Customer push is handled by the durable order notification worker.
 
     if (req.io) {
       const { emitOrderCancelled } = require('../sockets/index');
@@ -257,19 +233,7 @@ exports.handoverAlofoodOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Đơn hàng không hợp lệ hoặc không thể bàn giao lúc này' });
     }
 
-    if (order.customerId) {
-      const User = require('../models/User');
-      const { sendNotification } = require('../utils/notification');
-      const customer = await User.findById(order.customerId);
-      if (customer && customer.fcmToken) {
-        await sendNotification(
-          customer.fcmToken, 
-          "📦 Quán đã giao hàng cho tài xế!", 
-          `Tài xế đã nhận hàng và đang trên đường giao đến bạn.`, 
-          { url: `/customer/order/${order._id}` }
-        );
-      }
-    }
+    // Customer push is handled by the durable order notification worker.
 
     if (req.io) {
       const { emitOrderPickedUp } = require('../sockets/index');

@@ -6,6 +6,7 @@ exports.getConfig = async (req, res) => {
     const { key } = req.params;
     let config = await Config.findOne({ key });
     
+    if (!config && key === 'PARCEL_PRICING_CONFIG') return res.json({ success: true, data: { key, value: { rules: [] } } });
     if (!config) {
       // Nếu chưa có, trả về giá trị mặc định cho cấu hình
       if (key === 'PRICING_CONFIG') {
@@ -78,7 +79,8 @@ exports.getConfig = async (req, res) => {
 exports.updateConfig = async (req, res) => {
   try {
     const { key } = req.params;
-    const { value } = req.body;
+    let { value } = req.body;
+    if (key === 'PARCEL_PRICING_CONFIG') value = require('../utils/parcelPricing').validateParcelConfig(value);
     
     if (!value) {
       return res.status(400).json({ success: false, message: 'Dữ liệu cấu hình không hợp lệ' });
@@ -95,6 +97,7 @@ exports.updateConfig = async (req, res) => {
       { new: true, upsert: true } // Nếu chưa có thì tạo mới
     );
 
+    if (key === 'PARCEL_PRICING_CONFIG') req.io?.emit('parcel_pricing_updated');
     if (key === 'APP_VERSION_CONFIG' && req.io) {
       console.log('Phát sóng ép cập nhật Socket tới toàn bộ tài xế:', config.value.driverApp);
       req.io.emit('force_app_update', config.value.driverApp);
@@ -104,6 +107,7 @@ exports.updateConfig = async (req, res) => {
 
     res.status(200).json({ success: true, data: config, message: 'Đã cập nhật cấu hình thành công' });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ success: false, message: error.message });
     console.error('Lỗi khi cập nhật cấu hình:', error);
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }

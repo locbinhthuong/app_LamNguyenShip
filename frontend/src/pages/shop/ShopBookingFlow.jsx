@@ -1,3 +1,4 @@
+import useVoucherBooking from '../../components/booking/useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useToast } from '../../context/ToastContext';
 
 export default function ShopBookingFlow() {
   const navigate = useNavigate();
+  const voucherBooking = useVoucherBooking();
   const { serviceType } = useParams();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -159,7 +161,7 @@ export default function ShopBookingFlow() {
       case 'delivery':
         return (
           <DeliveryForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={shopPhone} 
@@ -169,7 +171,7 @@ export default function ShopBookingFlow() {
       case 'pickup':
         return (
           <DeliveryForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={shopPhone} 
@@ -179,7 +181,7 @@ export default function ShopBookingFlow() {
       case 'batched':
         return (
           <BatchedDeliveryForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={shopPhone}
@@ -214,6 +216,7 @@ export default function ShopBookingFlow() {
 
       {/* NỘI DUNG FORM */}
       <div className="booking-content flex-1 min-h-0 w-full overflow-y-auto p-4 animate-fadeIn pb-24">
+        {voucherBooking.element}
         {renderForm()}
       </div>
     </div>

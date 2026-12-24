@@ -760,6 +760,7 @@ const orderController = {
             : 'Tài khoản chưa được xác minh số điện thoại. Vui lòng gửi yêu cầu xác minh để tiếp tục đặt đơn.'
         });
       }
+      if (req.body.voucherCode) req.body = await require('../utils/vouchers').authoritativeVoucherPrice(req.body);
       const {
         serviceType, subServiceType, customerName, customerPhone, pickupPhone,
         senderName, senderPhone, receiverName, receiverPhone, receiverPhone2,
@@ -767,6 +768,8 @@ const orderController = {
         items, note, packageDetails, rideDetails, financialDetails, codAmount, extraSurcharge, batchedDeliveries, feePaidBy, autoAssignNearest
       } = req.body;
 
+      const normalizedPackage = await require('../utils/parcelPricing').quoteParcel(packageDetails || {});
+      if (!['GIAO_HANG', 'MUA_HO'].includes(serviceType || 'GIAO_HANG') && normalizedPackage.kind !== 'NORMAL') return res.status(400).json({ success: false, message: 'Loại hàng đặc biệt chỉ áp dụng đơn giao/lấy hàng riêng.' });
       const surchargeReminder = await getLateNightSurchargeDriverReminder();
       const rainReminder = await getRainSurchargeDriverReminder();
       const rainConfig = await getRainSurchargeConfig();
@@ -821,8 +824,8 @@ const orderController = {
         deliveryCoordinates: deliveryCoordinates || null,
         items: items || [],
         note: note || '',
-        driverReminder: combinedReminders || '',
-        packageDetails: packageDetails || {},
+        driverReminder: [combinedReminders, normalizedPackage.kind !== 'NORMAL' ? `Loại hàng: ${normalizedPackage.description}` : ''].filter(Boolean).join('\n'),
+        packageDetails: { ...packageDetails, ...normalizedPackage },
         rideDetails: rideDetails || {},
         financialDetails: financialDetails || {},
         batchedDeliveries: batchedDeliveries || [],
@@ -838,6 +841,7 @@ const orderController = {
         ipAddress: req.ip
       });
 
+      await require('../utils/vouchers').attachVoucher(order, req.body.voucherCode, req.customer);
       await order.save();
 
       if (req.io) {
@@ -867,6 +871,7 @@ const orderController = {
         data: order
       });
     } catch (error) {
+      if (error.status) return res.status(error.status).json({ success: false, message: error.message });
       console.error('Error createCustomerOrder:', error);
       res.status(500).json({ success: false, message: 'Lỗi server khi tạo đơn hàng' });
     }
@@ -1085,23 +1090,7 @@ const orderController = {
         await orderToUpdate.populate('assignedTo', 'name phone driverCode vehicleType licensePlate avatar');
       }
 
-      // Gửi push notification cho khách hàng nếu có báo giá mới
-      if (isDeliveryFeeChanged && orderToUpdate.customerId) {
-        try {
-          const User = require('../models/User');
-          const user = await User.findById(orderToUpdate.customerId);
-          if (user && user.fcmToken) {
-            const { sendNotification } = require('../utils/notification');
-            const title = '💰 Đơn hàng đã được báo giá!';
-            const body = `Đơn hàng ${orderToUpdate.serviceType} của bạn đã có phí: ${deliveryFee.toLocaleString('vi-VN')}đ.`;
-            const notifUrl = user.role === 'SHOP' ? `/shop/order/${orderToUpdate._id}` : `/customer/order/${orderToUpdate._id}`;
-            await sendNotification(user.fcmToken, title, body, { url: notifUrl });
-          }
-        } catch (err) {
-          console.error('Lỗi gửi push cho khách hàng:', err);
-        }
-      }
-
+      // Customer price changes use the durable order notification worker.
       // 4. PHÁT SÓNG SOCKET THEO TRẠNG THÁI SAU KHI LƯU
       if (req.io) {
         const payload = typeof orderToUpdate.toObject === 'function' ? orderToUpdate.toObject({ virtuals: true }) : orderToUpdate;
@@ -1160,6 +1149,7 @@ const orderController = {
         data: orderToUpdate
       });
     } catch (error) {
+      if(error.status) return res.status(error.status).json({success:false,message:error.message});
       console.error('Error updateOrder:', error);
       res.status(500).json({ success: false, message: 'Lỗi server khi sửa đơn hàng' });
     }

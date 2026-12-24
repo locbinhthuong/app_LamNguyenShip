@@ -1,3 +1,4 @@
+import useVoucherBooking from '../../components/booking/useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MapPin, CheckCircle, Loader2 } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useToast } from '../../context/ToastContext';
 
 const AloFoodCheckout = () => {
   const navigate = useNavigate();
+  const voucherBooking = useVoucherBooking();
   const { id } = useParams();
   const { showToast } = useToast();
   
@@ -228,7 +230,8 @@ const AloFoodCheckout = () => {
         rainFeeIncluded: feeEstimated
       };
 
-      const res = await api.post('/alofood/order', payload);
+      await voucherBooking.run({...payload,serviceType:'ALOFOOD'}, async finalPayload => {
+      const res = await api.post('/alofood/order', finalPayload);
       if (res.data.success) {
         // Clear cart
         sessionStorage.removeItem(`alofood_cart_${id}`);
@@ -236,6 +239,7 @@ const AloFoodCheckout = () => {
         const createdOrderId = res.data.data?._id;
         navigate(createdOrderId ? `/customer/order/${createdOrderId}` : '/customer/activity');
       }
+      });
     } catch (error) {
       showToast('Lỗi đặt đơn: ' + (error.response?.data?.message || 'Vui lòng thử lại sau.'), 'error');
     } finally {
@@ -256,6 +260,7 @@ const AloFoodCheckout = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-32">
+        {voucherBooking.element}
         {/* Địa chỉ giao */}
         <div className="bg-white p-4 mb-2 shadow-none">
           <div className="flex items-center justify-between mb-2">

@@ -12,7 +12,7 @@ const activeFilter = (now = new Date()) => ({
 const serialize = item => ({ ...item, expiresAt: EPHEMERAL.includes(item.type) ? new Date(new Date(item.createdAt).getTime() + LIFETIME) : null });
 function broadcast(io, action, item) {
   // Invalidation only: no private/inactive content is broadcast publicly.
-  io?.emit('announcements_changed', { action, id: String(item._id), type: item.type });
+  io?.emit('announcements_changed', { action, id: String(item._id), type: item.type, revision: +new Date(item.updatedAt), active: item.isActive === true });
 }
 
 async function queueMediaCleanup(item) {

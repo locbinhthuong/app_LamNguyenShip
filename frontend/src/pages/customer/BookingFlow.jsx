@@ -1,3 +1,4 @@
+import useVoucherBooking from '../../components/booking/useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Package, Bike, ShoppingBag, Navigation } from 'lucide-react';
@@ -11,6 +12,7 @@ import CoordinationForm from '../../components/booking/CoordinationForm';
 
 export default function BookingFlow() {
   const navigate = useNavigate();
+  const voucherBooking = useVoucherBooking();
   const location = useLocation();
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState('GIAO_HANG');
@@ -87,9 +89,10 @@ export default function BookingFlow() {
 
       {/* NỘI DUNG FORM */}
       <div className="booking-content flex-1 min-h-0 w-full overflow-y-auto p-4 animate-fadeIn">
+        {voucherBooking.element}
         {activeTab === 'GIAO_HANG' && (
           <DeliveryForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={customerData?.phone} 
@@ -98,7 +101,7 @@ export default function BookingFlow() {
         
         {activeTab === 'DAT_XE' && (
           <RideForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={customerData?.phone} 
@@ -108,7 +111,7 @@ export default function BookingFlow() {
         
         {activeTab === 'MUA_HO' && (
           <PurchaseForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={customerData?.phone} 
@@ -118,7 +121,7 @@ export default function BookingFlow() {
         
         {activeTab === 'DIEU_PHOI' && (
           <CoordinationForm 
-            onBooking={handleBookingSubmit} 
+            onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
             defaultPhone={customerData?.phone} 

@@ -1,3 +1,5 @@
+import { revokeCustomerPush } from '../../hooks/useCustomerPush';
+import MembershipBenefits from '../../components/MembershipBenefits';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -63,7 +65,8 @@ const CustomerProfile = () => {
     fetchProfile();
   }, []);
 
-  const executeLogout = () => {
+  const executeLogout = async () => {
+    await revokeCustomerPush();
     disconnectSocket();
     localStorage.clear();
     window.dispatchEvent(new Event('auth_change'));
@@ -187,6 +190,7 @@ const CustomerProfile = () => {
            <ChevronRight size={18} className="text-gray-400" />
         </div>
 
+      <MembershipBenefits />
         {/* Hệ thống */}
         <div className="pt-2">
           <h3 className="font-bold text-gray-500 text-[11px] uppercase tracking-wider mb-3 px-1">Hệ thống</h3>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Bell, PackageCheck, Gift, ChevronRight, Megaphone } from 'lucide-react';
 import { getOrderNotifications, getMyOrders, getFullImageUrl, api } from '../../services/api';
 import useAnnouncements from '../../hooks/useAnnouncements';
@@ -25,6 +25,7 @@ function Bulletin({ item }) {
 
 export default function CustomerNotifications() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [events, setEvents] = useState([]);
   const [snapshots, setSnapshots] = useState([]);
   const [cursor, setCursor] = useState(null);
@@ -33,6 +34,7 @@ export default function CustomerNotifications() {
   const [error, setError] = useState('');
   const { items, error: announcementError, loading: announcementsLoading } = useAnnouncements();
   const activeMode = localStorage.getItem('activeMode') || localStorage.getItem('customerRole') || 'CUSTOMER';
+  useEffect(()=>{const id=searchParams.get('announcement');if(id&&/^[a-zA-Z0-9_-]+$/.test(id)){const timer=setTimeout(()=>document.querySelector(`[data-announcement-id="${id}"]`)?.scrollIntoView({block:'center'}),100);return()=>clearTimeout(timer)}},[items,searchParams]);
   const bulletins = items.filter(item => ['PROMO', 'NEWS'].includes(item.type));
   const notices = items.filter(item => item.type === 'NOTIFICATION' || !item.type);
 

@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import { getMessaging, getToken, deleteToken, onMessage } from "firebase/messaging";
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
@@ -25,12 +25,12 @@ if (typeof window !== 'undefined' && 'Notification' in window) {
   messaging = getMessaging(app);
 }
 
-export const requestFirebaseToken = async () => {
+export const requestFirebaseToken = async (askPermission = false) => {
   if (Capacitor.isNativePlatform()) {
     try {
       // 1. Đăng ký nhận push từ HĐH
       let permStatus = await PushNotifications.checkPermissions();
-      if (permStatus.receive === 'prompt') {
+      if (askPermission && ['prompt','prompt-with-rationale'].includes(permStatus.receive)) {
         permStatus = await PushNotifications.requestPermissions();
       }
       
@@ -38,6 +38,7 @@ export const requestFirebaseToken = async () => {
         console.warn("LỖI_QUYỀN NATIVE: Người dùng từ chối quyền push");
         return null;
       }
+      if(Capacitor.getPlatform()==='android') await PushNotifications.createChannel({id:'aloshipp_customer_updates_v1',name:'Đơn hàng và ưu đãi AloShipp',importance:4,visibility:1,vibration:true});
       return new Promise((resolve) => {
         let timeoutId;
         let regListenerPromise = null;
@@ -93,10 +94,13 @@ export const requestFirebaseToken = async () => {
     }
     
     try {
-      const permission = await Notification.requestPermission();
+      if(typeof Notification==='undefined' || !('serviceWorker' in navigator)) return null;
+      const permission = askPermission ? await Notification.requestPermission() : Notification.permission;
       if (permission === 'granted') {
         try {
+          const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
           const currentToken = await getToken(messaging, {
+            serviceWorkerRegistration: registration,
             vapidKey: "BJFyR5tb1wUHs920cM9Kj-AXcN1jnXJ8QaGC4wcboezCYW9pWbUytVMUum7r9VloT0eoMl_evcFhdIM-iOwMu-4"
           });
           if (currentToken) return currentToken;
@@ -141,3 +145,8 @@ export const setupForegroundListener = (callback) => {
     });
   }
 };
+
+export async function revokeFirebaseToken() {
+ if(Capacitor.isNativePlatform()) {await FirebaseMessaging.deleteToken();await PushNotifications.unregister();}
+ else if(messaging) await deleteToken(messaging);
+}

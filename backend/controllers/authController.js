@@ -1159,7 +1159,7 @@ const authController = {
       const { token } = req.body;
       const { role, id } = req.user;
 
-      if (!token) {
+      if (typeof token !== 'string' || !token || token.length > 4096) {
         return res.status(400).json({ success: false, message: 'Thiếu FCM Token' });
       }
 
@@ -1173,6 +1173,9 @@ const authController = {
       await Admin.updateMany({ fcmToken: token, _id: { $ne: role === 'admin' ? id : null } }, { fcmToken: '' });
       await User.updateMany({ fcmToken: token, _id: { $ne: role.toUpperCase() === 'CUSTOMER' || role.toUpperCase() === 'SHOP' ? id : null } }, { fcmToken: '' });
 
+      const PushDevice = require('../models/PushDevice');
+      if (userModel === User) await PushDevice.findOneAndUpdate({token},{$set:{userId:id,updatedAt:new Date()}},{upsert:true});
+      else await PushDevice.deleteOne({token});
       await userModel.findByIdAndUpdate(id, { fcmToken: token });
       console.log(`[FCM-DEBUG] Token PUSH lưu thành công cho ${role} ${id}. Độ dài Token: ${token?.length}`);
 

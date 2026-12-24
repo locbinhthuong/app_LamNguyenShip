@@ -1,3 +1,5 @@
+import VoucherSettings from '../components/VoucherSettings';
+import ParcelPricingSettings from '../components/ParcelPricingSettings';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -238,6 +240,9 @@ export default function Settings() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-slate-800">Cấu Hình Tính Tiền Theo Quãng Đường</h1>
       </div>
+
+      <ParcelPricingSettings />
+      <VoucherSettings />
 
       {successMsg && (
         <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md">

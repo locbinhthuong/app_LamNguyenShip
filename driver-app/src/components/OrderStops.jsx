@@ -1,9 +1,9 @@
 import { Store, MapPin, Phone, Navigation } from 'lucide-react';
 import { mapsUrl, money } from '../utils/orderPresentation';
-import { stopSettlement } from '../../../shared/orderSettlement.mjs';
+import { stopSettlement, orderSettlement } from '../../../shared/orderSettlement.mjs';
 
 function Stop({ title, name, address, coordinates, phone, secondaryPhone, secondaryLabel = 'Số phụ', delivery = false, note, settlement }) {
-  const { shippingFee: shipFee, goodsAmount: cod, shopAmount: shopAdvance, customerAmount } = stopSettlement(settlement || {});
+  const { shippingFee: shipFee, goodsAmount: cod, shopAmount: shopAdvance, customerAmount } = settlement?.cashSettlement || stopSettlement(settlement || {});
   const senderPays = settlement?.feePaidBy === 'SENDER';
   return <section className={`driver-card driver-stop ${delivery ? 'is-delivery' : ''}`}>
     <div className="driver-stop-header">{delivery ? <MapPin size={20} /> : <Store size={20} />}<div><small>{title}</small>{name && <h2>{name}</h2>}<p>{address || 'Chưa có địa chỉ'}</p></div></div>
@@ -19,6 +19,6 @@ export default function OrderStops({ order }) {
   const deliveryPhone = order.serviceType === 'MUA_HO' ? order.receiverPhone || order.senderPhone || order.pickupPhone || order.customerPhone : order.receiverPhone || (order.createdBy ? order.customerPhone : '');
   return <>
     <Stop title={order.serviceType === 'DAT_XE' ? 'Điểm đón khách' : order.serviceType === 'DIEU_PHOI' ? 'Điểm gặp mặt / giao dịch' : 'Điểm lấy hàng'} name={order.senderName} address={order.pickupAddress} coordinates={order.pickupCoordinates} phone={pickupPhone} secondaryPhone={order.serviceType === 'DIEU_PHOI' ? order.customerPhone : null} secondaryLabel="Liên hệ khách" />
-    {order.serviceType === 'DON_GHEP' ? order.batchedDeliveries?.map((stop, index) => <Stop key={stop._id || index} title={`Điểm giao hàng ${index + 1}`} name={stop.receiverName} address={stop.deliveryAddress} coordinates={stop.deliveryCoordinates} phone={stop.receiverPhone} secondaryPhone={stop.receiverPhone2} delivery note={stop.note} settlement={stop} />) : order.serviceType !== 'DIEU_PHOI' && <Stop title={order.serviceType === 'DAT_XE' ? 'Điểm trả khách' : 'Điểm giao hàng'} name={order.receiverName} address={order.deliveryAddress} coordinates={order.deliveryCoordinates} phone={deliveryPhone} secondaryPhone={order.receiverPhone2} delivery />}
+    {order.serviceType === 'DON_GHEP' ? order.batchedDeliveries?.map((stop, index) => <Stop key={stop._id || index} title={`Điểm giao hàng ${index + 1}`} name={stop.receiverName} address={stop.deliveryAddress} coordinates={stop.deliveryCoordinates} phone={stop.receiverPhone} secondaryPhone={stop.receiverPhone2} delivery note={stop.note} settlement={{...stop,cashSettlement:orderSettlement(order).stops[index]}} />) : order.serviceType !== 'DIEU_PHOI' && <Stop title={order.serviceType === 'DAT_XE' ? 'Điểm trả khách' : 'Điểm giao hàng'} name={order.receiverName} address={order.deliveryAddress} coordinates={order.deliveryCoordinates} phone={deliveryPhone} secondaryPhone={order.receiverPhone2} delivery />}
   </>;
 }

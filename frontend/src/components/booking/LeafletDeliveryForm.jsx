@@ -1,3 +1,4 @@
+import ParcelSelector, { initialParcelQuote } from './ParcelSelector';
 import React, { useState, useEffect, useRef } from 'react';
 import { Navigation, Package, DollarSign, MapPin as MapPinIcon, Check, Map as MapOutlineIcon, X, Layers } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
@@ -32,7 +33,7 @@ const MapUpdater = ({ pickup, delivery, routeLine, mapSelectMode }) => {
       const bounds = L.latLngBounds([pickup, delivery]);
       map.fitBounds(bounds, {
         paddingTopLeft: [30, 55],
-        paddingBottomRight: [30, 165],
+        paddingBottomRight: [30, 30],
         animate: true,
         duration: 1.2
       });
@@ -78,6 +79,8 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
     feePaidBy: 'RECEIVER'
   });
 
+  const [parcel, setParcel] = useState({ kind: 'NORMAL', dimensions: {} });
+  const [parcelQuote, setParcelQuote] = useState(initialParcelQuote);
   const [mapConfig, setMapConfig] = useState(null);
   const [estimatedFee, setEstimatedFee] = useState(null);
   const [distanceKm, setDistanceKm] = useState(null);
@@ -176,6 +179,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
   const handleBookingClick = (e) => {
     e.preventDefault();
 
+    if (!parcelQuote.valid || parcelQuote.packageDetails?.kind !== parcel.kind) return;
     const isPurchaseOrder = mode === 'pickup';
     onBooking({
       serviceType: isPurchaseOrder ? 'MUA_HO' : 'GIAO_HANG',
@@ -194,12 +198,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
       extraSurcharge: (form.extraSurcharge ? parseInt(form.extraSurcharge) : 0) + (extraSurchargeAPI || 0),
       deliveryFee: estimatedFee !== null ? estimatedFee : (isPurchaseOrder ? 5000 : 0),
       purchaseFeeIncluded: isPurchaseOrder ? true : false,
-      packageDetails: {
-        description: isPurchaseOrder ? 'MUA HỘ' : 'Giao hàng hóa/tài liệu',
-        weight: '',
-        isFragile: false,
-        bulkyFee: 0
-      },
+      packageDetails: { ...parcelQuote.packageDetails, kind: parcel.kind, dimensions: parcel.dimensions },
       feePaidBy: form.feePaidBy
     });
   };
@@ -357,9 +356,11 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
           </div>
         )}
 
+      </div>
+
         {/* Ô NHẬP LIỆU NỔI BẬT NẰM TRÊN BẢN ĐỒ (ẨN KHI ĐANG CHỌN MAP) */}
         {!mapSelectMode && (
-          <div className="delivery-addresses absolute z-[1000] pointer-events-none">
+          <div className="delivery-addresses relative z-[110]">
             <div className="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-none border border-gray-100/50 pointer-events-auto relative">
               <div className="flex items-center gap-3">
                 <div className="flex flex-col items-center shrink-0">
@@ -409,7 +410,6 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
             </div>
           </div>
         )}
-      </div>
 
       {/* KHU VỰC ĐIỀN THÔNG TIN BÊN DƯỚI (Ẩn khi đang chọn map) */}
       {!mapSelectMode && (
@@ -426,7 +426,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
               <div className="flex-1">
                 <div className={`text-[13px] leading-relaxed font-bold ${estimatedFee !== null ? 'text-blue-800' : 'text-gray-500'}`}>
                   {estimatedFee !== null ? (
-                    <>Cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{estimatedFee.toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
+                    <>Cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{(estimatedFee + (parcelQuote.packageDetails?.bulkyFee || 0)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
                       {mode === 'pickup' && (
                         <div className="text-emerald-700 text-xs mt-1 font-bold">
                           🛒 Đã cộng thêm 5.000đ phí mua hộ vào cước đơn hàng
@@ -455,10 +455,12 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
                   )}
                 </div>
                 {estimatedFee !== null && (
-                  <p className="text-xs font-semibold text-blue-500/80 mt-1">Tổng đài có thể phụ thu phí cồng kềnh (nếu có).</p>
+                  <p className="text-xs font-semibold text-blue-500/80 mt-1">Đã cộng phụ phí loại hàng được chọn; COD tính riêng.</p>
                 )}
               </div>
             </div>
+
+            <ParcelSelector value={parcel} onChange={setParcel} quote={parcelQuote} onQuote={setParcelQuote} />
 
             {/* COD Section and Extra Surcharge */}
             <div className="delivery-money-fields">
@@ -565,7 +567,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
             <div className="mt-4">
               <button
                 onClick={handleBookingClick}
-                disabled={loading}
+                disabled={loading || !parcelQuote.valid || parcelQuote.loading}
                 type="button"
                 className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-[15px] sm:text-base py-4 rounded-2xl shadow-none active:scale-[0.98] transition-transform duration-300 ease-out disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2 mt-2"
               >

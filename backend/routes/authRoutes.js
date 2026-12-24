@@ -85,3 +85,13 @@ router.delete('/customer/me', verifyToken, onlyCustomer, authController.deleteCu
 router.post('/fcm-token', verifyToken, authController.updateFcmToken);
 
 module.exports = router;
+
+router.delete('/fcm-token', verifyToken, async(req,res)=>{
+ try {
+  const token=req.body.token;
+  if(typeof token!=='string'||!token)return res.status(400).json({success:false});
+  await require('../models/PushDevice').deleteOne({token,userId:req.user.id});
+  await require('../models/User').updateOne({_id:req.user.id,fcmToken:token},{$set:{fcmToken:''}});
+  res.json({success:true});
+ }catch(e){res.status(500).json({success:false,message:'Chưa ngắt được thông báo thiết bị.'})}
+});

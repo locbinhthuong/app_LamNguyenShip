@@ -50,8 +50,14 @@ async function setup(context, {shop=false, guest=false, empty=false}={}) {
     if (path==='/maps/autocomplete') return route.fulfill({json:{predictions:[]}});
     let data=[];
     if (path==='/auth/customer/me') data=user;
+    else if (path==='/vouchers/mine') data={points:1200,tier:'SILVER',vouchers:[]};
+    else if (path==='/vouchers/quote') {const o=req.postDataJSON().order;data={voucher:{code:'SHIP10'},settlement:{grossShippingFee:20000,shippingDiscount:10000,shippingFee:10000,goodsAmount:o.codAmount||o.foodTotal||0,feePaidBy:o.feePaidBy||'RECEIVER'}};}
     else if (path==='/orders/customer/notifications') data=[];
     else if (path==='/orders/customer/my') data=empty?[]:[order];
+    else if (path==='/orders/package-quote') {
+      const parcel=req.postDataJSON().packageDetails;
+      data={...parcel,bulkyFee:parcel.kind==='BULKY'?12000:['CAKE','FLOWERS'].includes(parcel.kind)?5000:0};
+    }
     else if (path==='/orders/estimate-fee') data={deliveryFee:20000,distanceKm:2.5,extraSurcharge:0,isRaining:false,rainFee:0,routeLine:[[8.989,105.195],[8.995,105.198]]};
     else if (path==='/orders/customer' || path==='/alofood/order') data={...order,...req.postDataJSON()};
     else if (path.startsWith('/orders/')) data=order;

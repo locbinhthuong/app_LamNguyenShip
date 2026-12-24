@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const driverSchema = new mongoose.Schema({
+  voucherCreditOrders: {type:[String],select:false,default:undefined},
   lastRainReportAt: Date,
   name: {
     type: String,

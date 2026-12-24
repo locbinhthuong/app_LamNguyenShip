@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { getOrderNotifications, getActiveAnnouncements } from '../services/api';
 import { announcementExpiry } from './useAnnouncements';
 
+export function markNotificationsSeen() {
+  try { const id=JSON.parse(localStorage.getItem('customerData')||'{}')._id;if(id)localStorage.setItem(`aloshipp-notifications-seen:${id}`,String(Date.now())); }catch{}
+  window.dispatchEvent(new Event('customer_notifications_seen'));
+}
+
 export default function useNotificationBadge(pathname) {
   const [unread, setUnread] = useState(false);
   useEffect(() => {
@@ -28,11 +33,14 @@ export default function useNotificationBadge(pathname) {
       if (results.every(result => result.status === 'fulfilled') || hasNew) setUnread(hasNew);
     };
     const incoming = () => viewing ? markSeen() : setUnread(true);
+    const clear = () => setUnread(false);
+    window.addEventListener('customer_notifications_seen',clear);
     refresh();
     window.addEventListener('customer_order_notification', incoming);
     for (const name of ['announcements_changed', 'customer_socket_connected', 'online']) window.addEventListener(name, refresh);
     return () => {
       active = false;
+      window.removeEventListener('customer_notifications_seen',clear);
       window.removeEventListener('customer_order_notification', incoming);
       for (const name of ['announcements_changed', 'customer_socket_connected', 'online']) window.removeEventListener(name, refresh);
     };

@@ -1,3 +1,4 @@
+import useCustomerPush from './hooks/useCustomerPush';
 import FestiveBackdrop from './components/FestiveBackdrop';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
@@ -56,6 +57,7 @@ const IndexRoute = () => {
 
 function App() {
   useAuthSocket();
+  useCustomerPush();
   const location = useLocation();
   const [forceUpdateConfig, setForceUpdateConfig] = useState(null);
 

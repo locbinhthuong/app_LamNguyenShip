@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
+  membershipPoints: {type:Number,default:0,min:0},
+  membershipOrderIds: {type:[String],select:false,default:undefined,index:true},
   phone: {
     type: String,
     required: [true, 'Số điện thoại là bắt buộc'],

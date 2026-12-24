@@ -97,6 +97,10 @@ const orderSchema = new mongoose.Schema({
 
   // Chi tiết dịch vụ: MUA_HO / GIAO_HANG
   packageDetails: {
+    kind: { type: String, enum: ['NORMAL', 'CAKE', 'FLOWERS', 'BULKY'] },
+    dimensions: { lengthCm: Number, widthCm: Number, heightCm: Number, weightKg: Number },
+    pricingRuleId: String,
+    pricingRuleLabel: String,
     weight: { type: String, default: '' },
     itemsToBuy: { type: [String], default: [] }, // Cho mua hộ (ví dụ: ["Cơm sườn", "Trà đá"])
     isFragile: { type: Boolean, default: false },
@@ -386,6 +390,20 @@ orderSchema.virtual('orderCode').get(function() {
   return `DH${this._id.toString().slice(-8).toUpperCase()}`;
 });
 
+orderSchema.add({
+ voucher: { code: String, title: String, kind: String, value: Number, maxDiscount: Number, minShipping: Number, discount: Number, sponsor: String },
+ voucherCreditSettled: {type:Boolean,default:false},
+ loyaltySettled: {type:Boolean,default:false},
+ loyaltyPending: {type:Boolean,select:false}
+});
+orderSchema.index({status:1,loyaltySettled:1});
+orderSchema.index({loyaltyPending:1});
+orderSchema.index({status:1,voucherCreditSettled:1});
+orderSchema.pre('validate', function() {
+ if(this.voucher?.code && this.status !== 'COMPLETED') this.voucher.discount = require('../utils/vouchers').discountFor(this.voucher, this.deliveryFee);
+});
+orderSchema.plugin(require('../utils/voucherCredits').voucherCreditPlugin);
+orderSchema.plugin(require('../utils/membership').membershipPlugin);
 orderSchema.plugin(require('../utils/customerOrderNotifications').orderNotificationPlugin);
 
 module.exports = mongoose.model('Order', orderSchema);

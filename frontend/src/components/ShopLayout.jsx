@@ -4,8 +4,6 @@ import { Outlet, useNavigate, useLocation, useOutlet, useNavigationType } from '
 import { AnimatePresence } from 'framer-motion';
 import AnimatedPage from './AnimatedPage';
 import { Search, Clock, Bell, User, BarChart2, Store } from 'lucide-react';
-import { requestFirebaseToken, setupForegroundListener } from '../utils/firebase';
-import { updateFcmToken } from '../services/api';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { Capacitor } from '@capacitor/core';
 
@@ -16,36 +14,6 @@ const ShopLayout = () => {
   const navType = useNavigationType();
   const direction = location.state?.direction || (navType === 'POP' ? -1 : 1);
   const isAuthenticated = !!localStorage.getItem('customerToken');
-
-  useEffect(() => {
-    const initFirebase = async () => {
-      if (isAuthenticated) {
-        const token = await requestFirebaseToken();
-        if (token) {
-          try {
-            await updateFcmToken(token);
-            console.log('Cập nhật FCM Token Customer thành công.');
-          } catch (error) {
-            console.error('Lỗi cập nhật FCM Token Customer:', error);
-          }
-        }
-      }
-    };
-
-    initFirebase();
-
-    const unsubscribe = setupForegroundListener((payload) => {
-      const title = payload.notification?.title || 'Thông báo';
-      const body = payload.notification?.body || '';
-      if (Notification.permission === 'granted') {
-        new Notification(title, { body, icon: '/logoALOSHIPP.png' });
-      }
-    });
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [isAuthenticated]);
 
   const navItems = [
     { name: 'Trang chủ', path: '/shop', icon: <Search size={22} /> },

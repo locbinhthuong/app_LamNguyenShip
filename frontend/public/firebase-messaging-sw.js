@@ -1,3 +1,14 @@
+// Register before Firebase so its default click handler cannot swallow navigation.
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();event.stopImmediatePropagation();
+ const data=event.notification.data||{},payload=data.FCM_MSG?.data||data;
+ let url;try{url=new URL(payload.url||'/customer/notifications',self.location.origin)}catch{url=new URL('/customer/notifications',self.location.origin)}
+ if(url.origin!==self.location.origin)url=new URL('/customer/notifications',self.location.origin);
+ event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(async windows=>{
+  const client=windows.find(w=>new URL(w.url).origin===self.location.origin);
+  if(client){await client.navigate(url.href);return client.focus()}return clients.openWindow(url.href);
+ }));
+});
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');
 
@@ -15,34 +26,5 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  // Trình duyệt tự động hiển thị Notification khi payload chứa webpush.notification
-  // Ta không gọi showNotification() ở đây nữa để tránh bị dội bom (duplicate)
-  console.log('[Firebase ServiceWorker] Nhận lệnh kích hoạt từ vũ trụ (Background):', payload);
-});
-
-// Chạm vào thông báo sẽ mở App
-self.addEventListener('notificationclick', function(event) {
-  event.notification.close();
-  
-  let urlToOpen = '/';
-  if (event.notification.data && event.notification.data.url) {
-    urlToOpen = event.notification.data.url;
-  }
-  
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      // Nếu có sẵn cửa sổ app, focus vào
-      for (let i = 0; i < windowClients.length; i++) {
-        const client = windowClients[i];
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          return client.focus();
-        }
-      }
-      // Nếu app đang tắt, mở web lên
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
-      }
-    })
-  );
-});
+// Notification payloads are displayed by FCM; do not show a duplicate.
+messaging.onBackgroundMessage(() => {});

@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const walletTransactionSchema = new mongoose.Schema({
+  benefitKey: {type:String,unique:true,sparse:true},
+  orderId: {type:mongoose.Schema.Types.ObjectId,ref:'Order'},
   driverId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Driver',

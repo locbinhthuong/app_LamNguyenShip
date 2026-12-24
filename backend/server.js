@@ -151,6 +151,7 @@ app.use('/api/finance', financeRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/staffs', staffRoutes);
 app.use('/api/config', configRoutes);
+app.use('/api/vouchers', require('./routes/voucherRoutes'));
 app.use('/api/maps', mapRoutes);
 app.use('/api/alofood', alofoodRoutes);
 app.use('/api/merchant', require('./routes/shopRoutes'));
@@ -284,6 +285,9 @@ connectDB()
       `);
       
       require('./utils/customerOrderNotifications').startCustomerNotifications(io);
+      require('./utils/voucherCredits').startVoucherCredits();
+      require('./utils/membership').startMembership();
+      require('./utils/customerPush').startCustomerPush();
       require('./utils/announcementLifecycle').startAnnouncementCleanup(io);
       require('./utils/deliveryProofCleanup').startDeliveryProofCleanup();
       require('./utils/rainProofCleanup').startRainProofCleanup();
