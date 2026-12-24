@@ -1,34 +1,14 @@
 const Announcement = require('../models/Announcement');
-const fs = require('fs');
-const path = require('path');
-
-// Hàm hỗ trợ xóa file vật lý
-const deletePhysicalFile = (fileUrl) => {
-  if (!fileUrl) return;
-  try {
-    // fileUrl trả về có dạng /uploads/media/filename...
-    // ta tìm đường dẫn tuyệt đối
-    if (fileUrl.startsWith('/uploads/')) {
-      const relativePath = fileUrl.replace('/uploads/', '');
-      const absolutePath = path.join(__dirname, '../uploads', relativePath);
-      if (fs.existsSync(absolutePath)) {
-        fs.unlinkSync(absolutePath);
-        console.log(`Đã dọn dẹp file rác: ${absolutePath}`);
-      }
-    }
-  } catch (error) {
-    console.error('Lỗi khi xóa file vật lý:', error);
-  }
-};
+const { activeFilter, serialize, broadcast, queueMediaCleanup, drainMediaCleanup } = require('../utils/announcementLifecycle');
 
 const announcementController = {
   // Public App Khách & Tài xế
   getActiveAnnouncements: async (req, res) => {
     try {
-      const list = await Announcement.find({ isActive: true })
+      const list = await Announcement.find(activeFilter())
         .sort({ createdAt: -1 })
         .lean();
-      res.status(200).json({ success: true, data: list });
+      res.status(200).json({ success: true, data: list.map(serialize) });
     } catch (e) {
       res.status(500).json({ success: false, message: 'Lỗi lấy bảng tin' });
     }
@@ -40,7 +20,7 @@ const announcementController = {
       const list = await Announcement.find()
         .sort({ createdAt: -1 })
         .lean();
-      res.status(200).json({ success: true, data: list });
+      res.status(200).json({ success: true, data: list.map(serialize) });
     } catch (e) {
       res.status(500).json({ success: false, message: 'Lỗi server' });
     }
@@ -62,6 +42,7 @@ const announcementController = {
       });
 
       await ann.save();
+      broadcast(req.io, 'created', ann);
       res.status(201).json({ success: true, message: 'Tạo bảng tin thành công', data: ann });
     } catch (e) {
       res.status(500).json({ success: false, message: 'Lỗi tạo bảng tin' });
@@ -76,14 +57,6 @@ const announcementController = {
       const oldAnn = await Announcement.findById(id);
       if (!oldAnn) return res.status(404).json({ success: false, message: 'Không tìm thấy tin' });
 
-      // Nếu có cập nhật ảnh/video mới, xóa ảnh/video cũ khỏi ổ cứng
-      if (imageUrl !== undefined && imageUrl !== oldAnn.imageUrl) {
-        deletePhysicalFile(oldAnn.imageUrl);
-      }
-      if (videoUrl !== undefined && videoUrl !== oldAnn.videoUrl) {
-        deletePhysicalFile(oldAnn.videoUrl);
-      }
-
       const updateData = {};
       if (title) updateData.title = title;
       if (content) updateData.content = content;
@@ -92,7 +65,11 @@ const announcementController = {
       if (videoUrl !== undefined) updateData.videoUrl = videoUrl;
       if (isActive !== undefined) updateData.isActive = isActive;
 
-      const newAnn = await Announcement.findByIdAndUpdate(id, updateData, { new: true });
+      await queueMediaCleanup(oldAnn);
+      const newAnn = await Announcement.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+      if (!newAnn) return res.status(404).json({ success: false, message: 'Bản tin đã hết hạn hoặc bị xóa' });
+      broadcast(req.io, 'updated', newAnn);
+      await drainMediaCleanup();
       res.status(200).json({ success: true, message: 'Đã cập nhật', data: newAnn });
     } catch (e) {
       res.status(500).json({ success: false, message: 'Lỗi cập nhật' });
@@ -106,11 +83,10 @@ const announcementController = {
       
       if (!ann) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
 
-      // Chặt rễ tận gốc Ảnh và Video trong ổ cứng VPS
-      deletePhysicalFile(ann.imageUrl);
-      deletePhysicalFile(ann.videoUrl);
-
+      await queueMediaCleanup(ann);
       await Announcement.findByIdAndDelete(id);
+      broadcast(req.io, 'deleted', ann);
+      await drainMediaCleanup();
 
       res.status(200).json({ success: true, message: 'Đã xóa tận gốc Bài viết và File đính kèm' });
     } catch (e) {

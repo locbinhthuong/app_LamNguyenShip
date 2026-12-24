@@ -2,16 +2,18 @@ import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Phone } from 'lucide-react';
 import AnimatedPage from './AnimatedPage';
+import useNotificationBadge from '../hooks/useNotificationBadge';
 
 /** Shared presentation only. Authentication, navigation and notifications stay in each layout. */
 export default function AppShell({ items, pathname, onNavigate, direction, shop = false, children }) {
+  const hasUnread = useNotificationBadge(pathname);
   const navigation = () => items.map((item) => {
     const active = pathname === item.path || (item.path === '/' && pathname === '/customer');
     return (
       <button key={item.path} type="button" onClick={() => onNavigate(item)}
         className={`app-nav-item ${active ? 'is-active' : ''}`}
         aria-label={item.name} aria-current={active ? 'page' : undefined}>
-        <span className="app-nav-icon">{item.icon}{item.badge && <i className="app-nav-dot" />}</span>
+        <span className="app-nav-icon">{item.icon}{item.badge && hasUnread && <i className="app-nav-dot" />}</span>
         <span>{item.name}</span>
       </button>
     );

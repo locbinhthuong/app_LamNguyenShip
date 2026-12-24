@@ -1,5 +1,5 @@
 import HomeIdentity from '../../components/HomeIdentity';
-import TetBanner from '../../components/TetBanner';
+import useAnnouncements from '../../hooks/useAnnouncements';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
-import { api, getActiveAnnouncements, getFullImageUrl } from '../../services/api';
+import { api, getFullImageUrl } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import LocationPicker from '../../components/LocationPicker';
 import AccountVerificationModal from '../../components/AccountVerificationModal';
@@ -41,11 +41,9 @@ const ShopDashboard = () => {
   
   // Banner & Tin tức
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [announcements, setAnnouncements] = useState([]);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
+  const { items: announcements } = useAnnouncements();
 
-  const promotions = announcements.filter(a => a.type === 'PROMO');
-  const news = announcements.filter(a => a.type === 'NEWS');
+  useEffect(() => { setCurrentSlide(0); }, [announcements.length]);
   const banners = announcements.filter(a => a.type === 'BANNER');
 
   // Lấy định vị gốc của Shop từ customerData
@@ -85,7 +83,7 @@ const ShopDashboard = () => {
 
   useEffect(() => {
     fetchOrders();
-    fetchAnnouncements();
+
 
     const handleRefresh = (e) => {
       fetchOrders();
@@ -215,17 +213,6 @@ const ShopDashboard = () => {
       calculateStatsAndSet(combined);
     } catch (error) {
       console.error('Lỗi lấy đơn shop', error);
-    }
-  };
-
-  const fetchAnnouncements = async () => {
-    try {
-      const res = await getActiveAnnouncements();
-      if (res.success) {
-        setAnnouncements(res.data || []);
-      }
-    } catch (err) {
-      console.error('Lỗi lấy bảng tin', err);
     }
   };
 
@@ -405,7 +392,6 @@ const ShopDashboard = () => {
 <button type="button" onClick={() => navigate('/shop/book/batched')} className="home-service"><span className="ui-icon-disc"><Layers size={22} /></span><strong>Đơn ghép</strong></button>
         </div>
       </section>
-      <TetBanner />
 
       {/* SLIDER BANNER */}
       {banners.length > 0 && (
@@ -441,87 +427,6 @@ const ShopDashboard = () => {
           </div>
         </div>
       )}
-
-      {/* KHUYẾN MÃI & TIN TỨC (SPLIT LAYOUT) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
-        
-        {/* CỘT KHUYẾN MÃI (Bên trái) */}
-        <div className="lg:col-span-1">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800">Khuyến mãi</h2>
-          </div>
-          
-          <div className="grid grid-cols-1 gap-5 lg:gap-6">
-            {promotions.length > 0 ? promotions.slice(0, 2).map((promo, idx) => (
-              <div key={idx} onClick={() => setSelectedAnnouncement(promo)} className="bg-gradient-to-br from-[#1a2b4c] to-[#0a192f] rounded-2xl h-52 md:h-60 overflow-hidden relative shadow-none group cursor-pointer">
-                {promo.imageUrl ? (
-                  <img src={getFullImageUrl(promo.imageUrl)} alt="Promo" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-blue-700 via-indigo-800 to-slate-900 flex items-center justify-end pr-8 opacity-80">
-                    <Gift size={96} className="text-white/10" />
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                <div className="absolute bottom-5 left-5 right-5">
-                  <span className="inline-block bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-2 uppercase">CHƯƠNG TRÌNH</span>
-                  <h3 className="text-white font-bold text-lg leading-tight">{promo.title || 'Chiết khấu hấp dẫn'}</h3>
-                </div>
-              </div>
-            )) : (
-              // Mẫu mặc định nếu không có từ API
-              <>
-                <div className="bg-[#873000] rounded-2xl h-52 md:h-60 overflow-hidden relative shadow-none group cursor-pointer">
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] to-transparent opacity-80"></div>
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <span className="inline-block bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-2 uppercase">ƯU ĐÃI SHOP</span>
-                    <h3 className="text-white font-bold text-lg leading-tight">Đồng giá 15k nội thành cho Shop</h3>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* CỘT TIN TỨC (Bên phải) */}
-        <div className="lg:col-span-1">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800">Tin tức Cửa hàng</h2>
-          </div>
-          
-          <div className="bg-white rounded-2xl p-5 md:p-6 shadow-none border border-gray-100 flex flex-col gap-5 h-full justify-start">
-            {news.length > 0 ? news.slice(0, 3).map((item, idx) => (
-              <div key={idx} onClick={() => setSelectedAnnouncement(item)} className="flex gap-4 cursor-pointer group">
-                <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-blue-50 flex-shrink-0 shadow-none flex items-center justify-center text-blue-500">
-                  {item.imageUrl ? (
-                    <img src={getFullImageUrl(item.imageUrl)} alt="News" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                  ) : (
-                    <Newspaper size={32} />
-                  )}
-                </div>
-                <div className="flex flex-col justify-center flex-1">
-                  <h4 className="text-sm md:text-[15px] font-bold text-gray-800 mb-2 leading-tight group-hover:text-blue-600 transition-colors line-clamp-3">
-                    {item.title}
-                  </h4>
-                  <span className="text-[11px] text-gray-400 font-medium">Bản tin AloShipp</span>
-                </div>
-              </div>
-            )) : (
-              // Mẫu mặc định nếu API rỗng
-              <>
-                <div className="flex gap-4 cursor-pointer group">
-                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-gray-100 flex-shrink-0 flex items-center justify-center text-gray-400 shadow-none">
-                    <Newspaper size={32} />
-                  </div>
-                  <div className="flex flex-col justify-center flex-1">
-                    <h4 className="text-sm md:text-[15px] font-bold text-gray-800 mb-2 leading-tight group-hover:text-blue-600 transition-colors line-clamp-3">Chính sách đồng giá giao hàng mới nhất cho Shop</h4>
-                    <span className="text-[11px] text-gray-400 font-medium mt-1">Hệ thống AloShipp</span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* DANH SÁCH ĐƠN HÀNG GẦN ĐÂY */}
       <div className="max-w-4xl">
@@ -583,50 +488,6 @@ const ShopDashboard = () => {
           onSelect={handleLocationSelect}
           initialLocation={locationDetails}
         />
-      )}
-
-      {/* MODAL XEM CHI TIẾT BẢNG TIN */}
-      {selectedAnnouncement && (
-        <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setSelectedAnnouncement(null)}>
-          <div className="bg-white rounded-2xl w-full max-w-sm max-h-[85vh] overflow-hidden flex flex-col shadow-none relative" onClick={e => e.stopPropagation()}>
-            <div className="absolute top-3 right-3 z-10 bg-white/50 backdrop-blur rounded-full p-2 cursor-pointer shadow" onClick={() => setSelectedAnnouncement(null)}>
-               ✕
-            </div>
-            <div className="overflow-y-auto w-full flex-1">
-              {selectedAnnouncement.videoUrl ? (
-                 <video src={getFullImageUrl(selectedAnnouncement.videoUrl)} className="w-full bg-black max-h-[300px]" controls playsInline autoPlay />
-              ) : selectedAnnouncement.imageUrl ? (
-                 <img src={getFullImageUrl(selectedAnnouncement.imageUrl)} className="w-full h-auto block" alt="Chi tiết" />
-              ) : (
-                 <div className="w-full h-40 bg-gradient-to-br from-blue-500 to-indigo-600"></div>
-              )}
-              <div className="p-5 pb-8">
-                <div className="flex items-center gap-2 mb-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  {selectedAnnouncement.type === 'PROMO' ? (
-                    <><Gift size={16} /> Khuyến Mãi</>
-                  ) : (
-                    <><Newspaper size={16} /> Tin Tức</>
-                  )} 
-                  • {new Date(selectedAnnouncement.createdAt).toLocaleDateString('vi-VN')}
-                </div>
-                <h2 className="text-xl font-bold text-gray-900 leading-snug mb-3">
-                  {selectedAnnouncement.title}
-                </h2>
-                <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                  {selectedAnnouncement.content}
-                </div>
-              </div>
-            </div>
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex gap-3">
-              <button 
-                onClick={() => setSelectedAnnouncement(null)}
-                className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl shadow-none active:scale-95 transition-transform"
-              >
-                Đã Rõ
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Modal Xác Minh Tài Khoản Quán (Độc lập tại Root) */}

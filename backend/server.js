@@ -283,6 +283,8 @@ connectDB()
 ╚══════════════════════════════════════════════════════╝
       `);
       
+      require('./utils/customerOrderNotifications').startCustomerNotifications(io);
+      require('./utils/announcementLifecycle').startAnnouncementCleanup(io);
       require('./utils/deliveryProofCleanup').startDeliveryProofCleanup();
       require('./utils/rainProofCleanup').startRainProofCleanup();
 

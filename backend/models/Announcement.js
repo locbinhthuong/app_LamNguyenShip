@@ -33,4 +33,6 @@ const announcementSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+announcementSchema.index({ type: 1, createdAt: 1 });
+
 module.exports = mongoose.model('Announcement', announcementSchema);

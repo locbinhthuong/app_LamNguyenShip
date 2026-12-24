@@ -1,3 +1,4 @@
+import FestiveBackdrop from './components/FestiveBackdrop';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Login from './pages/Login';
@@ -105,8 +106,9 @@ function App() {
 
   return (
     <>
+      <FestiveBackdrop />
       {forceUpdateConfig && <ForceUpdateModal config={forceUpdateConfig} />}
-      <div className="h-[100dvh] bg-gray-50 flex flex-col font-sans overflow-hidden relative">
+      <div className="customer-app-root h-[100dvh] bg-gray-50 flex flex-col font-sans overflow-hidden relative">
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
           {/* Các màn hình con của Khách hàng (Được dính Footer Layout) */}

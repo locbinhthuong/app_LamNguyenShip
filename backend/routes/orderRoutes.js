@@ -69,6 +69,8 @@ router.delete('/:id', verifyToken, onlyAdmin, orderController.deleteOrder);
 
 // ==================== COMMON ====================
 
+router.get('/customer/notifications', verifyToken, onlyCustomer, require('../controllers/customerNotificationController').list);
+
 // GET /api/orders/:id - Chi tiết đơn hàng (Admin, Driver, Customer, Shop)
 router.get('/:id', verifyToken, anyAuthenticatedUser, orderController.getOrderById);
 

@@ -1,165 +1,119 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CheckCircle, Speaker, Truck, Clock, XCircle, ChevronRight } from 'lucide-react';
-import { getActiveAnnouncements, getMyOrders, getFullImageUrl } from '../../services/api';
+import { Bell, PackageCheck, Gift, ChevronRight, Megaphone } from 'lucide-react';
+import { getOrderNotifications, getMyOrders, getFullImageUrl, api } from '../../services/api';
+import useAnnouncements from '../../hooks/useAnnouncements';
 
-const CustomerNotifications = () => {
+const date = value => new Date(value).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+const merge = (previous, incoming) => [...new Map([...previous, ...incoming].map(item => [item._id, item])).values()]
+  .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b._id.localeCompare(a._id));
+const statusText = { WAITING_SHOP: 'Chờ cửa hàng xác nhận', DRAFT: 'Chờ báo giá', PENDING: 'Đang tìm tài xế', ACCEPTED: 'Tài xế đã nhận đơn', PICKED_UP: 'Tài xế đã lấy hàng', DELIVERING: 'Đang giao hàng', COMPLETED: 'Đã hoàn thành', CANCELLED: 'Đã hủy' };
+
+function Bulletin({ item }) {
+  const content = item.content || '';
+  return <article className="bulletin-card" data-announcement-id={item._id}>
+    {item.imageUrl && !item.videoUrl && <img src={getFullImageUrl(item.imageUrl)} alt={item.title || 'Bảng tin AloShipp'} loading="lazy" />}
+    {item.videoUrl && <video src={getFullImageUrl(item.videoUrl)} controls playsInline muted preload="metadata" className="w-full max-h-60 bg-black" />}
+    <div className="bulletin-copy">
+      <span className="bulletin-kind">{item.type === 'PROMO' ? 'KHUYẾN MÃI' : item.type === 'NEWS' ? 'TIN TỨC' : 'TỪ ALOSHIPP'}</span>
+      <h3>{item.title}</h3>
+      {content.length > 240 ? <><p>{content.slice(0, 240)}…</p><details><summary>Đọc đầy đủ</summary><p>{content}</p></details></> : <p>{content}</p>}
+      <time dateTime={item.createdAt}>{date(item.createdAt)}</time>
+    </div>
+  </article>;
+}
+
+export default function CustomerNotifications() {
   const navigate = useNavigate();
-  const [announcements, setAnnouncements] = useState([]);
-  const [orderNotis, setOrderNotis] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [snapshots, setSnapshots] = useState([]);
+  const [cursor, setCursor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+  const { items, error: announcementError, loading: announcementsLoading } = useAnnouncements();
   const activeMode = localStorage.getItem('activeMode') || localStorage.getItem('customerRole') || 'CUSTOMER';
-
-  const welcomeNotification = {
-    id: 'welcome-aloshipp',
-    title: 'Chào mừng bạn đến với AloShipp',
-    message: 'Cảm ơn bạn đã đồng hành cùng AloShipp. Đặt giao hàng, gọi xe và đặt món AloFood nhanh chóng mọi lúc mọi nơi!',
-    time: 'Hệ thống AloShipp',
-    read: true,
-    icon: <Bell className="text-blue-500" size={20} />,
-    bg: 'bg-blue-100'
-  };
+  const bulletins = items.filter(item => ['PROMO', 'NEWS'].includes(item.type));
+  const notices = items.filter(item => item.type === 'NOTIFICATION' || !item.type);
 
   useEffect(() => {
-    const fetchAllNotifications = async () => {
+    let active = true, request = 0;
+    const refresh = async () => {
+      const sequence = ++request;
       try {
-        const [annRes, ordersRes] = await Promise.allSettled([
-          getActiveAnnouncements(),
-          getMyOrders()
-        ]);
-
-        if (annRes.status === 'fulfilled' && annRes.value?.success && annRes.value?.data) {
-          const annList = annRes.value.data
-            .filter(ann => ann.type === 'NOTIFICATION' || !ann.type)
-            .map(ann => ({
-              id: ann._id,
-              title: '📣 ' + ann.title,
-              message: ann.content,
-              time: new Date(ann.createdAt).toLocaleString('vi-VN'),
-              read: false,
-              icon: <Speaker className="text-blue-500" size={20} />,
-              bg: 'bg-blue-100',
-              imageUrl: ann.imageUrl,
-              videoUrl: ann.videoUrl
-            }));
-          setAnnouncements(annList);
-        }
-
-        if (ordersRes.status === 'fulfilled' && ordersRes.value?.success && Array.isArray(ordersRes.value?.data)) {
-          const recentOrders = ordersRes.value.data.slice(0, 10).map(order => {
-            const code = order.orderCode || order._id.slice(-6).toUpperCase();
-            let title = `Đơn hàng #${code}`;
-            let message = `Điểm đến: ${order.deliveryAddress || order.pickupAddress}`;
-            let icon = <Clock className="text-blue-500" size={20} />;
-            let bg = 'bg-blue-50';
-            let read = true;
-
-            if (order.status === 'DRAFT' && order.adminReviewed && order.deliveryFee > 0) {
-              title = `💰 Đơn #${code} đã có báo giá cước!`;
-              message = `Phí cước: ${order.deliveryFee.toLocaleString('vi-VN')}đ. Bấm vào đây để xác nhận đặt đơn.`;
-              bg = 'bg-amber-100';
-              read = false;
-            } else if (order.status === 'ACCEPTED') {
-              title = `🛵 Tài xế đã nhận đơn #${code}`;
-              message = `Tài xế ${order.assignedTo?.name || ''} đang di chuyển đến điểm nhận.`;
-              icon = <Truck className="text-indigo-600" size={20} />;
-              bg = 'bg-indigo-100';
-              read = false;
-            } else if (order.status === 'PICKED_UP' || order.status === 'DELIVERING') {
-              title = `🚀 Đơn #${code} đang trên đường thực hiện`;
-              message = `Tài xế ${order.assignedTo?.name || ''} đang thực hiện lộ trình.`;
-              icon = <Truck className="text-orange-600" size={20} />;
-              bg = 'bg-orange-100';
-              read = false;
-            } else if (order.status === 'COMPLETED') {
-              title = `✅ Đơn #${code} đã hoàn thành`;
-              icon = <CheckCircle className="text-emerald-600" size={20} />;
-              bg = 'bg-emerald-50';
-            } else if (order.status === 'CANCELLED') {
-              title = `❌ Đơn #${code} đã hủy`;
-              message = order.cancelReason ? `Lý do: ${order.cancelReason}` : message;
-              icon = <XCircle className="text-red-500" size={20} />;
-              bg = 'bg-red-50';
-            }
-
-            return {
-              id: `order-${order._id}`,
-              orderId: order._id,
-              title,
-              message,
-              time: new Date(order.updatedAt || order.createdAt).toLocaleString('vi-VN'),
-              read,
-              icon,
-              bg
-            };
-          });
-          setOrderNotis(recentOrders);
-        }
-      } catch (err) {
-        console.error('Lỗi lấy thông báo:', err);
-      }
+        const response = await getOrderNotifications();
+        if (!response.success || !Array.isArray(response.data)) throw new Error('invalid response');
+        if (!active || sequence !== request) return;
+        setEvents(previous => merge(previous, response.data)); setCursor(response.nextCursor); setError('');
+        if (!response.data.length) {
+          // Existing orders are current snapshots, not invented event history.
+          const results = await Promise.allSettled([getMyOrders(), ...(activeMode === 'SHOP' ? [api.get('/merchant/orders').then(res => res.data)] : [])]);
+          if (!active || sequence !== request) return;
+          const orders = results.flatMap(result => result.status === 'fulfilled' && Array.isArray(result.value?.data) ? result.value.data : []);
+          setSnapshots([...new Map(orders.map(order => [order._id, order])).values()].sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)).slice(0, 20));
+        } else setSnapshots([]);
+      } catch (_) { if (active && sequence === request) setError('Chưa tải được thông báo đơn hàng. Đang thử kết nối lại.'); }
+      finally { if (active && sequence === request) setLoading(false); }
     };
+    const incoming = e => {
+      if (!e.detail?._id) return;
+      setEvents(previous => merge(previous, [e.detail]));
+      setSnapshots(previous => previous.filter(order => order._id !== e.detail.orderId));
+    };
+    const visible = () => { if (!document.hidden) refresh(); };
+    refresh();
+    const timer = setInterval(visible, 30000);
+    window.addEventListener('customer_order_notification', incoming);
+    for (const name of ['customer_socket_connected', 'online']) window.addEventListener(name, refresh);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      active = false; clearInterval(timer);
+      window.removeEventListener('customer_order_notification', incoming);
+      for (const name of ['customer_socket_connected', 'online']) window.removeEventListener(name, refresh);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [activeMode]);
 
-    fetchAllNotifications();
-    window.addEventListener('refresh_orders_data', fetchAllNotifications);
-    return () => window.removeEventListener('refresh_orders_data', fetchAllNotifications);
-  }, []);
-
-  const allNotifications = [...announcements, ...orderNotis, welcomeNotification];
-
-  const handleNotificationClick = (noti) => {
-    if (noti.orderId) {
-      const targetPrefix = activeMode === 'SHOP' ? '/shop/order/' : '/customer/order/';
-      navigate(`${targetPrefix}${noti.orderId}`);
-    }
+  const loadMore = async () => {
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const response = await getOrderNotifications(cursor);
+      if (!response.success || !Array.isArray(response.data)) throw new Error('invalid response');
+      setEvents(previous => merge(previous, response.data)); setCursor(response.nextCursor); setError('');
+    } catch (_) { setError('Chưa tải được thông báo cũ. Bạn có thể thử lại.'); }
+    finally { setLoadingMore(false); }
   };
+  const openOrder = id => navigate(`${activeMode === 'SHOP' ? '/shop' : '/customer'}/order/${id}`);
 
-  return (
-    <div className="notification-page ui-page flex flex-col bg-gray-50 font-sans relative">
-      <div className="ui-page-header bg-white px-4 py-3 safe-pt sticky top-0 z-40 flex items-center justify-center border-b border-gray-100 shadow-none">
-        <span className="font-bold text-gray-800 text-lg">Thông báo</span>
-      </div>
-
-      <div className="p-4 space-y-3 max-w-2xl mx-auto w-full">
-        {allNotifications.map(noti => (
-          <div
-            key={noti.id}
-            onClick={() => handleNotificationClick(noti)}
-            className={`bg-white rounded-2xl p-4 border transition-all ${
-              noti.orderId ? 'cursor-pointer active:scale-[0.99] hover:border-blue-200' : ''
-            } ${noti.read ? 'border-gray-100 opacity-85' : 'border-blue-200 shadow-none'}`}
-          >
-            <div className="flex gap-3 items-start">
-              <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${noti.bg}`}>
-                {noti.icon}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-start gap-2 mb-1">
-                  <h3 className={`text-sm line-clamp-2 ${noti.read ? 'font-semibold text-gray-700' : 'font-bold text-gray-900'}`}>
-                    {noti.title}
-                  </h3>
-                  {noti.orderId && <ChevronRight size={16} className="text-gray-400 shrink-0 mt-0.5" />}
-                </div>
-                <p className="text-xs text-gray-500 leading-relaxed mb-2 whitespace-pre-wrap">{noti.message}</p>
-
-                {noti.imageUrl && !noti.videoUrl && (
-                  <img src={getFullImageUrl(noti.imageUrl)} alt="đính kèm" className="w-full h-auto max-h-48 object-contain rounded-lg mb-2 border border-blue-50 bg-gray-50/50 p-1" />
-                )}
-                {noti.videoUrl && (
-                  <video src={getFullImageUrl(noti.videoUrl)} className="w-full h-auto max-h-48 object-contain rounded-lg mb-2 border border-blue-50 bg-black" muted autoPlay playsInline loop controls></video>
-                )}
-
-                <span className="text-xs text-gray-400 font-medium">{noti.time}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-
-        <div className="text-center mt-6">
-          <span className="text-xs text-gray-400">Bạn đã xem hết thông báo</span>
+  return <div className="notification-page ui-page">
+    <header className="ui-page-header flex items-center gap-2"><Bell size={20} /><h1 className="font-bold">Thông báo</h1></header>
+    <div className="notification-sections">
+      <section className="notification-section" aria-labelledby="order-notification-heading">
+        <div className="notification-section-header"><PackageCheck size={23} /><div><h2 id="order-notification-heading">Đơn hàng của bạn</h2><p>Theo dõi từng bước giao nhận</p></div></div>
+        {error && <p className="notification-error" role="status">{error}</p>}
+        {loading && <p className="notification-empty" role="status">Đang tải thông báo…</p>}
+        {!loading && !error && !events.length && !snapshots.length && <p className="notification-empty">Chưa có thông báo đơn hàng. Các cập nhật giao nhận sẽ xuất hiện tại đây.</p>}
+        <div className="order-notification-list" aria-label="Lịch sử cập nhật đơn hàng" tabIndex={0}>
+          {events.map(event => <button type="button" className="order-notification" key={event._id} data-notification-id={event._id}
+            disabled={event.kind === 'deleted'} onClick={() => openOrder(event.orderId)}>
+            <PackageCheck size={18} /><span><strong>{event.title}</strong><p>{event.message}</p><time dateTime={event.createdAt}>{date(event.createdAt)}</time></span>
+            {event.kind !== 'deleted' && <ChevronRight size={16} />}
+          </button>)}
+          {snapshots.map(order => <button type="button" className="order-notification" key={order._id} onClick={() => openOrder(order._id)}>
+            <PackageCheck size={18} /><span><strong>Đơn #{order.orderCode || order._id.slice(-8).toUpperCase()}</strong><p>{statusText[order.status] || 'Thông tin đơn hàng'}</p><small>Trạng thái hiện tại · {date(order.updatedAt || order.createdAt)}</small></span><ChevronRight size={16} />
+          </button>)}
+          {cursor && <button type="button" className="notification-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? 'Đang tải…' : 'Xem thông báo trước'}</button>}
         </div>
-      </div>
+      </section>
+      <section className="notification-section" aria-labelledby="bulletin-heading">
+        <div className="notification-section-header"><Gift size={23} /><div><h2 id="bulletin-heading">Tin tức & khuyến mãi</h2><p>Những cập nhật mới trong 3 ngày qua</p></div></div>
+        {announcementError && <p className="notification-error" role="status">{announcementError}</p>}
+        {announcementsLoading && <p className="notification-empty">Đang tải bảng tin…</p>}
+        {!announcementsLoading && !announcementError && !bulletins.length && <p className="notification-empty">Chưa có tin mới. AloShipp sẽ cập nhật ưu đãi tại đây.</p>}
+        {bulletins.map(item => <Bulletin key={item._id} item={item} />)}
+      </section>
+      {notices.length > 0 && <section className="notification-section" aria-labelledby="system-heading"><div className="notification-section-header"><Megaphone size={22} /><h2 id="system-heading">Thông tin từ AloShipp</h2></div>{notices.map(item => <Bulletin key={item._id} item={item} />)}</section>}
     </div>
-  );
-};
-
-export default CustomerNotifications;
+  </div>;
+}

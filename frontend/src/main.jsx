@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 import './ui-theme.css';
+import './components/festive-theme.css';
 import { ToastProvider } from './context/ToastContext';
 
 // Bỏ qua lỗi hiển thị từ Extension MetaMask của trình duyệt

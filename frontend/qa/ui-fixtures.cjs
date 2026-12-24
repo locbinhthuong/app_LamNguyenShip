@@ -50,6 +50,7 @@ async function setup(context, {shop=false, guest=false, empty=false}={}) {
     if (path==='/maps/autocomplete') return route.fulfill({json:{predictions:[]}});
     let data=[];
     if (path==='/auth/customer/me') data=user;
+    else if (path==='/orders/customer/notifications') data=[];
     else if (path==='/orders/customer/my') data=empty?[]:[order];
     else if (path==='/orders/estimate-fee') data={deliveryFee:20000,distanceKm:2.5,extraSurcharge:0,isRaining:false,rainFee:0,routeLine:[[8.989,105.195],[8.995,105.198]]};
     else if (path==='/orders/customer' || path==='/alofood/order') data={...order,...req.postDataJSON()};

@@ -61,6 +61,7 @@ const setupSocket = (io) => {
     } else if (['customer', 'shop'].includes(socket.user.role?.toLowerCase())) {
       socket.join(`customer_${socket.user.id}`);
       socket.join(`shop_${socket.user.id}`);
+      socket.emit('customer_notifications_ready');
       console.log(`[Socket] User ${socket.user.id} (${socket.user.role}) joined customer & shop rooms`);
     }
 

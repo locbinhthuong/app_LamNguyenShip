@@ -88,7 +88,7 @@ export default function AnimatedPage({ children, direction = 1 }) {
 
   return (
     <motion.div
-      className="absolute top-0 left-0 w-full h-full bg-gray-50 overflow-hidden"
+      className="app-page-transition absolute top-0 left-0 w-full h-full overflow-hidden"
       drag={isTab ? "x" : false}
       dragControls={dragControls}
       dragListener={false} 

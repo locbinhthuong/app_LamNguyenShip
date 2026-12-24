@@ -128,7 +128,7 @@ const Register = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden py-12">
+    <div className="tet-auth-page flex flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden py-12">
       {/* Background decoration */}
       <div className="absolute top-[10%] left-[-10%] w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
       <div className="absolute bottom-[20%] right-[-10%] w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>

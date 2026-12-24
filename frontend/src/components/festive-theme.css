@@ -1,0 +1,82 @@
+/* Shared Tet setting for customer/shop routes, including booking and auth. */
+body.customer-ui {
+  --ui-bg: #fff5e7; --ui-surface: #fffdf8; --ui-soft: #fff0da;
+  --ui-line: #e7ccb0; --ui-ink: #35231f; --ui-muted: #69534a;
+  --ui-action: #ad282a; --ui-action-hover: #8c2027;
+  background: var(--ui-bg); color: var(--ui-ink);
+}
+.tet-app-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #fff4e590 0%, #fff7ebb8 44%, #fff4e5ab 100%), url('/assets/tet-launch-art.png') center top / cover no-repeat; }
+.customer-app-root { z-index: 1; background: transparent !important; }
+.customer-ui :is(.app-shell, .app-page-scroll, .ui-page, .home-page, .delivery-form, .mesh-bg) { background: transparent; }
+.customer-ui .app-page-scroll > div { background-color: transparent; }
+.customer-ui :is(.bg-gray-50, .bg-slate-50) { background-color: #fff8ee; }
+.customer-ui .customer-app-root > :is(.ui-page, .booking-page) { background: transparent; }
+.customer-ui :is(.ui-page-header, .home-header, .profile-identity) {
+  background: linear-gradient(105deg, #fff8edee, #ffedd8f5); border-color: var(--ui-line);
+}
+.home-header { margin-bottom: 16px; padding-bottom: 12px; }
+.home-location-row { margin-bottom: 0; align-items: center; }
+.home-location { background: #fffdf8f5; border-color: #dfbb93; }
+.home-location-extra:empty { display: none; }
+.home-location-extra { display: flex; justify-content: flex-end; margin-top: 6px; }
+.home-services h2 { color: #87252a; display: flex; align-items: center; gap: 7px; }
+.home-services h2::before { content: ''; width: 18px; height: 18px; background: url('/assets/mai-blossom.svg') center / contain no-repeat; }
+.home-service { border-color: #e4c29d; background: #fffdf7f5; box-shadow: 0 3px 9px #6d341509; transition: transform .18s, border-color .18s; }
+.home-service:active { transform: scale(.98); }
+.home-service-primary { color: #fff8e6; background: linear-gradient(125deg, #ad282a, #8b202c); border-color: #af3430; }
+.home-service-food { background: linear-gradient(140deg, #fffaf0, #ffebbf); }
+.home-service-food .ui-icon-disc { background: #a0440c; }
+.home-service .ui-icon-disc { box-shadow: 0 0 0 3px #eec98b25; }
+.customer-ui :is(.app-bottom-nav, .app-sidebar) { background: #fffdf8fa; border-color: #ddbb94; }
+.app-bottom-nav { box-shadow: 0 -3px 16px #7a331509; }
+.app-nav-item.is-active .app-nav-icon { background: #ffeacc; border-radius: 10px; box-shadow: 0 0 0 5px #ffeacc; }
+.app-sidebar-brand { border-bottom: 1px solid #ead5bb; margin-bottom: 16px; }
+.customer-ui .input-field { background: #fffbf3; }
+.customer-ui :is(.bg-blue-50, .bg-indigo-50) { background-color: #fff0d8; }
+.customer-ui :is(.text-gray-800, .text-gray-900, .text-slate-800, .text-slate-900) { color: #35231f; }
+.customer-ui :is(.text-gray-500, .text-slate-500) { color: #766056; }
+.tet-petals { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; contain: strict; }
+.tet-petals img { position: absolute; top: -30px; width: var(--size); height: var(--size); opacity: .35;
+  animation: tet-app-fall var(--duration) var(--delay) linear infinite; }
+.tet-petals.is-paused img { animation-play-state: paused; }
+@keyframes tet-app-fall { from { transform: translate3d(-14px,-30px,0) rotate(0deg); } to { transform: translate3d(20px,110dvh,0) rotate(300deg); } }
+.notification-sections { max-width: 760px; margin: auto; padding: 16px; display: grid; gap: 18px; }
+.notification-section { background: #fffdf8f7; border: 1px solid #e3c6a4; border-radius: 18px; overflow: hidden; }
+.notification-section-header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #efddc6; background: #fff2df; }
+.notification-section-header svg { color: #ad282a; flex-shrink: 0; }
+.notification-section-header h2 { font-size: 15px; font-weight: 750; color: #82272a; }
+.notification-section-header p { font-size: 12px; color: #7d6152; margin-top: 2px; }
+.order-notification-list { max-height: 410px; overflow-y: auto; overscroll-behavior: contain; }
+.order-notification { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 14px 16px; text-align: left; border-bottom: 1px solid #f0e2d2; }
+.order-notification > svg { color: #b54e28; margin-top: 2px; flex-shrink: 0; }
+.order-notification > span { min-width: 0; flex: 1; }
+.order-notification strong, .order-notification time, .order-notification small { display: block; }
+.order-notification strong { font-size: 13px; }
+.order-notification p { margin: 4px 0; overflow-wrap: anywhere; }
+.order-notification time, .order-notification small { font-size: 11px; color: #806a5f; }
+.notification-empty, .notification-error { padding: 18px 16px; font-size: 13px; color: #765f50; }
+.notification-error { color: #a0282b; background: #fff1e9; }
+.notification-more { padding: 12px; min-height: 44px; width: 100%; color: #a22a2d; font-size: 13px; font-weight: 700; }
+.bulletin-card { margin: 14px; border: 1px solid #eddbc5; border-radius: 13px; overflow: hidden; background: #fffdfa; }
+.bulletin-card img { width: 100%; max-height: 240px; object-fit: contain; background: #fff3e4; }
+.bulletin-copy { padding: 14px; }
+.bulletin-kind { display: inline-block; font-size: 10px; letter-spacing: .07em; font-weight: 750; color: #9b272b; background: #ffedce; border-radius: 5px; padding: 4px 7px; margin-bottom: 8px; }
+.bulletin-copy h3 { line-height: 1.4; font-weight: 750; margin-bottom: 7px; }
+.bulletin-copy p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bulletin-copy details { margin-top: 4px; }
+.bulletin-copy summary { cursor: pointer; color: #9a272b; padding: 8px 0; font-size: 12px; font-weight: 700; }
+.bulletin-copy time { display: block; font-size: 11px; color: #806a5f; margin-top: 10px; }
+@media (min-width: 768px) { .tet-app-backdrop { background-position: center, center 30%; } .home-header { margin-top: 16px; } .order-notification-list { max-height: 480px; } }
+@media (prefers-reduced-motion: reduce) { .tet-petals { display: none; } .home-service { transition: none; } }
+
+.customer-ui .app-shell .app-page-scroll > div,
+.customer-ui .customer-app-root > .booking-page { background: transparent; }
+.customer-ui .tet-auth-page { background: transparent; overflow-y: auto; }
+.customer-ui .tet-auth-page > .animate-blob { display: none; }
+.customer-ui .tet-auth-page > .bg-white\/80 { background: #fffdf5f5; border-color: #e5c39d; }
+.customer-ui .food-header { background: #fff4e8f5; border-color: #e7ccb0; }
+.customer-ui .food-categories { background: #fff5e9e8; }
+
+.customer-ui .tet-auth-page button[type="submit"] { background: var(--ui-action); color: #fff8ed; box-shadow: none; }
+.customer-ui .tet-auth-page input { background: #fff5e7; border-color: #e7ccb0; }

@@ -12,3 +12,20 @@ Build the frontend first with `npm --prefix frontend run build`.
 Set `PLAYWRIGHT_MODULE` to your installed Playwright module if the local Codex runtime path differs. Screenshots and result JSON are generated in this directory and excluded from Git.
 
 Run a local preview with `npm --prefix frontend run preview -- --host 127.0.0.1 --port 5178`. The preview itself uses the app's configured API. Only the automated tests intercept API traffic.
+
+
+## Customer/shop Tet notifications
+
+Run `node frontend/qa/notifications.cjs` after `npm --prefix frontend run build`.
+The fixtures block production API mutations. The test checks both roles: home
+simplification, separate order/bulletin sections, live event deduplication,
+admin edit/removal invalidation, 72-hour expiry while open, reconnect recovery,
+failed order API isolation, order navigation and reduced motion.
+
+Backend integration (local ephemeral MongoDB + actual Socket.IO connections):
+`node --test backend/tests/customer-notifications.integration.test.cjs`.
+This checks recipient isolation, persisted lifecycle events, pagination/auth,
+atomic outbox recovery, announcement CRUD events, expiry and safe media cleanup.
+
+The earlier `ui-contract.cjs` is an audit for the previous UI-only migration.
+It is not the contract for this explicitly requested notification functionality.

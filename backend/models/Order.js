@@ -386,4 +386,6 @@ orderSchema.virtual('orderCode').get(function() {
   return `DH${this._id.toString().slice(-8).toUpperCase()}`;
 });
 
+orderSchema.plugin(require('../utils/customerOrderNotifications').orderNotificationPlugin);
+
 module.exports = mongoose.model('Order', orderSchema);

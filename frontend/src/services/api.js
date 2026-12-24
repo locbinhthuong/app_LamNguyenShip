@@ -179,3 +179,5 @@ export const getFullImageUrl = (path) => {
   
   return `${baseUrl}/${cleanPath}`;
 };
+
+export const getOrderNotifications = async (before) => (await api.get('/orders/customer/notifications', { params: before ? { before } : {} })).data;

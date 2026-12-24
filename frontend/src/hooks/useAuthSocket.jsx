@@ -86,64 +86,33 @@ export const useAuthSocket = () => {
         socket.off('order_deleted_event');
         socket.off('driver_location_update');
 
-        socket.on('order_updated', (order) => {
-          let message = `Đơn hàng ${order.orderCode || ''} đã được cập nhật trạng thái.`;
-          let type = 'info';
-
-          if (order.status === 'WAITING_SHOP') {
-            message = `Đơn đồ ăn ${order.orderCode || ''} đang chờ quán xác nhận!`;
-            type = 'info';
-            playCustomerPing();
-          } else if (order.status === 'PENDING') {
-            message = `Đơn hàng ${order.orderCode || ''} đang được hệ thống tìm tài xế!`;
-            type = 'info';
-            playCustomerPing();
-          } else if (order.status === 'ACCEPTED') {
-            if (order.serviceType === 'DAT_XE') {
-              message = `Tài xế ${order.assignedTo?.name || ''} đã nhận chuyến và đang đến đón bạn!`;
-            } else {
-              message = `Tài xế ${order.assignedTo?.name || ''} đã nhận đơn và đang đi lấy hàng!`;
-            }
-            type = 'success';
-            playCustomerPing();
-          } else if (order.status === 'PICKED_UP' || order.status === 'DELIVERING') {
-            if (order.serviceType === 'DAT_XE') {
-              message = `Tài xế đã đón bạn thành công! Đang trong hành trình di chuyển...`;
-            } else {
-              message = `Tài xế đã lấy hàng và đang trên đường giao!`;
-            }
-            type = 'warning';
-            playCustomerPing();
-          } else if (order.status === 'COMPLETED') {
-            if (order.serviceType === 'DAT_XE') {
-              message = `Chuyến đi ${order.orderCode || ''} đã hoàn thành. Cảm ơn quý khách đã tin dùng!`;
-            } else {
-              message = `Đơn hàng ${order.orderCode || ''} đã giao thành công. Cảm ơn quý khách!`;
-            }
-            type = 'success';
-            playCustomerPing();
-          } else if (order.status === 'CANCELLED') {
-            message = `Đơn hàng ${order.orderCode || ''} đã bị hủy${order.cancelReason ? `: ${order.cancelReason}` : '.'}`;
-            type = 'error';
-            playCustomerPing();
-          } else if (order.status === 'DRAFT') {
-            if (order.adminReviewed && order.deliveryFee > 0) {
-              message = `💰 Đơn hàng ${order.orderCode || ''} đã có báo giá cước (${order.deliveryFee.toLocaleString('vi-VN')}đ). Vui lòng xác nhận!`;
-            } else {
-              message = `Thông tin đơn hàng ${order.orderCode || ''} vừa được Tổng đài cập nhật.`;
-            }
-            type = 'info';
-            playCustomerPing();
-          }
-
-          showToast(message, type, 6000);
-
-          // Phát một custom event truyền kèm cục data order mới nhất
+        let canonicalNotifications = false;
+        const seen = new Set();
+        socket.on('customer_notifications_ready', () => { canonicalNotifications = true; });
+        socket.on('disconnect', () => { canonicalNotifications = false; });
+        socket.on('connect', () => {
+          window.dispatchEvent(new Event('customer_socket_connected'));
+          window.dispatchEvent(new Event('refresh_orders_data'));
+        });
+        socket.on('announcements_changed', data => window.dispatchEvent(new CustomEvent('announcements_changed', { detail: data })));
+        socket.on('customer_order_notification', event => {
+          if (!event?._id || seen.has(event._id)) return;
+          seen.add(event._id);
+          if (seen.size > 500) seen.delete(seen.values().next().value);
+          showToast(`${event.title}: ${event.message}`, event.status === 'CANCELLED' ? 'error' : 'info', 6000);
+          playCustomerPing();
+          window.dispatchEvent(new CustomEvent('customer_order_notification', { detail: event }));
+          // Fetch authoritative order data; a notification is not a full order.
+          window.dispatchEvent(new Event('refresh_orders_data'));
+          if (event.kind === 'deleted') window.dispatchEvent(new CustomEvent('order_deleted_event', { detail: event.orderId }));
+        });
+        socket.on('order_updated', order => {
+          // Legacy events still refresh screens, without duplicate toasts from
+          // the customer/shop union rooms on the new backend.
+          if (!canonicalNotifications) showToast(`Đơn hàng ${order.orderCode || ''} vừa được cập nhật.`, 'info', 6000);
           window.dispatchEvent(new CustomEvent('refresh_orders_data', { detail: order }));
         });
-
-        socket.on('order_deleted_event', (orderId) => {
-          showToast('Đơn hàng của bạn đã bị xoá khỏi hệ thống bởi Admin.', 'error', 5000);
+        socket.on('order_deleted_event', orderId => {
           window.dispatchEvent(new CustomEvent('order_deleted_event', { detail: orderId }));
         });
 
@@ -187,6 +156,7 @@ export const useAuthSocket = () => {
 
     return () => {
       removeVerificationListener();
+      disconnectSocket();
       window.removeEventListener('auth_change', handleAuthChange);
       window.removeEventListener('api_unauthorized', handleAuthChange);
     };
