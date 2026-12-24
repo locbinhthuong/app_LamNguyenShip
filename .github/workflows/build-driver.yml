@@ -174,7 +174,7 @@ jobs:
           IPA_PATH=$(find "$RUNNER_TEMP/export" -name '*.ipa' -print -quit)
           test -n "$IPA_PATH"
           echo "Uploading Driver $DRIVER_IOS_VERSION ($DRIVER_IOS_BUILD) to TestFlight"
-          fastlane pilot upload --api_key_path "$DRIVER_ASC_KEY_PATH" --ipa "$IPA_PATH" --changelog "Sửa xác nhận nhận đơn cho tài xế không VIP; khôi phục hiển thị đơn đang chạy sau cập nhật; báo mưa cần 1–2 ảnh, admin xem ảnh theo đơn và ảnh tự xóa khi sang ngày mới."
+          fastlane pilot upload --api_key_path "$DRIVER_ASC_KEY_PATH" --ipa "$IPA_PATH"
           echo "Apple processed Driver $DRIVER_IOS_VERSION ($DRIVER_IOS_BUILD)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove temporary App Store credentials

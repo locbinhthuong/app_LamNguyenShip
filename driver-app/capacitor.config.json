@@ -7,10 +7,10 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1000,
+      "launchShowDuration": 200,
       "launchAutoHide": true,
-      "backgroundColor": "#3b82f6",
-      "androidSplashResourceName": "splash",
+      "backgroundColor": "#fff0dc",
+      "androidSplashResourceName": "driver_launch_screen",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false,
       "splashFullScreen": true,
@@ -25,5 +25,6 @@
     "LocalNotifications": {
       "presentationOptions": ["sound"]
     }
-  }
+  },
+  "backgroundColor": "#fff0dc"
 }

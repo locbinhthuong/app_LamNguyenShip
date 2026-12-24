@@ -23,6 +23,7 @@ import { Capacitor } from '@capacitor/core';
 import { NativeAudio } from '@capacitor-community/native-audio';
 import { Haptics } from '@capacitor/haptics';
 import { GpsProvider } from './context/GpsContext';
+import { useStartupSplash } from './utils/useStartupSplash';
 
 const SOCKET_URL = import.meta.env.VITE_API_URL || 'https://api.aloshipp.com';
 
@@ -96,7 +97,8 @@ const PrivateRoute = ({ children }) => {
 };
 
 function AppContent() {
-  const { driver, logout, loadProfile } = useAuth();
+  const { driver, loading: authLoading, logout, loadProfile } = useAuth();
+  useStartupSplash(authLoading);
   const socketRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,19 +140,8 @@ function AppContent() {
     locationRef.current = location;
   }, [navigate, location]);
 
-  // Ép Trình duyệt nhả quyền phát Âm thanh (Vượt qua chính sách cấm AutoPlay) và Tắt Splash Screen
+  // Initialize existing order alarms independently of the startup screen.
   useEffect(() => {
-    // Ẩn Splash Screen
-    const splashScreen = document.getElementById('splash-screen');
-    if (splashScreen) {
-      const timeElapsed = performance.now();
-      const remainingTime = Math.max(0, 1500 - timeElapsed);
-      setTimeout(() => {
-        splashScreen.classList.add('fade-out');
-        setTimeout(() => splashScreen.remove(), 400);
-      }, remainingTime);
-    }
-
     const initAudio = async () => {
       if (!fallbackAudioRef.current) {
         try {
