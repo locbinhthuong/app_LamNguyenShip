@@ -200,7 +200,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
         
         {/* DROPDOWN DANH SÁCH GỢI Ý ĐỊA CHỈ */}
         {status === 'OK' && (
-          <div className="absolute left-4 right-4 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 max-h-60 overflow-y-auto z-[2000] divide-y divide-gray-50">
+          <div className="absolute left-4 right-4 top-full mt-2 bg-white rounded-xl shadow-none border border-gray-100 max-h-60 overflow-y-auto z-[2000] divide-y divide-gray-50">
             {data.map((p, index) => (
               <div 
                 key={index} 
@@ -216,8 +216,8 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
 
         {/* LỊCH SỬ TÌM KIẾM */}
         {status !== 'OK' && searchQuery.trim().length < 2 && recentSearches.length > 0 && (
-          <div className="absolute left-4 right-4 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 max-h-60 overflow-y-auto z-[2000] divide-y divide-gray-50">
-            <div className="px-4 py-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider bg-gray-50">
+          <div className="absolute left-4 right-4 top-full mt-2 bg-white rounded-xl shadow-none border border-gray-100 max-h-60 overflow-y-auto z-[2000] divide-y divide-gray-50">
+            <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider bg-gray-50">
               Tìm kiếm gần đây
             </div>
             {recentSearches.map((p, index) => (
@@ -266,7 +266,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
 
         {/* GHIM CỐ ĐỊNH Ở GIỮA BẢN ĐỒ */}
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-full z-[400] pointer-events-none flex flex-col items-center">
-          <div className="bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg mb-1 shadow-md whitespace-nowrap animate-bounce">
+          <div className="bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg mb-1 shadow-none whitespace-nowrap animate-bounce">
             Lấy hàng tại đây
           </div>
           <div className="relative">
@@ -284,7 +284,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
         <button 
           type="button"
           onClick={locateMe} 
-          className="absolute bottom-16 right-4 z-[2000] bg-white p-3 rounded-full shadow-lg border border-gray-100 text-blue-600 active:scale-90 transition-transform"
+          className="absolute bottom-16 right-4 z-[2000] bg-white p-3 rounded-full shadow-none border border-gray-100 text-blue-600 active:scale-90 transition-transform"
         >
           <Target size={24} />
         </button>
@@ -293,7 +293,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
         <button 
           type="button"
           onClick={() => setMapType(prev => prev === 'roadmap' ? 'satellite' : 'roadmap')} 
-          className="absolute top-1/2 right-4 -translate-y-1/2 z-[2000] bg-white px-3 py-2 rounded-xl shadow-lg border border-gray-100 flex items-center gap-2 hover:bg-blue-50 transition-colors"
+          className="absolute top-1/2 right-4 -translate-y-1/2 z-[2000] bg-white px-3 py-2 rounded-xl shadow-none border border-gray-100 flex items-center gap-2 hover:bg-blue-50 transition-colors"
         >
           <Layers size={18} className={mapType === 'satellite' ? 'text-blue-600' : ''} />
           <span className="text-xs font-bold">{mapType === 'roadmap' ? 'Vệ tinh' : 'Bản đồ'}</span>
@@ -301,7 +301,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
       </div>
 
       {/* FOOTER: XÁC NHẬN VỊ TRÍ */}
-      <div className="bg-white p-5 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-[1000] sticky bottom-0 border-t border-gray-100">
+      <div className="bg-white p-5 shadow-none z-[1000] sticky bottom-0 border-t border-gray-100">
         <div className="flex items-start gap-3 mb-5">
           <MapPin size={24} className="text-blue-600 mt-1 flex-shrink-0" />
           <div className="flex-1">
@@ -320,7 +320,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
           type="button"
           onClick={handleConfirm}
           disabled={isLoadingAddress || !isLoaded}
-          className={`w-full py-4 text-center rounded-2xl font-bold text-white shadow-xl transition-all ${
+          className={`w-full py-4 text-center rounded-2xl font-bold text-white shadow-none transition-all ${
             isLoadingAddress || !isLoaded ? 'bg-blue-300' : 'bg-blue-600 active:bg-blue-700 active:scale-[0.98]'
           }`}
         >

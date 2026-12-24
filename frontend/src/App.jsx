@@ -60,29 +60,20 @@ function App() {
 
   useEffect(() => {
     const splashScreen = document.getElementById('splash-screen');
-    if (splashScreen) {
-      const timeElapsed = performance.now();
-      const remainingTime = Math.max(0, 1500 - timeElapsed);
-      setTimeout(() => {
-        splashScreen.classList.add('fade-out');
-        setTimeout(() => {
-          splashScreen.remove();
-          if (Capacitor.isNativePlatform()) {
-            SplashScreen.hide().catch(() => {});
-          }
-        }, 400);
-      }, remainingTime);
-    } else {
-      if (Capacitor.isNativePlatform()) {
-        SplashScreen.hide().catch(() => {});
-      }
-    }
-    
+    let removeTimer;
+    // Reveal the animated web launch screen over the matching native artwork.
+    if (Capacitor.isNativePlatform()) SplashScreen.hide().catch(() => {});
+    const splashTimer = setTimeout(() => {
+      window.dispatchEvent(new Event('customer-app-ready'));
+      splashScreen?.classList.add('fade-out');
+      removeTimer = setTimeout(() => splashScreen?.remove(), 200);
+    }, Math.max(0, 1500 - performance.now()));
+
     const initNativeUI = async () => {
       if (Capacitor.isNativePlatform()) {
         try {
-          await StatusBar.setStyle({ style: Style.Light });
-          await StatusBar.setBackgroundColor({ color: '#f8fafc' });
+          await StatusBar.setStyle({ style: Style.Dark });
+          await StatusBar.setBackgroundColor({ color: '#f8f9ff' });
           await Keyboard.setAccessoryBarVisible({ isVisible: false });
         } catch (e) {
           console.warn('Native UI plugin error:', e);
@@ -109,6 +100,7 @@ function App() {
       }
     };
     checkAppVersion();
+    return () => { clearTimeout(splashTimer); clearTimeout(removeTimer); };
   }, []);
 
   return (

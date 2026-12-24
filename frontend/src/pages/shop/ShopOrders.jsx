@@ -64,19 +64,18 @@ const ShopOrders = () => {
     return (
       <div 
         key={order._id} 
-        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-sm"
+        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-none"
         onClick={() => navigate(`/shop/order/${order._id}`)}
       >
-        <div className={`absolute top-0 left-0 w-1.5 h-full ${statusCfg.bg.replace('bg-', 'bg-').replace('-50', '-500')}`}></div>
         
         <div className="flex justify-between items-center mb-3 pl-2">
           <div className="flex flex-col">
             <span className="text-sm font-bold text-gray-800">
               Đơn Khách Đặt #{order.orderCode || order._id.slice(-6).toUpperCase()}
             </span>
-            <span className="text-[10px] text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+            <span className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
           </div>
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${statusCfg.bg} ${statusCfg.color}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${statusCfg.bg} ${statusCfg.color}`}>
             {statusCfg.icon}
             {statusCfg.text}
           </div>
@@ -90,7 +89,7 @@ const ShopOrders = () => {
             </div>
             <div className="text-right">
                <p className="text-sm font-bold text-blue-600">{(alofoodDetails?.foodTotal || 0).toLocaleString('vi-VN')}đ</p>
-               <p className="text-[10px] text-gray-400">{alofoodDetails?.cartItems?.length || 0} món</p>
+               <p className="text-xs text-gray-400">{alofoodDetails?.cartItems?.length || 0} món</p>
             </div>
           </div>
           
@@ -100,7 +99,7 @@ const ShopOrders = () => {
                 <div key={idx} className="flex justify-between items-start text-xs">
                   <div className="flex-1 pr-2">
                     <span className="font-bold text-gray-700">{item.quantity}x</span> <span className="text-gray-600">{item.name}</span>
-                    {item.note && <p className="text-[10px] text-orange-600 italic mt-0.5">Note: {item.note}</p>}
+                    {item.note && <p className="text-xs text-orange-600 italic mt-0.5">Note: {item.note}</p>}
                   </div>
                   <span className="text-gray-500 font-medium">{(item.price * item.quantity).toLocaleString()}đ</span>
                 </div>
@@ -141,7 +140,7 @@ const ShopOrders = () => {
                   alert(err.response?.data?.message || 'Lỗi server');
                 }
               }}
-              className="flex-1 bg-blue-600 text-white font-bold py-2 rounded-xl text-sm hover:bg-blue-700 transition-colors shadow-md shadow-blue-500/20"
+              className="flex-1 bg-blue-600 text-white font-bold py-2 rounded-xl text-sm hover:bg-blue-700 transition-colors shadow-none"
             >
               Nhận đơn
             </button>
@@ -165,7 +164,7 @@ const ShopOrders = () => {
                   }
                 }
               }}
-              className="flex-1 bg-green-500 text-white font-bold py-2.5 rounded-xl text-sm hover:bg-green-600 transition-colors shadow-md shadow-green-500/20"
+              className="flex-1 bg-green-500 text-white font-bold py-2.5 rounded-xl text-sm hover:bg-green-600 transition-colors shadow-none shadow-green-500/20"
             >
               Đã giao cho tài xế
             </button>
@@ -184,12 +183,12 @@ const ShopOrders = () => {
 
   return (
     <div className="flex flex-col min-h-screen w-full bg-gray-50 font-sans overflow-hidden">
-      <div className="shrink-0 bg-white px-4 py-3 safe-pt relative z-40 flex items-center justify-center border-b border-gray-100 shadow-sm">
+      <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt relative z-40 flex items-center justify-center border-b border-gray-100 shadow-none">
         <span className="font-bold text-gray-800 text-lg">Đơn Khách Đặt (AloFood)</span>
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-white shadow-sm border-b border-gray-100 z-30 sticky top-[52px]">
+      <div className="flex bg-white shadow-none border-b border-gray-100 z-30 sticky top-[52px]">
         {[
           { id: 'NEW', label: 'Đơn mới' },
           { id: 'PROCESSING', label: 'Đang xử lý' },
@@ -231,7 +230,7 @@ const ShopOrders = () => {
       {/* Modal Hủy Đơn */}
       {cancelModalVisible && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+          <div className="bg-white rounded-2xl p-5 w-full max-w-sm shadow-none">
             <h3 className="text-lg font-bold text-gray-800 mb-2">Hủy đơn hàng</h3>
             <p className="text-sm text-gray-600 mb-4">Vui lòng nhập lý do hủy để thông báo cho khách hàng.</p>
             <textarea

@@ -76,7 +76,7 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 15 }}
           transition={{ duration: 0.25 }}
-          className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]"
+          className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-none border border-slate-100 flex flex-col max-h-[90vh]"
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
@@ -86,7 +86,7 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
                 <ShieldCheck size={22} className="text-white" />
               </div>
               <div>
-                <h3 className="font-extrabold text-base leading-tight">Xác Minh Tài Khoản</h3>
+                <h3 className="font-bold text-base leading-tight">Xác Minh Tài Khoản</h3>
                 <p className="text-[11px] text-white/80">Phòng chống bom hàng & tài khoản rác</p>
               </div>
             </div>
@@ -107,7 +107,7 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
                   <Clock size={36} />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-gray-800 text-lg">Đang Chờ Admin Xác Minh</h4>
+                  <h4 className="font-bold text-gray-800 text-lg">Đang Chờ Admin Xác Minh</h4>
                   <p className="text-xs text-gray-500 mt-1.5 leading-relaxed px-2">
                     Hồ sơ của bạn đang được Ban quản trị AloShipp kiểm tra số điện thoại chính chủ qua Zalo/cuộc gọi. Vui lòng đợi trong giây lát.
                   </p>
@@ -125,13 +125,13 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
                       href="https://zalo.me/0765120777" 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs shadow-sm"
+                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs shadow-none"
                     >
                       <MessageSquare size={14} /> Nhắn Zalo Admin
                     </a>
                     <a 
                       href="tel:0765120777" 
-                      className="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs shadow-sm"
+                      className="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs shadow-none"
                     >
                       <Phone size={14} /> Gọi Hotline
                     </a>
@@ -189,7 +189,7 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
                     placeholder="Ví dụ: 0912345678"
                     className="w-full border border-gray-300 rounded-xl p-3 text-sm font-bold text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                   />
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 mt-1">
                     Ban quản trị sẽ đối chiếu số này trên Zalo để duyệt tài khoản cho bạn.
                   </p>
                 </div>
@@ -211,7 +211,7 @@ const AccountVerificationModal = ({ isOpen, onClose, user, onVerifiedSuccess }) 
                   <button 
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                    className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-none active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
                   >
                     <Send size={16} />
                     {submitting ? 'Đang gửi yêu cầu...' : 'Gửi Yêu Cầu Xác Minh'}

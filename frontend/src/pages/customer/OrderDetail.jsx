@@ -381,7 +381,7 @@ export default function OrderDetail() {
   return (
     <div className="flex flex-col flex-1 w-full bg-slate-50 overflow-hidden font-sans">
       {/* Header */}
-      <div className="shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center gap-3 shadow-sm border-b border-slate-100">
+      <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center gap-3 shadow-none border-b border-slate-100">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-slate-600 active:scale-90 transition-transform">
           <ArrowLeft size={22} />
         </button>
@@ -389,7 +389,7 @@ export default function OrderDetail() {
           <h1 className="font-bold text-slate-800 text-lg">
             {isShopViewer ? 'Chi Tiết Đơn Hàng (Cửa Hàng)' : 'Chi Tiết Đơn Hàng'}
           </h1>
-          <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+          <p className="text-xs text-slate-500 uppercase tracking-widest font-bold">
             #{order.orderCode || order._id.slice(-8).toUpperCase()}
           </p>
         </div>
@@ -403,7 +403,7 @@ export default function OrderDetail() {
 
         {/* BẢN ĐỒ THEO DÕI HÀNH TRÌNH ĐƯỜNG BỘ & VỊ TRÍ TÀI XẾ THỜI GIAN THỰC */}
         {allMapPoints.length > 0 && order.status !== 'CANCELLED' && (
-          <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm relative">
+          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-none relative">
             <div className="h-64 w-full relative z-0">
               <MapContainer
                 center={driverPt || pickupPt || deliveryPt || [10.045162, 105.746854]}
@@ -452,20 +452,20 @@ export default function OrderDetail() {
               </MapContainer>
 
               {/* Badge thông báo trạng thái bản đồ đường bộ */}
-              <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-md border border-slate-100 flex items-center gap-2">
+              <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-none border border-slate-100 flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${driverPt ? 'bg-emerald-500 animate-ping' : 'bg-blue-500'}`}></span>
-                <span className="text-[11px] font-extrabold text-slate-700">
+                <span className="text-[11px] font-bold text-slate-700">
                   {driverPt ? 'GPS tài xế trực tiếp (Đường bộ)' : 'Lộ trình đường bộ thực tế'}
                 </span>
               </div>
 
               {/* Chú thích màu đường */}
-              <div className="absolute top-12 left-3 z-[400] bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-xl shadow-sm border border-slate-100 text-[10px] font-bold text-slate-600 flex flex-col gap-0.5">
+              <div className="absolute top-12 left-3 z-[400] bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-xl shadow-none border border-slate-100 text-xs font-bold text-slate-600 flex flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
                   <span className="w-3 h-1 bg-blue-600 rounded-full inline-block"></span> Lộ trình đơn
                 </div>
                 {driverPt && (
-                  <div className="flex items-center gap-1.5 text-emerald-700 font-extrabold">
+                  <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
                     <span className="w-3 h-1 bg-emerald-500 rounded-full inline-block"></span> Đường xế đang chạy
                   </div>
                 )}
@@ -475,7 +475,7 @@ export default function OrderDetail() {
                 <button
                   type="button"
                   onClick={() => setFollowTrigger(prev => prev + 1)}
-                  className="absolute bottom-3 right-3 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-100 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition-transform"
+                  className="absolute bottom-3 right-3 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-none border border-slate-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-transform"
                 >
                   <LocateFixed size={14} /> Tâm tài xế
                 </button>
@@ -486,7 +486,7 @@ export default function OrderDetail() {
         
         {/* Khối Trạng Thái Hoạt Động (Stepper) */}
         {!['CANCELLED'].includes(order.status) ? (
-          <div className="bg-white p-5 rounded-3xl border border-slate-100 mb-2">
+          <div className="bg-white p-5 rounded-2xl border border-slate-100 mb-2">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">TIẾN ĐỘ ĐƠN HÀNG</h3>
             <div className="relative flex flex-col gap-5 pl-4 before:absolute before:inset-y-2 before:left-[21px] before:w-[2px] before:bg-slate-100">
               {STEPS.map((step, index) => {
@@ -505,24 +505,24 @@ export default function OrderDetail() {
                       <p className={`text-sm font-bold ${isCurrent ? 'text-blue-600' : isCompleted ? 'text-slate-700' : 'text-slate-400'}`}>
                         {step.label}
                       </p>
-                      {isCurrent && order.status === 'PENDING' && <p className="text-[10px] text-slate-500">Đang tìm tài xế gần nhất...</p>}
+                      {isCurrent && order.status === 'PENDING' && <p className="text-xs text-slate-500">Đang tìm tài xế gần nhất...</p>}
                       {isCurrent && order.status === 'DRAFT' && (
-                        <p className="text-[10px] text-amber-600 font-semibold">
+                        <p className="text-xs text-amber-600 font-semibold">
                           {order.adminReviewed && order.deliveryFee > 0
                             ? 'Tổng đài đã báo giá! Vui lòng bấm Xác nhận bên dưới.'
                             : 'Đang chờ tổng đài kiểm tra và báo cước phí...'}
                         </p>
                       )}
                       {isCurrent && order.status === 'WAITING_SHOP' && (
-                        <p className="text-[10px] text-amber-600 font-semibold">
+                        <p className="text-xs text-amber-600 font-semibold">
                           {isShopViewer ? 'Đơn hàng mới! Vui lòng bấm "Nhận Đơn" bên dưới.' : 'Đang chờ quán ăn xác nhận...'}
                         </p>
                       )}
                       {isCurrent && order.status === 'ACCEPTED' && (
-                        <p className="text-[10px] text-blue-600 font-semibold">Tài xế đã nhận đơn và đang di chuyển đến điểm lấy hàng.</p>
+                        <p className="text-xs text-blue-600 font-semibold">Tài xế đã nhận đơn và đang di chuyển đến điểm lấy hàng.</p>
                       )}
                       {isCurrent && order.status === 'DELIVERING' && (
-                        <p className="text-[10px] text-emerald-600 font-semibold">Tài xế đang trên đường di chuyển đến điểm giao...</p>
+                        <p className="text-xs text-emerald-600 font-semibold">Tài xế đang trên đường di chuyển đến điểm giao...</p>
                       )}
                     </div>
                   </div>
@@ -539,15 +539,15 @@ export default function OrderDetail() {
 
         {/* Khối Thông Tin Tài Xế (Bật khi có xế) - Hiển thị giống hệt nhau cho Khách & Shop */}
         {order.assignedTo && (
-          <div className="bg-white p-4 rounded-3xl border border-slate-100 mb-2 flex flex-col gap-3">
+          <div className="bg-white p-4 rounded-2xl border border-slate-100 mb-2 flex flex-col gap-3">
             <div className="flex justify-between items-center">
                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1"><Truck size={14}/> THÔNG TIN TÀI XẾ</h3>
-               <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-lg">
+               <span className="text-xs bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-lg">
                  {order.assignedTo.driverCode ? `Mã Xế: ${order.assignedTo.driverCode}` : 'Đã Có Xế'}
                </span>
             </div>
             <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 border-2 border-white shadow-sm">
+               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 border-2 border-white shadow-none">
                  {order.assignedTo.avatar ? (
                    <img
                      src={getFullImageUrl(order.assignedTo.avatar)}
@@ -565,12 +565,12 @@ export default function OrderDetail() {
                    {order.assignedTo.licensePlate || order.assignedTo.vehiclePlate || 'Đang cập nhật biển số'}
                  </p>
                  {driverPt && (
-                   <p className="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
+                   <p className="text-xs text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Đang trực tuyến
                    </p>
                  )}
                </div>
-               <a href={`tel:${order.assignedTo.phone}`} className="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center shadow-lg shadow-green-200 transition-transform active:scale-95 shrink-0">
+               <a href={`tel:${order.assignedTo.phone}`} className="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center shadow-none shadow-green-200 transition-transform active:scale-95 shrink-0">
                  <PhoneCall size={18} />
                </a>
             </div>
@@ -581,13 +581,13 @@ export default function OrderDetail() {
         {order.status === 'COMPLETED' && order.assignedTo && (
           <div className="mb-2">
             {order.driverRating?.stars ? (
-              <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+              <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-none">
                 <div className="flex justify-between items-center mb-1.5">
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                     <Star size={14} className="text-amber-500 fill-amber-500" /> ĐÁNH GIÁ CHUYẾN ĐI
                   </h3>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
+                    <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
                       {order.driverRating.stars} ★ {order.driverRating.satisfaction === 'SATISFIED' ? 'Hài lòng' : 'Chưa hài lòng'}
                     </span>
                     <button
@@ -618,7 +618,7 @@ export default function OrderDetail() {
               <button
                 type="button"
                 onClick={() => setShowRatingModal(true)}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all text-sm animate-pulse"
+                className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-2xl shadow-none shadow-amber-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all text-sm animate-pulse"
               >
                 <Star size={18} className="fill-white" />
                 Đánh Giá Bác Tài & Dịch Vụ
@@ -629,7 +629,7 @@ export default function OrderDetail() {
 
         {/* Khối Thông Tin Món Ăn (Chỉ dành cho ALOFOOD) */}
         {order.serviceType === 'ALOFOOD' && order.alofoodDetails && (
-          <div className="bg-white p-5 rounded-3xl border border-slate-100 mb-2">
+          <div className="bg-white p-5 rounded-2xl border border-slate-100 mb-2">
              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1"><Package size={14}/> THÔNG TIN ĐƠN HÀNG</h3>
              
              <div className="space-y-3">
@@ -652,7 +652,7 @@ export default function OrderDetail() {
         )}
 
         {order.note && (
-           <div className="bg-amber-50 p-4 rounded-xl mb-4 border border-amber-100 flex gap-3 items-start shadow-sm">
+           <div className="bg-amber-50 p-4 rounded-xl mb-4 border border-amber-100 flex gap-3 items-start shadow-none">
                <Info className="text-amber-500 mt-0.5" size={20} />
                <div className="flex-1">
                  <h4 className="text-amber-800 font-bold text-sm mb-1">Ghi chú đơn hàng</h4>
@@ -662,7 +662,7 @@ export default function OrderDetail() {
         )}
 
         {order.scheduledTime && (
-           <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100 flex gap-3 items-start shadow-sm">
+           <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100 flex gap-3 items-start shadow-none">
                <Clock className="text-blue-500 mt-0.5" size={20} />
                <div className="flex-1">
                  <h4 className="text-blue-800 font-bold text-sm mb-1">Hẹn giờ nhận đơn</h4>
@@ -672,41 +672,41 @@ export default function OrderDetail() {
         )}
 
         {/* Khối Hoá Đơn / Phí Dịch Vụ */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-100 mb-2">
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 mb-2">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-1"><DollarSign size={14}/> CHI TIẾT CƯỚC PHÍ</h3>
             
             <div className="space-y-3">
               <div className="flex justify-between items-center bg-slate-50 p-3 rounded-2xl">
                  <span className="text-sm text-slate-600 font-medium">Phí Dịch Vụ / Giao Hàng</span>
                  <div className="flex flex-col items-end">
-                   <span className="font-black text-slate-800">
+                   <span className="font-bold text-slate-800">
                      {orderSettlement(order).shippingFee > 0 ? `${orderSettlement(order).shippingFee.toLocaleString()}đ` : <span className="text-blue-500 text-xs italic">Đang cập nhật...</span>}
                    </span>
                    {shippingPayerLabel(order) && (
-                      <span className="text-[10px] text-slate-500 font-bold mt-0.5">{shippingPayerLabel(order)}</span>
+                      <span className="text-xs text-slate-500 font-bold mt-0.5">{shippingPayerLabel(order)}</span>
                    )}
                    {order.serviceType === 'MUA_HO' && order.deliveryFee > 0 && (
-                     <span className="text-[10px] text-emerald-700 font-bold mt-0.5">
+                     <span className="text-xs text-emerald-700 font-bold mt-0.5">
                        ( đã cộng phí mua hộ: 5.000đ )
                      </span>
                    )}
                    {order.isRainSurchargeApplied && order.rainSurchargeAmount > 0 && (
-                     <span className="text-[10px] text-amber-600 font-bold mt-0.5">
+                     <span className="text-xs text-amber-600 font-bold mt-0.5">
                        ( đã bao gồm phụ phí mưa: +{order.rainSurchargeAmount.toLocaleString()}đ )
                      </span>
                    )}
                    {order.packageDetails?.bulkyFee > 0 && (
-                     <span className="text-[10px] text-orange-600 font-medium mt-0.5">
+                     <span className="text-xs text-orange-600 font-medium mt-0.5">
                        ( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )
                      </span>
                    )}
                    {order.rideDetails?.surcharge > 0 && (
-                     <span className="text-[10px] text-purple-600 font-medium mt-0.5">
+                     <span className="text-xs text-purple-600 font-medium mt-0.5">
                        ( đã cộng phí phụ/lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )
                      </span>
                    )}
                    {order.extraSurcharge > 0 && (
-                     <span className="text-[10px] text-red-600 font-medium mt-0.5">
+                     <span className="text-xs text-red-600 font-medium mt-0.5">
                        ( đã cộng phụ thu thêm: {order.extraSurcharge.toLocaleString()}đ )
                      </span>
                    )}
@@ -723,7 +723,7 @@ export default function OrderDetail() {
               {order.serviceType !== 'ALOFOOD' && order.codAmount > 0 && (
                 <div className="flex justify-between items-center bg-blue-50 p-3 rounded-2xl border border-blue-100">
                    <span className="text-sm text-blue-800 font-bold">Thu hộ tiền hàng (COD)</span>
-                   <span className="font-black text-blue-600">{order.codAmount.toLocaleString()}đ</span>
+                   <span className="font-bold text-blue-600">{order.codAmount.toLocaleString()}đ</span>
                 </div>
               )}
 
@@ -735,10 +735,10 @@ export default function OrderDetail() {
                   <div className="flex flex-col gap-3">
                      {!['DAT_XE', 'DIEU_PHOI'].includes(order.serviceType) && (
                        <div className="flex justify-between items-center px-1">
-                         <span className="text-[10px] text-slate-500 font-bold uppercase">
+                         <span className="text-xs text-slate-500 font-bold uppercase">
                            {shopAmount > 0 ? 'TÀI XẾ ỨNG CHO SHOP' : shopAmount < 0 ? 'TÀI XẾ THU TỪ SHOP' : 'TÀI XẾ KHÔNG CẦN ỨNG/THU Ở SHOP'}
                          </span>
-                         <span className="font-black text-lg text-slate-700">
+                         <span className="font-bold text-lg text-slate-700">
                            {shopAmount === 0 ? '0đ' : `${Math.abs(shopAmount).toLocaleString()}đ`}
                          </span>
                        </div>
@@ -747,9 +747,9 @@ export default function OrderDetail() {
                      <div className="flex justify-between items-end px-1 bg-red-50 p-3 rounded-xl border border-red-100">
                        <div className="flex flex-col">
                          <span className="text-xs text-red-600 font-bold uppercase">TỔNG TÀI XẾ THU CỦA KHÁCH</span>
-                         <span className="text-[10px] text-red-500 italic">({order.serviceType === 'DON_GHEP' ? 'Cộng theo người trả ship từng điểm' : order.feePaidBy === 'SENDER' ? 'Chỉ thu tiền hàng, shop chịu phí ship' : 'Tiền hàng + phí ship'})</span>
+                         <span className="text-xs text-red-500 italic">({order.serviceType === 'DON_GHEP' ? 'Cộng theo người trả ship từng điểm' : order.feePaidBy === 'SENDER' ? 'Chỉ thu tiền hàng, shop chịu phí ship' : 'Tiền hàng + phí ship'})</span>
                        </div>
-                       <span className="font-black text-2xl text-red-600">
+                       <span className="font-bold text-2xl text-red-600">
                          {customerAmount.toLocaleString()}đ
                        </span>
                      </div>
@@ -760,7 +760,7 @@ export default function OrderDetail() {
         </div>
 
         {/* Khối Thông tin Giao Nhận */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-100 mb-2 space-y-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 mb-2 space-y-4">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1">
               <MapPin size={14}/> {order.serviceType === 'DAT_XE' ? 'LỘ TRÌNH CHUYẾN ĐI' : order.serviceType === 'DIEU_PHOI' ? 'ĐỊA ĐIỂM GIAO DỊCH' : 'LỘ TRÌNH GIAO HÀNG'}
             </h3>
@@ -770,7 +770,7 @@ export default function OrderDetail() {
                {/* ĐIỂM XUẤT PHÁT */}
                <div className="mb-5 relative">
                   <div className="absolute -left-[27px] top-1 w-3 h-3 bg-blue-400 rounded-full ring-4 ring-blue-50"></div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">{order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐÓN KHÁCH' : order.serviceType === 'DIEU_PHOI' ? 'NƠI GẶP MẶT / GIAO DỊCH' : 'NGƯỜI GỬI / NƠI LẤY'}</p>
+                  <p className="text-xs font-bold text-slate-400 uppercase">{order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐÓN KHÁCH' : order.serviceType === 'DIEU_PHOI' ? 'NƠI GẶP MẶT / GIAO DỊCH' : 'NGƯỜI GỬI / NƠI LẤY'}</p>
                   <p className="text-sm font-bold text-slate-800 leading-snug tracking-tight mb-2">{order.pickupAddress || 'Chưa xác định'}</p>
                   
                   <div className="space-y-1">
@@ -785,7 +785,7 @@ export default function OrderDetail() {
                {order.serviceType !== 'DIEU_PHOI' && order.serviceType !== 'DON_GHEP' && (
                  <div className="relative">
                     <div className="absolute -left-[27px] top-1 w-3 h-3 bg-red-500 rounded-full ring-4 ring-red-50"></div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">{order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐẾN (TRẢ KHÁCH)' : 'NGƯỜI NHẬN / NƠI GIAO'}</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase">{order.serviceType === 'DAT_XE' ? 'ĐIỂM ĐẾN (TRẢ KHÁCH)' : 'NGƯỜI NHẬN / NƠI GIAO'}</p>
                     <p className="text-sm font-bold text-slate-800 leading-snug tracking-tight mb-2">{order.deliveryAddress || 'Chưa xác định'}</p>
                     
                     <div className="space-y-1">
@@ -816,7 +816,7 @@ export default function OrderDetail() {
                   type="button"
                   disabled={actionLoading}
                   onClick={handleShopAcceptOrder}
-                  className="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl active:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200 flex items-center justify-center gap-1.5"
+                  className="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl active:bg-emerald-700 transition-colors shadow-none shadow-emerald-200 flex items-center justify-center gap-1.5"
                 >
                   <Check size={18} /> Nhận đơn này
                 </button>
@@ -828,7 +828,7 @@ export default function OrderDetail() {
                 type="button"
                 disabled={actionLoading}
                 onClick={handleShopHandoverOrder}
-                className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl active:bg-blue-700 transition-colors shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
+                className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl active:bg-blue-700 transition-colors shadow-none flex items-center justify-center gap-2"
               >
                 <Package size={20} /> BÀN GIAO MÓN CHO TÀI XẾ
               </button>
@@ -872,7 +872,7 @@ export default function OrderDetail() {
                     }
                   }}
                   disabled={actionLoading}
-                  className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl active:bg-blue-700 transition-colors shadow-lg shadow-blue-200 col-span-2"
+                  className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl active:bg-blue-700 transition-colors shadow-none col-span-2"
                 >
                   {order.serviceType === 'DAT_XE'
                     ? 'XÁC NHẬN ĐẶT XE VỚI CƯỚC PHÍ NÀY'
@@ -880,7 +880,7 @@ export default function OrderDetail() {
                 </button>
               )}
             </div>
-            <p className="text-center text-[10px] text-slate-400 mt-2">Bạn chỉ có thể hủy trước khi Tài xế nhận đơn.</p>
+            <p className="text-center text-xs text-slate-400 mt-2">Bạn chỉ có thể hủy trước khi Tài xế nhận đơn.</p>
           </div>
         )}
 

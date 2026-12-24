@@ -4,5 +4,18 @@
   "webDir": "dist",
   "ios": {
     "allowsBackForwardNavigationGestures": true
-  }
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 200,
+      "launchAutoHide": true,
+      "backgroundColor": "#fff0dc",
+      "androidSplashResourceName": "customer_launch_screen",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": true
+    }
+  },
+  "backgroundColor": "#fff0dc"
 }

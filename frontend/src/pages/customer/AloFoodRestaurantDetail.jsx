@@ -157,20 +157,20 @@ const AloFoodRestaurantDetail = () => {
   }, {});
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans min-h-screen relative">
+    <div className="food-detail-page flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans min-h-screen relative">
       {/* Cửa hàng bị đóng */}
       {!restaurant.isOpen && (
-        <div className="bg-gray-900/90 text-white p-3 safe-pt text-center font-bold text-sm z-50 relative">
+        <div className="ui-page-header bg-gray-900/90 text-white p-3 safe-pt text-center font-bold text-sm z-50 relative">
           Quán ăn hiện đang đóng cửa. Bạn không thể đặt món lúc này.
         </div>
       )}
 
       {/* HEADER & COVER */}
-      <div className="relative h-48 bg-gray-300">
+      <div className="food-cover relative h-40 bg-gray-100">
         {restaurant.coverImage ? (
           <img src={getFullImageUrl(restaurant.coverImage)} alt={restaurant.shopName} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-red-500 to-orange-400"></div>
+          <div className="w-full h-full bg-gray-100"></div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
         
@@ -183,7 +183,7 @@ const AloFoodRestaurantDetail = () => {
         </button>
 
         <div className="absolute bottom-4 left-4 right-4 text-white">
-          <h1 className="font-bold text-2xl mb-1 flex items-center gap-2">
+          <h1 className="font-bold text-lg mb-1 flex items-center gap-2">
             {restaurant.shopName}
             {restaurant.isApprovedShop && <BadgeCheck size={24} className="text-blue-400" />}
           </h1>
@@ -219,7 +219,7 @@ const AloFoodRestaurantDetail = () => {
                     >
                       {!item.isAvailable && (
                         <div className="absolute inset-0 bg-white/40 z-10 flex items-center justify-center backdrop-blur-[1px]">
-                          <span className="bg-gray-600 text-white px-4 py-1.5 rounded-full font-bold text-sm shadow-md">Đã Hết Món</span>
+                          <span className="bg-gray-600 text-white px-4 py-1.5 rounded-full font-bold text-sm shadow-none">Đã Hết Món</span>
                         </div>
                       )}
                       
@@ -252,7 +252,7 @@ const AloFoodRestaurantDetail = () => {
                                 {item.isAvailable && (
                                   <button 
                                     onClick={(e) => { e.stopPropagation(); updateCart(item._id, 1); }} 
-                                    className="w-7 h-7 rounded-full bg-red-500 flex items-center justify-center text-white font-bold shadow-sm active:scale-90 transition-transform"
+                                    className="w-7 h-7 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold shadow-none active:scale-90 transition-transform"
                                   >
                                     <Plus size={14} />
                                   </button>
@@ -262,7 +262,7 @@ const AloFoodRestaurantDetail = () => {
                               item.isAvailable && (
                                 <button 
                                   onClick={(e) => { e.stopPropagation(); updateCart(item._id, 1); }}
-                                  className="w-7 h-7 rounded-full bg-red-500 flex items-center justify-center text-white font-bold shadow-sm active:scale-90 transition-transform relative z-20"
+                                  className="w-7 h-7 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold shadow-none active:scale-90 transition-transform relative z-20"
                                 >
                                   <Plus size={16} />
                                 </button>
@@ -280,7 +280,7 @@ const AloFoodRestaurantDetail = () => {
         )}
 
       {/* REVIEWS SECTION */}
-      <div className="bg-white mt-2 p-5 shadow-sm border-t border-gray-100">
+      <div className="bg-white mt-2 p-5 shadow-none border-t border-gray-100">
         <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
           <Star className="text-yellow-400 fill-current" size={18} /> Đánh giá từ khách hàng
         </h3>
@@ -307,7 +307,7 @@ const AloFoodRestaurantDetail = () => {
           <button 
             onClick={handleSubmitReview}
             disabled={submittingReview}
-            className="bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white text-sm font-bold py-2.5 px-6 rounded-xl transition-colors"
+            className="bg-orange-500 hover:bg-orange-600 disabled:bg-red-300 text-white text-sm font-bold py-2.5 px-6 rounded-xl transition-colors"
           >
             {submittingReview ? 'Đang gửi...' : 'Gửi đánh giá'}
           </button>
@@ -348,7 +348,7 @@ const AloFoodRestaurantDetail = () => {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
             onClick={() => setSelectedItem(null)}
           ></div>
-          <div className="bg-white w-full sm:w-[400px] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col max-h-[90vh] z-10 transform transition-all shadow-2xl">
+          <div className="bg-white w-full sm:w-[400px] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[90vh] z-10 transform transition-all shadow-none">
             <div className="relative h-64 bg-gray-100 flex-shrink-0">
               {(() => {
                 const images = selectedItem.images && selectedItem.images.length > 0 
@@ -407,7 +407,7 @@ const AloFoodRestaurantDetail = () => {
               {selectedItem.description && (
                 <div className="mb-6">
                   <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2">
-                    <div className="w-1 h-4 bg-red-500 rounded-full"></div>
+                    <div className="w-1 h-4 bg-orange-500 rounded-full"></div>
                     Chi tiết món ăn
                   </h3>
                   <p className="text-gray-600 text-[15px] whitespace-pre-line leading-relaxed">{selectedItem.description}</p>
@@ -421,7 +421,7 @@ const AloFoodRestaurantDetail = () => {
                     updateCart(selectedItem._id, 1);
                     setSelectedItem(null);
                   }}
-                  className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-red-500/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl shadow-none flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                 >
                   <Plus size={20} /> Thêm vào giỏ ({selectedItem.price.toLocaleString('vi-VN')}đ)
                 </button>
@@ -439,15 +439,15 @@ const AloFoodRestaurantDetail = () => {
 
       {/* FLOATING CART SUMMARY */}
       {totalItems > 0 && restaurant.isOpen && (
-        <div className="fixed bottom-24 md:bottom-0 left-0 md:left-[260px] right-0 max-w-5xl mx-auto p-4 z-40 bg-gradient-to-t from-white via-white to-transparent pb-6">
+        <div className="food-action-bar fixed bottom-0 left-0 right-0 p-4 z-40 bg-gradient-to-t from-white via-white to-transparent pb-6">
           <div 
             onClick={handleCheckout}
-            className="bg-red-500 text-white rounded-2xl p-4 flex items-center justify-between shadow-lg shadow-red-500/40 cursor-pointer active:scale-95 transition-transform"
+            className="bg-orange-500 text-white rounded-2xl p-4 flex items-center justify-between shadow-none cursor-pointer active:scale-95 transition-transform"
           >
             <div className="flex items-center gap-3">
               <div className="relative">
                 <ShoppingCart size={24} />
-                <span className="absolute -top-2 -right-2 bg-yellow-400 text-black text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-red-500">
+                <span className="absolute -top-2 -right-2 bg-yellow-400 text-black text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-red-500">
                   {totalItems}
                 </span>
               </div>

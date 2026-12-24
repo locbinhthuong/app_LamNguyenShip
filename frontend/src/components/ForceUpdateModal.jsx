@@ -24,7 +24,7 @@ const ForceUpdateModal = ({ config }) => {
 
   return (
     <div className="fixed inset-0 z-[9999] bg-slate-900 flex flex-col items-center justify-center p-6 text-center">
-      <div className="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full relative overflow-hidden">
+      <div className="bg-white p-8 rounded-2xl shadow-none max-w-sm w-full relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
         
         <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -33,7 +33,7 @@ const ForceUpdateModal = ({ config }) => {
           </svg>
         </div>
         
-        <h2 className="text-2xl font-black text-slate-800 mb-3">Đã có bản cập nhật mới!</h2>
+        <h2 className="text-2xl font-bold text-slate-800 mb-3">Đã có bản cập nhật mới!</h2>
         
         <p className="text-slate-600 mb-8 leading-relaxed">
           Phiên bản ứng dụng của bạn đã quá cũ. Vui lòng cập nhật lên phiên bản mới nhất để tiếp tục sử dụng dịch vụ và trải nghiệm các tính năng mới nhất từ AloShipp.
@@ -41,7 +41,7 @@ const ForceUpdateModal = ({ config }) => {
         
         <button
           onClick={handleUpdate}
-          className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 transform transition-all active:scale-95"
+          className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-none transform transition-all active:scale-95"
         >
           CẬP NHẬT NGAY
         </button>

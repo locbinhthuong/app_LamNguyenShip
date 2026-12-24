@@ -137,14 +137,14 @@ const Register = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-white relative z-10"
+        className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-none border border-white relative z-10"
       >
         <div className="text-center mb-8">
           <motion.h1 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-[28px] font-extrabold text-slate-800 tracking-tight"
+            className="text-[28px] font-bold text-slate-800 tracking-tight"
           >
             Tạo tài khoản
           </motion.h1>
@@ -163,13 +163,13 @@ const Register = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
-          className="flex gap-2 mb-8 bg-[#f0f4ff] p-1.5 rounded-[20px]"
+          className="flex gap-2 mb-8 bg-[#f0f4ff] p-1.5 rounded-2xl"
         >
           <button
             type="button"
             onClick={() => handleRoleSelect('CUSTOMER')}
             className={`flex-1 py-3 rounded-[16px] text-[13px] font-bold transition-all relative ${
-              formData.role === 'CUSTOMER' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              formData.role === 'CUSTOMER' ? 'bg-white text-blue-600 shadow-none' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             Khách Cá Nhân
@@ -178,7 +178,7 @@ const Register = () => {
             type="button"
             onClick={() => handleRoleSelect('SHOP')}
             className={`flex-1 py-3 rounded-[16px] text-[13px] font-bold transition-all relative ${
-              formData.role === 'SHOP' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              formData.role === 'SHOP' ? 'bg-white text-blue-600 shadow-none' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             Chủ Cửa Hàng
@@ -326,8 +326,8 @@ const Register = () => {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className={`w-full py-4 mt-6 rounded-2xl text-white font-bold text-[15px] flex justify-center items-center shadow-[0_8px_20px_rgba(37,99,235,0.2)] transition-all ${
-              loading ? 'bg-blue-400' : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:shadow-[0_8px_25px_rgba(37,99,235,0.3)]'
+            className={`w-full py-4 mt-6 rounded-2xl text-white font-bold text-[15px] flex justify-center items-center shadow-none transition-all ${
+              loading ? 'bg-blue-400' : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:shadow-none'
             }`}
           >
             {loading ? (

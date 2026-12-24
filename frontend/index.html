@@ -2,103 +2,70 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff0dc" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/png" href="/app-icon.png?v=6" />
     <link rel="apple-touch-icon" href="/app-icon.png?v=6" />
     <link rel="manifest" href="/manifest.json?v=6" />
-    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#f97316" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>AloShipp - Giao Hàng Siêu Tốc</title>
+    <link rel="stylesheet" href="/src/splash.css" />
+    <link rel="preload" href="/logoALOSHIPP.png" as="image" />
     <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-      }
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background-color: #f5f5f5;
-        min-height: 100vh;
-        position: relative;
-      }
-      #root {
-        min-height: 100vh;
-      }
-      /* Splash Screen CSS */
-      #splash-screen {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: #3b82f6;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 999999;
-        transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
-      }
-      #splash-screen.fade-out {
-        opacity: 0;
-        visibility: hidden;
-      }
-      .splash-logo-container {
-        width: auto;
-        min-width: 160px;
-        max-width: 260px;
-        background-color: white;
-        border-radius: 24px;
-        padding: 12px 24px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        animation: pulse-logo 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      .splash-logo-container img {
-        width: 100%;
-        height: auto;
-        max-height: 100px;
-        object-fit: contain;
-        transform: scale(1.15);
-      }
-      @keyframes pulse-logo {
-        0%, 100% { transform: scale(1); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        50% { transform: scale(1.05); box-shadow: 0 15px 40px rgba(59,130,246,0.5); }
-      }
-      .splash-text {
-        color: white;
-        margin-top: 24px;
-        font-size: 22px;
-        font-weight: 900;
-        letter-spacing: 1px;
-      }
-      .splash-loader {
-        margin-top: 20px;
-        width: 40px;
-        height: 40px;
-        border: 4px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s ease-in-out infinite;
-      }
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; min-height: 100vh; width: 100%; }
+      #root { min-height: 100vh; width: 100%; }
+
     </style>
   </head>
-  <body>
-    <!-- Splash Screen -->
-    <div id="splash-screen">
-      <div class="splash-logo-container">
-        <img src="/logoALOSHIPP.png" alt="AloShipp" />
+  <body class="customer-ui">
+    <!-- Visible before the JavaScript bundle, including offline native launches. -->
+    <div id="splash-screen" aria-label="Đang mở AloShipp">
+      <img class="splash-art" src="/assets/tet-launch-art.png" alt="" aria-hidden="true" fetchpriority="high" />
+      <div class="splash-veil" aria-hidden="true"></div>
+      <div class="splash-flowers" aria-hidden="true">
+        <i style="--x:4%;--size:18px;--duration:7s;--delay:-2s;--drift:38px;--spin:320deg"></i>
+        <i style="--x:13%;--size:24px;--duration:8s;--delay:-6s;--drift:-25px;--spin:-240deg"></i>
+        <i style="--x:23%;--size:16px;--duration:6s;--delay:-1s;--drift:48px;--spin:260deg"></i>
+        <i style="--x:33%;--size:22px;--duration:9s;--delay:-5s;--drift:-40px;--spin:350deg"></i>
+        <i style="--x:43%;--size:19px;--duration:7s;--delay:-3s;--drift:25px;--spin:-280deg"></i>
+        <i style="--x:53%;--size:28px;--duration:8s;--delay:-7s;--drift:-35px;--spin:220deg"></i>
+        <i style="--x:64%;--size:18px;--duration:6s;--delay:-4s;--drift:40px;--spin:-310deg"></i>
+        <i style="--x:74%;--size:23px;--duration:9s;--delay:-2s;--drift:-20px;--spin:280deg"></i>
+        <i style="--x:86%;--size:20px;--duration:7s;--delay:-5s;--drift:28px;--spin:-260deg"></i>
+        <i style="--x:95%;--size:26px;--duration:8s;--delay:-1s;--drift:-50px;--spin:360deg"></i>
+        <i style="--x:8%;--size:15px;--duration:9s;--delay:-7s;--drift:38px;--spin:240deg"></i>
+        <i style="--x:28%;--size:18px;--duration:8s;--delay:-3s;--drift:-22px;--spin:-270deg"></i>
+        <i style="--x:58%;--size:15px;--duration:9s;--delay:-6s;--drift:30px;--spin:300deg"></i>
+        <i style="--x:82%;--size:17px;--duration:6s;--delay:-2s;--drift:-45px;--spin:-300deg"></i>
       </div>
-      <div class="splash-text">ALOSHIPP</div>
-      <div class="splash-loader"></div>
+      <div class="splash-brand">
+        <img class="splash-logo" src="/logoALOSHIPP.png" alt="AloShipp" width="230" height="122" fetchpriority="high" />
+        <p class="splash-role">KHÁCH HÀNG · CỬA HÀNG</p>
+        <div class="splash-status" role="status">
+          <span>Đang mở ứng dụng</span>
+          <span class="splash-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div id="splash-recovery" class="splash-recovery" hidden>
+          <p>Khởi động lâu hơn dự kiến. Bạn có thể thử mở lại ứng dụng.</p>
+          <button type="button" onclick="window.location.reload()">Thử lại</button>
+        </div>
+      </div>
+      <p class="splash-wish">Vạn dặm bình an</p>
     </div>
+    <script>
+      // Remains usable even if the application bundle cannot load.
+      (function () {
+        var recoveryTimer = setTimeout(function () {
+          var recovery = document.getElementById('splash-recovery');
+          if (recovery) recovery.hidden = false;
+        }, 12000);
+        window.addEventListener('customer-app-ready', function () {
+          clearTimeout(recoveryTimer);
+        }, { once: true });
+      })();
+    </script>
 
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

@@ -84,7 +84,7 @@ const Login = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-white relative z-10"
+        className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-none border border-white relative z-10"
       >
         <div className="text-center mb-8">
           <motion.div 
@@ -167,7 +167,7 @@ const Login = () => {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className={`w-full py-4 mt-4 rounded-2xl text-white font-bold text-[15px] flex justify-center items-center shadow-[0_8px_20px_rgba(37,99,235,0.2)] transition-all ${loading ? 'bg-blue-400' : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:shadow-[0_8px_25px_rgba(37,99,235,0.3)]'
+            className={`w-full py-4 mt-4 rounded-2xl text-white font-bold text-[15px] flex justify-center items-center shadow-none transition-all ${loading ? 'bg-blue-400' : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:shadow-none'
               }`}
           >
             {loading ? (

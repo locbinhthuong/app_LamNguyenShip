@@ -240,10 +240,10 @@ export default function ShopProfile() {
   };
 
   return (
-    <div className="w-full flex flex-col min-h-screen bg-slate-50 font-sans pb-24 shadow-sm overflow-x-hidden relative">
+    <div className="shop-profile-page ui-page w-full flex flex-col min-h-screen bg-slate-50 font-sans pb-24 shadow-none overflow-x-hidden relative">
 
       {/* HEADER */}
-      <div className="shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center justify-between shadow-sm border-b border-slate-100">
+      <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center justify-between shadow-none border-b border-slate-100">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-slate-600 active:scale-90 transition-transform">
           <ArrowLeft size={22} />
         </button>
@@ -256,17 +256,17 @@ export default function ShopProfile() {
       <div className="p-4 sm:p-6 space-y-6">
 
         {/* COVER IMAGE */}
-        <div className="relative h-32 sm:h-40 bg-gray-300 rounded-3xl overflow-hidden -mb-10 border border-slate-100 shadow-sm">
+        <div className="relative h-32 sm:h-40 bg-gray-300 rounded-2xl overflow-hidden -mb-10 border border-slate-100 shadow-none">
           {shopCoverImage ? (
             <img src={getFullImageUrl(shopCoverImage)} alt="Cover" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-red-400 to-orange-400"></div>
+            <div className="w-full h-full bg-gray-100"></div>
           )}
         </div>
 
         {/* SHOP INFO CARD */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm flex items-center gap-4 relative z-10 mx-2">
-          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 border-4 border-white shadow-sm overflow-hidden relative shrink-0">
+        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-none flex items-center gap-4 relative z-10 mx-2">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 border-4 border-white shadow-none overflow-hidden relative shrink-0">
             {shopAvatar ? (
               <img src={getFullImageUrl(shopAvatar)} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
@@ -274,7 +274,7 @@ export default function ShopProfile() {
             )}
           </div>
           <div className="flex-1">
-            <h2 className="text-xl font-extrabold text-slate-800 line-clamp-1">{shopName}</h2>
+            <h2 className="text-xl font-bold text-slate-800 line-clamp-1">{shopName}</h2>
             <p className="text-sm font-medium text-slate-500 mt-1">{shopPhone}</p>
             <p className="text-xs text-slate-400 mt-1 line-clamp-1">{shopAddress}</p>
           </div>
@@ -282,8 +282,8 @@ export default function ShopProfile() {
 
         {/* CÀI ĐẶT TÀI KHOẢN */}
         <div>
-          <h3 className="font-extrabold text-slate-800 text-sm uppercase tracking-wider mb-3 px-1">Cài đặt Cửa hàng</h3>
-          <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+          <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider mb-3 px-1">Cài đặt Cửa hàng</h3>
+          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-none">
             <button onClick={openEditModal} disabled={loading} className="w-full p-4 flex items-center justify-between border-b border-slate-100 active:bg-slate-50 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
@@ -434,7 +434,7 @@ export default function ShopProfile() {
       {showEditModal && createPortal(
         <div className="fixed inset-0 z-[100] flex flex-col justify-end bg-black/60 sm:items-center p-0">
           <div className="flex-1 w-full" onClick={() => setShowEditModal(false)}></div>
-          <div className="w-full max-w-md bg-white rounded-t-[32px] sm:rounded-3xl animate-slideUp flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden">
+          <div className="w-full max-w-md bg-white rounded-t-[32px] sm:rounded-2xl animate-slideUp flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden">
             <div className="pt-6 pb-2 px-6 shrink-0 bg-white z-10">
                <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-4"></div>
                <h3 className="text-xl font-bold text-slate-800 text-center">Cập nhật thông tin</h3>
@@ -448,12 +448,12 @@ export default function ShopProfile() {
                    {coverPreview ? (
                      <img src={getFullImageUrl(coverPreview)} alt="Cover" className="w-full h-full object-cover group-hover:opacity-50 transition-opacity" />
                    ) : (
-                     <div className="w-full h-full bg-gradient-to-br from-red-400 to-orange-400"></div>
+                     <div className="w-full h-full bg-gray-100"></div>
                    )}
                    
                    <label className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
                      <Camera size={24} className="text-white mb-1" />
-                     <span className="text-[10px] font-bold text-white uppercase">Đổi ảnh bìa</span>
+                     <span className="text-xs font-bold text-white uppercase">Đổi ảnh bìa</span>
                      <input type="file" accept="image/*" className="hidden" onChange={(e) => {
                        const file = e.target.files[0];
                        if (file) {
@@ -474,7 +474,7 @@ export default function ShopProfile() {
                    
                    <label className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
                      <Camera size={24} className="text-white mb-1" />
-                     <span className="text-[10px] font-bold text-white uppercase">Đổi ảnh</span>
+                     <span className="text-xs font-bold text-white uppercase">Đổi ảnh</span>
                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
                    </label>
                    
@@ -527,7 +527,7 @@ export default function ShopProfile() {
                 form="editShopForm"
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-3.5 bg-blue-600 text-white rounded-2xl font-bold shadow-md shadow-blue-200 flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                className="flex-1 py-3.5 bg-blue-600 text-white rounded-2xl font-bold shadow-none flex items-center justify-center gap-2 active:scale-95 transition-transform"
               >
                 {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                 Lưu thay đổi
@@ -541,7 +541,7 @@ export default function ShopProfile() {
       {/* Terms Content Modal */}
       {showTermsContent && createPortal(
         <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white w-full max-w-lg sm:rounded-3xl rounded-t-3xl shadow-2xl h-[85vh] sm:h-[80vh] flex flex-col overflow-hidden animate-slideUp">
+          <div className="bg-white w-full max-w-lg sm:rounded-2xl rounded-t-3xl shadow-none h-[85vh] sm:h-[80vh] flex flex-col overflow-hidden animate-slideUp">
             <div className="bg-purple-600 p-4 shrink-0 flex justify-between items-center text-white relative">
               <h2 className="font-bold text-lg flex items-center gap-2">
                 {termsTitle === 'Chính sách bảo mật' ? <ShieldCheck size={20} /> : <ScrollText size={20} />} 
@@ -565,7 +565,7 @@ export default function ShopProfile() {
               ) : (
                 <div className="space-y-6">
                   {termsData.map(term => (
-                    <div key={term._id} className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                    <div key={term._id} className="bg-white rounded-2xl p-5 border border-slate-100 shadow-none">
                       <h3 className="font-bold text-lg text-slate-800 mb-2">{term.title}</h3>
                       <div className="text-xs text-slate-400 mb-3 bg-slate-100 inline-block px-2 py-1 rounded">
                         Cập nhật: {new Date(term.updatedAt || term.createdAt).toLocaleDateString('vi-VN')}

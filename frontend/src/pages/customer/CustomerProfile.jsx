@@ -151,10 +151,10 @@ const CustomerProfile = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 overflow-hidden relative">
+    <div className="profile-page ui-page flex flex-col min-h-full bg-gray-50 relative">
       {/* ẢNH BÌA & AVATAR MỚI - STYLE GỌN GÀNG */}
-      <div className="bg-[#3b82f6] pt-12 pb-20 px-6 shrink-0 flex items-center gap-4">
-        <div className="w-[72px] h-[72px] bg-white rounded-full flex items-center justify-center border-[3px] border-white shadow-md relative overflow-hidden shrink-0">
+      <div className="profile-identity">
+        <div className="w-[72px] h-[72px] bg-white rounded-full flex items-center justify-center border-[3px] border-white shadow-none relative overflow-hidden shrink-0">
            {profile?.avatar ? (
               <img src={getFullImageUrl(profile.avatar)} alt="Avatar" className="w-full h-full object-cover" />
            ) : (
@@ -163,7 +163,7 @@ const CustomerProfile = () => {
               </div>
            )}
         </div>
-        <div className="text-white">
+        <div className="text-gray-900">
           <h2 className="text-[19px] font-bold tracking-tight mb-1">{profile ? profile.name : 'Đang tải...'}</h2>
           <div className="flex items-center gap-1.5 opacity-90">
             <Phone size={13} />
@@ -172,11 +172,11 @@ const CustomerProfile = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 space-y-4 pb-24 -mt-8 relative z-10">
+      <div className="px-4 py-4 space-y-4 relative z-10">
         {/* Cập nhật thông tin card */}
         <div 
           onClick={openEditModal}
-          className="bg-white rounded-[16px] p-4 border border-gray-100 flex items-center justify-between cursor-pointer active:scale-[0.98] shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-transform"
+          className="bg-white rounded-[16px] p-4 border border-gray-100 flex items-center justify-between cursor-pointer active:scale-[0.98] shadow-none transition-transform"
         >
            <div className="flex items-center gap-3">
              <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500">
@@ -190,7 +190,7 @@ const CustomerProfile = () => {
         {/* Hệ thống */}
         <div className="pt-2">
           <h3 className="font-bold text-gray-500 text-[11px] uppercase tracking-wider mb-3 px-1">Hệ thống</h3>
-          <div className="bg-white rounded-[16px] border border-gray-100 overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+          <div className="bg-white rounded-[16px] border border-gray-100 overflow-hidden shadow-none">
             <div onClick={() => fetchTerms('TERMS_CUSTOMER_USAGE', 'Điều khoản sử dụng')} className="p-4 flex items-center justify-between border-b border-gray-100 cursor-pointer active:bg-gray-50 transition-colors">
                <div className="flex items-center gap-3">
                  <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-500">
@@ -259,7 +259,7 @@ const CustomerProfile = () => {
            {/* Nhấn ra ngoài để đóng modal */}
            <div className="flex-1" onClick={() => setShowEdit(false)}></div>
            
-           <div className="w-full bg-white rounded-t-3xl shadow-2xl animate-slideUp relative flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden">
+           <div className="w-full bg-white rounded-t-3xl shadow-none animate-slideUp relative flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden">
               <div className="pt-6 pb-2 px-5 shrink-0 bg-white z-10">
                  <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-gray-200 rounded-full"></div>
                  <div className="flex justify-between items-center mb-2 mt-2">
@@ -281,7 +281,7 @@ const CustomerProfile = () => {
                       
                       <label className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
                         <Camera size={24} className="text-white mb-1" />
-                        <span className="text-[10px] font-bold text-white uppercase">Đổi ảnh</span>
+                        <span className="text-xs font-bold text-white uppercase">Đổi ảnh</span>
                         <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
                       </label>
                       
@@ -293,7 +293,7 @@ const CustomerProfile = () => {
                  </div>
 
                  <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Họ và Tên</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Họ và Tên</label>
                     <input 
                       type="text"
                       className="w-full bg-gray-50 border border-gray-100 p-3.5 rounded-xl outline-none font-bold text-gray-800 focus:border-blue-300 focus:bg-white transition-colors"
@@ -302,7 +302,7 @@ const CustomerProfile = () => {
                     />
                  </div>
                  <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Số Điện Thoại</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Số Điện Thoại</label>
                     <input 
                       type="number"
                       className="w-full bg-gray-50 border border-gray-100 p-3.5 rounded-xl outline-none font-bold text-gray-800 focus:border-blue-300 focus:bg-white transition-colors"
@@ -311,7 +311,7 @@ const CustomerProfile = () => {
                     />
                  </div>
                  <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Mật khẩu mới (Tùy chọn)</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Mật khẩu mới (Tùy chọn)</label>
                     <input 
                       type="password"
                       placeholder="Để trống nếu không đổi mật khẩu"
@@ -339,7 +339,7 @@ const CustomerProfile = () => {
       {/* Confirm Logout Modal */}
       {showLogoutConfirm && createPortal(
         <div className="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl animate-slideUp text-center">
+          <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-none animate-slideUp text-center">
             <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
               <LogOut size={32} className="text-blue-500" />
             </div>
@@ -369,7 +369,7 @@ const CustomerProfile = () => {
       {/* Confirm Delete Account Modal */}
       {showDeleteConfirm && createPortal(
         <div className="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl animate-slideUp text-center">
+          <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-none animate-slideUp text-center">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">⚠️</span>
             </div>
@@ -401,7 +401,7 @@ const CustomerProfile = () => {
       {/* Terms Content Modal */}
       {showTermsContent && createPortal(
         <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white w-full max-w-lg sm:rounded-3xl rounded-t-3xl shadow-2xl h-[85vh] sm:h-[80vh] flex flex-col overflow-hidden animate-slideUp">
+          <div className="bg-white w-full max-w-lg sm:rounded-2xl rounded-t-3xl shadow-none h-[85vh] sm:h-[80vh] flex flex-col overflow-hidden animate-slideUp">
             <div className="bg-purple-600 p-4 shrink-0 flex justify-between items-center text-white relative">
               <h2 className="font-bold text-lg flex items-center gap-2">
                 {termsTitle === 'Chính sách bảo mật' ? <ShieldCheck size={20} /> : <ScrollText size={20} />} 
@@ -425,7 +425,7 @@ const CustomerProfile = () => {
               ) : (
                 <div className="space-y-6">
                   {termsData.map(term => (
-                    <div key={term._id} className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                    <div key={term._id} className="bg-white rounded-2xl p-5 border border-slate-100 shadow-none">
                       <h3 className="font-bold text-lg text-slate-800 mb-2">{term.title}</h3>
                       <div className="text-xs text-slate-400 mb-3 bg-slate-100 inline-block px-2 py-1 rounded">
                         Cập nhật: {new Date(term.updatedAt || term.createdAt).toLocaleDateString('vi-VN')}

@@ -58,7 +58,7 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
   };
 
   const toggleTag = (tag) => {
-    setSelectedTags(prev => 
+    setSelectedTags(prev =>
       prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
     );
   };
@@ -103,16 +103,16 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
 
   const modalContent = (
     <AnimatePresence>
-      <div 
+      <div
         className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-sm flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4"
         onClick={onClose}
       >
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 100, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 100, scale: 0.95 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="bg-white rounded-t-[28px] sm:rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[88vh] sm:max-h-[90vh] z-[100000]"
+          className="bg-white rounded-t-[28px] sm:rounded-2xl w-full max-w-md overflow-hidden shadow-none flex flex-col max-h-[88vh] sm:max-h-[90vh] z-[100000]"
           onClick={e => e.stopPropagation()}
         >
           {/* Mobile Handle Bar */}
@@ -126,11 +126,11 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
           }`}>
             <div className="flex items-center gap-2">
               <Star size={18} className="fill-white text-white" />
-              <h3 className="font-extrabold text-sm sm:text-base">Đánh Giá Bác Tài & Dịch Vụ</h3>
+              <h3 className="font-bold text-sm sm:text-base">Đánh Giá Bác Tài & Dịch Vụ</h3>
             </div>
-            <button 
+            <button
               type="button"
-              onClick={onClose} 
+              onClick={onClose}
               className="p-1 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
             >
               <X size={18} />
@@ -139,10 +139,10 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
 
           {/* Scrollable Form Body */}
           <div className="p-4 overflow-y-auto space-y-3.5 flex-1 overscroll-contain">
-            
+
             {/* Thông tin tài xế */}
             <div className="flex items-center gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
-              <div className="w-11 h-11 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-base overflow-hidden shrink-0 border-2 border-white shadow-sm">
+              <div className="w-11 h-11 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-base overflow-hidden shrink-0 border-2 border-white shadow-none">
                 {driver.avatar ? (
                   <img src={getFullImageUrl(driver.avatar)} alt={driver.name} className="w-full h-full object-cover" />
                 ) : (
@@ -154,7 +154,7 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
                 <p className="text-xs text-blue-600 font-semibold uppercase">
                   {driver.licensePlate || driver.vehiclePlate || 'Biển số đang cập nhật'}
                 </p>
-                <p className="text-[10px] text-slate-400">Mã đơn: #{order.orderCode || order._id?.slice(-6).toUpperCase()}</p>
+                <p className="text-xs text-slate-400">Mã đơn: #{order.orderCode || order._id?.slice(-6).toUpperCase()}</p>
               </div>
             </div>
 
@@ -175,19 +175,19 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
                       onClick={() => handleStarClick(starNum)}
                       className="p-1 transition-transform active:scale-125 focus:outline-none"
                     >
-                      <Star 
-                        size={32} 
+                      <Star
+                        size={32}
                         className={`transition-colors ${
-                          isActive 
+                          isActive
                             ? isSatisfied ? 'text-amber-400 fill-amber-400 drop-shadow-sm' : 'text-orange-500 fill-orange-500'
                             : 'text-gray-200'
-                        }`} 
+                        }`}
                       />
                     </button>
                   );
                 })}
               </div>
-              <p className={`text-xs font-extrabold transition-colors ${isSatisfied ? 'text-blue-600' : 'text-orange-600'}`}>
+              <p className={`text-xs font-bold transition-colors ${isSatisfied ? 'text-blue-600' : 'text-orange-600'}`}>
                 {getStarLabel(activeStars)}
               </p>
             </div>
@@ -210,10 +210,10 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
                       type="button"
                       onClick={() => toggleTag(tag)}
                       className={`text-[11px] px-2.5 py-1 rounded-full font-medium transition-all active:scale-95 ${
-                        isSelected 
-                          ? isSatisfied 
-                            ? 'bg-blue-600 text-white font-bold shadow-sm' 
-                            : 'bg-orange-600 text-white font-bold shadow-sm'
+                        isSelected
+                          ? isSatisfied
+                            ? 'bg-blue-600 text-white font-bold shadow-none'
+                            : 'bg-orange-600 text-white font-bold shadow-none'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60'
                       }`}
                     >
@@ -242,15 +242,15 @@ const DriverRatingModal = ({ isOpen, onClose, order, onRatingSuccess }) => {
           </div>
 
           {/* Sticky Pinned Footer - BẢO ĐẢM NÚT LUÔN NẰM TRÊN MỌI MENU VÀ KHÔNG BỊ DÍNH */}
-          <div className="p-4 pt-3 border-t border-slate-100 bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.05)] pb-[calc(1.2rem+env(safe-area-inset-bottom))] sm:pb-4">
+          <div className="p-4 pt-3 border-t border-slate-100 bg-white shadow-none pb-[calc(1.2rem+env(safe-area-inset-bottom))] sm:pb-4">
             <button
               type="button"
               disabled={submitting}
               onClick={handleSubmit}
-              className={`w-full py-3 text-white font-extrabold rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer ${
-                isSatisfied 
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-blue-500/25' 
-                  : 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 shadow-orange-500/25'
+              className={`w-full py-3 text-white font-bold rounded-xl shadow-none transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer ${
+                isSatisfied
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-none'
+                  : 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 shadow-none'
               }`}
             >
               <Send size={15} />

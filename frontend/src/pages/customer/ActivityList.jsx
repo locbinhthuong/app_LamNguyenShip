@@ -96,7 +96,7 @@ const ActivityList = () => {
     return (
       <div 
         key={order._id} 
-        className="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-gray-100/50 relative overflow-hidden cursor-pointer active:scale-[0.96] transition-transform duration-300 ease-out mb-5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
+        className="bg-white p-5 rounded-2xl shadow-none border border-gray-100/50 relative overflow-hidden cursor-pointer active:scale-[0.96] transition-transform duration-300 ease-out mb-5 hover:shadow-none"
         onClick={() => navigate(`/customer/order/${order._id}`)}
       >
         {/* Status Bar */}
@@ -112,9 +112,9 @@ const ActivityList = () => {
                order.serviceType === 'ALOFOOD' ? 'Đặt Đồ Ăn (AloFood)' :
                'Mua Hộ'}
             </span>
-            <span className="text-[10px] text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+            <span className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
           </div>
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${statusCfg.bg} ${statusCfg.color}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${statusCfg.bg} ${statusCfg.color}`}>
             {statusCfg.icon}
             {statusCfg.text}
           </div>
@@ -134,7 +134,7 @@ const ActivityList = () => {
         </div>
 
         {order.assignedTo && order.status !== 'CANCELLED' && (
-          <div className="mt-4 bg-blue-50/80 rounded-[16px] p-3.5 border border-blue-100/50 flex items-center justify-between ml-2 shadow-[0_2px_10px_rgba(37,99,235,0.04)]">
+          <div className="mt-4 bg-blue-50/80 rounded-[16px] p-3.5 border border-blue-100/50 flex items-center justify-between ml-2 shadow-none">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 bg-blue-200 rounded-full flex items-center justify-center text-sm font-bold text-blue-700 overflow-hidden shrink-0 border border-white">
                 {order.assignedTo.avatar ? (
@@ -150,12 +150,12 @@ const ActivityList = () => {
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-gray-800 truncate">{order.assignedTo.name}</p>
-                <p className="text-[10px] font-semibold text-blue-600 uppercase">
+                <p className="text-xs font-semibold text-blue-600 uppercase">
                   {order.assignedTo.licensePlate || order.assignedTo.vehiclePlate || 'Tài xế nhận đơn'}
                 </p>
               </div>
             </div>
-            <a href={`tel:${order.assignedTo.phone}`} onClick={(e) => e.stopPropagation()} className="bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-full text-[10px] font-bold z-10 shrink-0">
+            <a href={`tel:${order.assignedTo.phone}`} onClick={(e) => e.stopPropagation()} className="bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-full text-xs font-bold z-10 shrink-0">
               Gọi
             </a>
           </div>
@@ -166,7 +166,7 @@ const ActivityList = () => {
 
   return (
     <div className="flex flex-col flex-1 w-full bg-gray-50 font-sans overflow-hidden">
-      <div className="shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt relative z-40 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.02)] border-b border-gray-100/50">
+      <div className="ui-page-header shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt relative z-40 flex items-center justify-center shadow-none border-b border-gray-100/50">
         <span className="font-bold text-gray-800 text-lg tracking-wide">Hoạt động của tôi</span>
       </div>
       

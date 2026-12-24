@@ -104,7 +104,7 @@ const ShopActivity = () => {
     return (
       <div 
         key={order._id} 
-        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-sm"
+        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-none"
         onClick={() => navigate(`/shop/order/${order._id}`)}
       >
         {/* Status Bar */}
@@ -120,9 +120,9 @@ const ShopActivity = () => {
                order.serviceType === 'DIEU_PHOI' ? (order.subServiceType === 'NAP_TIEN' ? 'Nạp Tiền' : order.subServiceType === 'RUT_TIEN' ? 'Rút Tiền' : 'Điều Phối') :
                'Mua Hộ'}
             </span>
-            <span className="text-[10px] text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+            <span className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
           </div>
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${statusCfg.bg} ${statusCfg.color}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${statusCfg.bg} ${statusCfg.color}`}>
             {statusCfg.icon}
             {statusCfg.text}
           </div>
@@ -158,12 +158,12 @@ const ShopActivity = () => {
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-gray-800 truncate">{order.assignedTo.name}</p>
-                <p className="text-[10px] font-semibold text-blue-600 uppercase">
+                <p className="text-xs font-semibold text-blue-600 uppercase">
                   {order.assignedTo.licensePlate || order.assignedTo.vehiclePlate || 'Tài xế nhận đơn'}
                 </p>
               </div>
             </div>
-            <a href={`tel:${order.assignedTo.phone}`} onClick={(e) => e.stopPropagation()} className="bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-full text-[10px] font-bold z-10 shrink-0">
+            <a href={`tel:${order.assignedTo.phone}`} onClick={(e) => e.stopPropagation()} className="bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded-full text-xs font-bold z-10 shrink-0">
               Gọi
             </a>
           </div>
@@ -174,7 +174,7 @@ const ShopActivity = () => {
 
   return (
     <div className="flex flex-col min-h-screen w-full bg-gray-50 font-sans overflow-hidden">
-      <div className="shrink-0 bg-white px-4 py-3 safe-pt relative z-40 flex items-center justify-center border-b border-gray-100 shadow-sm">
+      <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt relative z-40 flex items-center justify-center border-b border-gray-100 shadow-none">
         <span className="font-bold text-gray-800 text-lg">Hoạt động đơn hàng</span>
       </div>
       

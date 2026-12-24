@@ -1,3 +1,5 @@
+import HomeIdentity from '../../components/HomeIdentity';
+import TetBanner from '../../components/TetBanner';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -276,26 +278,10 @@ const CustomerDashboard = () => {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
       transition={{ duration: 0.3 }}
-      className="pb-10 pt-4 px-4 md:px-8 max-w-7xl mx-auto bg-[#fafafa] relative"
+      className="home-page"
     >
-      {/* HEADER: Địa điểm của tôi */}
-      <div 
-        onClick={() => setShowLocationPicker(true)}
-        className="bg-white/90 backdrop-blur-md p-4 safe-pt sticky top-0 z-50 flex items-center gap-4 cursor-pointer active:scale-[0.98] transition-transform duration-300 ease-out mb-4 rounded-xl shadow-sm border border-gray-100"
-      >
-        <div className="text-blue-500 bg-blue-50 p-2.5 rounded-full shadow-sm flex-shrink-0 animate-bounce">
-          <MapPin size={22} strokeWidth={2.5} />
-        </div>
-        <div className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex items-center gap-1 text-gray-500 mb-0.5">
-            <span className="text-xs font-bold text-blue-600 tracking-wider uppercase">Vị trí của bạn</span>
-            <ChevronRight size={14} className="opacity-50 text-blue-600" />
-          </div>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[14px] font-bold text-gray-800 line-clamp-1 truncate block leading-tight">{address}</span>
-          </div>
-        </div>
-      </div>
+      <HomeIdentity address={address} name={customerName} phone={customerData.phone} avatar={customerData.avatar}
+        shop={false} onLocation={() => setShowLocationPicker(true)} onNotifications={() => navigate('/customer/notifications')}  />
 
       {/* THANH NỔI ĐƠN HÀNG ĐANG DIỄN RA (LIVE ACTIVE ORDER BAR) */}
       <AnimatePresence>
@@ -305,7 +291,7 @@ const CustomerDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             onClick={() => navigate(`/customer/order/${primaryActiveOrder._id}`)}
-            className={`mb-5 p-4 rounded-2xl cursor-pointer shadow-md border transition-all active:scale-[0.99] flex items-center justify-between gap-3 ${
+            className={`home-live-order mb-5 p-4 rounded-2xl cursor-pointer shadow-none border transition-all active:scale-[0.99] flex items-center justify-between gap-3 ${
               activeOrderInfo.urgent
                 ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-amber-400 animate-pulse'
                 : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-500'
@@ -317,15 +303,15 @@ const CustomerDashboard = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
                     Đơn đang chạy {activeOrders.length > 1 ? `(+${activeOrders.length - 1})` : ''}
                   </span>
                 </div>
-                <h4 className="font-extrabold text-sm md:text-[15px] truncate mt-1">{activeOrderInfo.title}</h4>
+                <h4 className="font-bold text-sm md:text-[15px] truncate mt-1">{activeOrderInfo.title}</h4>
                 <p className="text-xs text-white/85 truncate mt-0.5">{activeOrderInfo.subtitle}</p>
               </div>
             </div>
-            <div className="bg-white text-blue-600 px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 flex items-center gap-1 shadow-sm">
+            <div className="bg-white text-blue-600 px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 shadow-none">
               <span>Theo dõi</span>
               <ChevronRight size={14} />
             </div>
@@ -333,20 +319,6 @@ const CustomerDashboard = () => {
     </motion.div>
         )}
       </AnimatePresence>
-
-      {/* LỜI CHÀO GREETING */}
-      <div className="mb-6 mt-1 px-1">
-        <h2 className="text-lg md:text-xl font-medium text-gray-600 leading-tight">
-          {getGreeting()}, <span className="font-bold text-blue-600">{customerName || 'Khách hàng'}</span>!
-        </h2>
-        <motion.div 
-          className="text-[13px] md:text-[15px] font-extrabold mt-0.5 tracking-tight bg-gradient-to-r from-blue-600 via-orange-500 to-blue-600 bg-[length:200%_auto] text-transparent bg-clip-text drop-shadow-sm"
-          animate={{ backgroundPosition: ['0% center', '200% center'] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-        >
-          Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi 🚀
-        </motion.div>
-      </div>
 
       {/* BANNER CẢNH BÁO XÁC MINH TÀI KHOẢN (CHỐNG BOM HÀNG) */}
       {customerData.verificationStatus && customerData.verificationStatus !== 'VERIFIED' && (
@@ -367,7 +339,7 @@ const CustomerDashboard = () => {
               <ShieldAlert size={20} />
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="font-extrabold text-sm truncate">
+              <h4 className="font-bold text-sm truncate">
                 {customerData.verificationStatus === 'PENDING' 
                   ? '⏳ Đang chờ Admin xác minh SĐT/Zalo'
                   : customerData.verificationStatus === 'REJECTED'
@@ -381,80 +353,28 @@ const CustomerDashboard = () => {
               </p>
             </div>
           </div>
-          <div className="px-3 py-1.5 bg-white text-blue-600 rounded-xl text-xs font-extrabold shadow-sm shrink-0 border border-blue-200">
+          <div className="px-3 py-1.5 bg-white text-blue-600 rounded-xl text-xs font-bold shadow-none shrink-0 border border-blue-200">
             Chi tiết
           </div>
         </div>
       )}
 
-      {/* DỊCH VỤ NỔI BẬT */}
-      <div className="mb-10">
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6">Dịch vụ nổi bật</h2>
-        <div className="grid grid-cols-4 md:grid-cols-5 gap-3 md:gap-6 lg:gap-8 max-w-4xl mx-auto md:mx-0">
-          
-          {/* GIAO HÀNG */}
-          <div 
-            onClick={() => handleServiceClick('GIAO_HANG')}
-            className="bg-white rounded-[20px] py-4 px-2 flex flex-col items-center justify-center cursor-pointer shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100 hover:-translate-y-1 transition-transform"
-          >
-            <div className="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center mb-2.5 text-slate-700">
-              <Package size={22} strokeWidth={1.5} />
-            </div>
-            <h3 className="text-[13px] font-bold text-gray-900 text-center">Giao hàng</h3>
-          </div>
-
-          {/* ĐẶT XE */}
-          <div 
-            onClick={() => handleServiceClick('DAT_XE')}
-            className="bg-white rounded-[20px] py-4 px-2 flex flex-col items-center justify-center cursor-pointer shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100 hover:-translate-y-1 transition-transform"
-          >
-            <div className="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center mb-2.5 text-orange-600">
-              <CarFront size={22} strokeWidth={1.5} />
-            </div>
-            <h3 className="text-[13px] font-bold text-gray-900 text-center">Đặt xe</h3>
-          </div>
-
-          {/* ALOFOOD */}
-          <div 
-            onClick={() => handleServiceClick('ALOFOOD')}
-            className="bg-white rounded-[20px] py-4 px-2 flex flex-col items-center justify-center cursor-pointer shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100 hover:-translate-y-1 transition-transform relative overflow-hidden group"
-          >
-            <div className="absolute top-0 right-0 bg-red-500 text-white text-[8px] md:text-[10px] font-bold px-1.5 py-0.5 md:px-2 md:py-1 rounded-bl-lg">HOT</div>
-            <div className="w-11 h-11 md:w-14 md:h-14 rounded-full bg-red-50 flex items-center justify-center mb-2.5 text-red-500">
-              <Utensils size={22} className="md:w-7 md:h-7" strokeWidth={1.5} />
-            </div>
-            <h3 className="text-[13px] md:text-[15px] font-bold text-gray-900 text-center">AloFood</h3>
-          </div>
-
-          {/* MUA HỘ */}
-          <div 
-            onClick={() => handleServiceClick('MUA_HO')}
-            className="bg-white rounded-[20px] py-4 px-2 flex flex-col items-center justify-center cursor-pointer shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100 hover:-translate-y-1 transition-transform"
-          >
-            <div className="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center mb-2.5 text-slate-700">
-              <ShoppingBag size={22} strokeWidth={1.5} />
-            </div>
-            <h3 className="text-[13px] font-bold text-gray-900 text-center">Mua hộ</h3>
-          </div>
-
-          {/* ĐIỀU PHỐI */}
-          <div 
-            onClick={() => handleServiceClick('DIEU_PHOI')}
-            className="bg-white rounded-[20px] py-4 px-2 flex flex-col items-center justify-center cursor-pointer shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100 hover:-translate-y-1 transition-transform"
-          >
-            <div className="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center mb-2.5 text-slate-700">
-              <Headset size={22} strokeWidth={1.5} />
-            </div>
-            <h3 className="text-[13px] font-bold text-gray-900 text-center">Điều phối</h3>
-          </div>
-
+      <section className="home-services">
+        <h2>Dịch vụ nổi bật</h2>
+        <div className="home-service-grid">
+          <button type="button" onClick={() => handleServiceClick('GIAO_HANG')} className="home-service home-service-large home-service-primary"><span className="ui-icon-disc"><Package size={24} /></span><strong>Giao hàng</strong><small>Giao nhanh, tận nơi</small></button>
+          <button type="button" onClick={() => handleServiceClick('ALOFOOD')} className="home-service home-service-large home-service-food"><span className="ui-icon-disc"><Utensils size={24} /></span><strong>AloFood</strong><small>Đặt món yêu thích</small></button>
+          <button type="button" onClick={() => handleServiceClick('DAT_XE')} className="home-service"><span className="ui-icon-disc"><CarFront size={22} /></span><strong>Đặt xe</strong></button>
+          <button type="button" onClick={() => handleServiceClick('MUA_HO')} className="home-service"><span className="ui-icon-disc"><ShoppingBag size={22} /></span><strong>Mua hộ</strong></button>
+          <button type="button" onClick={() => handleServiceClick('DIEU_PHOI')} className="home-service"><span className="ui-icon-disc"><Headset size={22} /></span><strong>Điều phối</strong></button>
         </div>
-      </div>
+      </section>
+      <TetBanner />
 
       {/* SLIDER BANNER TỪ ADMIN */}
       {banners.length > 0 && (
-        <div className="mb-14">
-          <div className="relative w-full h-48 sm:h-[320px] md:h-[400px] lg:h-[460px] rounded-[24px] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] bg-slate-50 group flex items-center justify-center">
+        <div className="home-announcements">
+          <div className="relative w-full h-48 sm:h-[320px] md:h-[400px] lg:h-[460px] rounded-2xl overflow-hidden shadow-none bg-slate-50 group flex items-center justify-center">
             <div 
               className="flex w-full h-full transition-transform duration-500 ease-out items-center"
               style={{ transform: `translateX(-${currentSlide * 100}%)` }}
@@ -487,7 +407,7 @@ const CustomerDashboard = () => {
       )}
 
       {/* KHUYẾN MÃI & TIN TỨC (SPLIT LAYOUT) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+      <div className="home-editorial grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
         
         {/* CỘT KHUYẾN MÃI (Bên trái) */}
         <div className="lg:col-span-1">
@@ -505,7 +425,7 @@ const CustomerDashboard = () => {
           
           <div className="grid grid-cols-1 gap-5 lg:gap-6">
             {promotions.length > 0 ? promotions.slice(0, 2).map((promo, idx) => (
-              <div key={idx} onClick={() => setSelectedAnnouncement(promo)} className="bg-gradient-to-br from-[#1a2b4c] to-[#0a192f] rounded-[20px] h-52 md:h-60 overflow-hidden relative shadow-[0_8px_20px_rgba(0,0,0,0.06)] group cursor-pointer">
+              <div key={idx} onClick={() => setSelectedAnnouncement(promo)} className="bg-gradient-to-br from-[#1a2b4c] to-[#0a192f] rounded-2xl h-52 md:h-60 overflow-hidden relative shadow-none group cursor-pointer">
                 {promo.imageUrl ? (
                   <img src={getFullImageUrl(promo.imageUrl)} alt="Promo" className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-500" />
                 ) : (
@@ -515,23 +435,23 @@ const CustomerDashboard = () => {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                 <div className="absolute bottom-5 left-5 right-5">
-                  <span className="inline-block bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded mb-2 uppercase">ƯU ĐÃI</span>
+                  <span className="inline-block bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-2 uppercase">ƯU ĐÃI</span>
                   <h3 className="text-white font-bold text-lg leading-tight">{promo.title || 'Chương trình ưu đãi AloShipp'}</h3>
                 </div>
               </div>
             )) : (
               <>
-                <div className="bg-gradient-to-br from-[#3b4b6b] to-[#1e2a45] rounded-[20px] h-52 md:h-60 overflow-hidden relative shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
+                <div className="bg-[#873000] rounded-2xl h-52 md:h-60 overflow-hidden relative shadow-none">
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] to-transparent opacity-80"></div>
                   <div className="absolute bottom-5 left-5 right-5">
-                    <span className="inline-block bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded mb-2 uppercase">ƯU ĐÃI</span>
+                    <span className="inline-block bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-2 uppercase">ƯU ĐÃI</span>
                     <h3 className="text-white font-bold text-lg leading-tight">Đồng giá 15k nội thành</h3>
                   </div>
                 </div>
-                <div className="bg-gradient-to-br from-[#2a3b5c] to-[#0a192f] rounded-[20px] h-52 md:h-60 overflow-hidden relative shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
+                <div className="bg-[#873000] rounded-2xl h-52 md:h-60 overflow-hidden relative shadow-none">
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] to-transparent opacity-80"></div>
                   <div className="absolute bottom-5 left-5 right-5">
-                    <span className="inline-block bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded mb-2 uppercase">TIỆN ÍCH</span>
+                    <span className="inline-block bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-2 uppercase">TIỆN ÍCH</span>
                     <h3 className="text-white font-bold text-lg leading-tight">Đặt món AloFood giao tận nơi siêu tốc</h3>
                   </div>
                 </div>
@@ -554,10 +474,10 @@ const CustomerDashboard = () => {
             )}
           </div>
           
-          <div className="bg-white rounded-[20px] p-5 md:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] border border-gray-100 flex flex-col gap-5 h-full justify-center">
+          <div className="bg-white rounded-2xl p-5 md:p-6 shadow-none border border-gray-100 flex flex-col gap-5 h-full justify-center">
             {news.length > 0 ? news.slice(0, 2).map((item, idx) => (
               <div key={idx} onClick={() => setSelectedAnnouncement(item)} className="flex gap-4 cursor-pointer group">
-                <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-blue-50 flex-shrink-0 shadow-sm flex items-center justify-center text-blue-500">
+                <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-blue-50 flex-shrink-0 shadow-none flex items-center justify-center text-blue-500">
                   {item.imageUrl ? (
                     <img src={getFullImageUrl(item.imageUrl)} alt="News" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   ) : (
@@ -576,7 +496,7 @@ const CustomerDashboard = () => {
             )) : (
               <>
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-gray-100 flex-shrink-0 flex items-center justify-center text-gray-400 shadow-sm">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-gray-100 flex-shrink-0 flex items-center justify-center text-gray-400 shadow-none">
                     <Newspaper size={32} />
                   </div>
                   <div className="flex flex-col justify-center flex-1">
@@ -585,7 +505,7 @@ const CustomerDashboard = () => {
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-slate-800 flex-shrink-0 flex items-center justify-center text-white shadow-sm">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-slate-800 flex-shrink-0 flex items-center justify-center text-white shadow-none">
                     <Package size={32} />
                   </div>
                   <div className="flex flex-col justify-center flex-1">
@@ -612,7 +532,7 @@ const CustomerDashboard = () => {
       {/* MODAL DANH SÁCH KHUYẾN MÃI / TIN TỨC */}
       {listModalType && (
         <div className="fixed inset-0 z-[95] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm" onClick={() => setListModalType(null)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col shadow-none" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
               <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
                 {listModalType === 'PROMO' ? <><Gift size={20} className="text-orange-500" /> Tất cả Khuyến mãi</> : <><Newspaper size={20} className="text-blue-600" /> Tất cả Tin tức</>}
@@ -629,7 +549,7 @@ const CustomerDashboard = () => {
                     setListModalType(null);
                     setSelectedAnnouncement(item);
                   }}
-                  className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex gap-3.5 cursor-pointer hover:border-blue-200 active:scale-[0.99] transition-all"
+                  className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-none flex gap-3.5 cursor-pointer hover:border-blue-200 active:scale-[0.99] transition-all"
                 >
                   <div className="w-20 h-20 rounded-xl overflow-hidden bg-blue-50 shrink-0 flex items-center justify-center text-blue-500">
                     {item.imageUrl ? (
@@ -643,7 +563,7 @@ const CustomerDashboard = () => {
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
                     <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{item.title}</h4>
                     <p className="text-xs text-gray-500 line-clamp-2 mt-1">{item.content}</p>
-                    <span className="text-[10px] text-gray-400 mt-1.5">
+                    <span className="text-xs text-gray-400 mt-1.5">
                       {item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : ''}
                     </span>
                   </div>
@@ -657,7 +577,7 @@ const CustomerDashboard = () => {
       {/* MODAL XEM CHI TIẾT BẢNG TIN */}
       {selectedAnnouncement && (
         <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setSelectedAnnouncement(null)}>
-          <div className="bg-white rounded-3xl w-full max-w-sm max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl w-full max-w-sm max-h-[85vh] overflow-hidden flex flex-col shadow-none relative" onClick={e => e.stopPropagation()}>
             {/* Modal Header */}
             <div className="absolute top-3 right-3 z-10 bg-white/50 backdrop-blur rounded-full p-2 cursor-pointer shadow" onClick={() => setSelectedAnnouncement(null)}>
                ✕
@@ -692,7 +612,7 @@ const CustomerDashboard = () => {
             <div className="p-4 border-t border-gray-100 bg-gray-50 flex gap-3">
               <button 
                 onClick={() => setSelectedAnnouncement(null)}
-                className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 active:scale-95 transition-transform"
+                className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl shadow-none active:scale-95 transition-transform"
               >
                 Đã Rõ
               </button>

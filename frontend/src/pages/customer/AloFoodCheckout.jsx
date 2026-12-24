@@ -246,9 +246,9 @@ const AloFoodCheckout = () => {
   if (loading) return <div className="p-10 text-center">Đang chuẩn bị...</div>;
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans min-h-screen">
+    <div className="food-detail-page flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans min-h-screen">
       {/* HEADER */}
-      <div className="shrink-0 bg-white px-5 py-4 safe-pt sticky top-0 z-40 flex items-center justify-between shadow-sm border-b border-gray-100">
+      <div className="ui-page-header shrink-0 bg-white px-5 py-4 safe-pt sticky top-0 z-40 flex items-center justify-between shadow-none border-b border-gray-100">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-600 active:scale-[0.85] transition-transform duration-300 bg-gray-50 rounded-full">
           <ArrowLeft size={22} />
         </button>
@@ -257,7 +257,7 @@ const AloFoodCheckout = () => {
 
       <div className="flex-1 overflow-y-auto pb-32">
         {/* Địa chỉ giao */}
-        <div className="bg-white p-4 mb-2 shadow-sm">
+        <div className="bg-white p-4 mb-2 shadow-none">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 text-sm font-bold text-gray-800">
               <MapPin size={18} className="text-blue-500" /> Giao đến
@@ -282,7 +282,7 @@ const AloFoodCheckout = () => {
         </div>
 
         {/* Hẹn giờ nhận đơn */}
-        <div className="bg-white p-4 mb-2 shadow-sm">
+        <div className="bg-white p-4 mb-2 shadow-none">
           <div className="flex items-center gap-2 mb-2 text-sm font-bold text-gray-800">
              Hẹn giờ nhận đơn (Tùy chọn)
           </div>
@@ -296,7 +296,7 @@ const AloFoodCheckout = () => {
         </div>
 
         {/* Danh sách món */}
-        <div className="bg-white p-4 mb-2 shadow-sm">
+        <div className="bg-white p-4 mb-2 shadow-none">
           <div className="font-bold text-gray-800 mb-3 border-b border-gray-100 pb-2">{restaurant?.shopName}</div>
           <div className="space-y-4">
             {cartItems.map(item => (
@@ -334,7 +334,7 @@ const AloFoodCheckout = () => {
         </div>
 
         {/* Tổng kết tiền */}
-        <div className="bg-white p-4 mb-2 shadow-sm">
+        <div className="bg-white p-4 mb-2 shadow-none">
           <h3 className="font-bold text-gray-800 mb-3">Chi tiết thanh toán</h3>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-gray-600">
@@ -378,11 +378,11 @@ const AloFoodCheckout = () => {
       </div>
 
       {/* FOOTER */}
-      <div className="fixed bottom-24 md:bottom-0 left-0 md:left-[260px] right-0 max-w-5xl mx-auto bg-white border-t border-gray-100 p-4 safe-pb z-40">
+      <div className="food-action-bar fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 safe-pb z-40">
         <button 
           onClick={handlePlaceOrder}
           disabled={submitting || loadingFee}
-          className={`w-full text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-between px-5 transition-all ${submitting || loadingFee ? 'bg-gray-400 shadow-none' : 'bg-red-500 shadow-red-500/30'}`}
+          className={`w-full text-white font-bold py-3.5 rounded-xl shadow-none flex items-center justify-between px-5 transition-all ${submitting || loadingFee ? 'bg-gray-400 shadow-none' : 'bg-orange-500 shadow-none'}`}
         >
           <span className="text-sm">{loadingFee ? 'Đang tính phí giao hàng...' : 'Đặt món (Tiền mặt)'}</span>
           <span className="text-lg flex items-center gap-2">
@@ -469,7 +469,7 @@ const AloFoodCheckout = () => {
                   }
                   setShowEditInfo(false); 
                 }} 
-                className="flex-1 py-3 rounded-xl bg-blue-600 font-bold text-white active:scale-95 transition-transform shadow-lg shadow-blue-500/30"
+                className="flex-1 py-3 rounded-xl bg-blue-600 font-bold text-white active:scale-95 transition-transform shadow-none"
               >
                 Xác nhận
               </button>

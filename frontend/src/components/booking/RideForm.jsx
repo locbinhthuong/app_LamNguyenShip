@@ -139,39 +139,39 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 pb-12">
+    <form onSubmit={handleSubmit} className="booking-form space-y-4">
       
       {/* LOẠI DỊCH VỤ */}
-      <div className="bg-white p-2 rounded-2xl border border-gray-100 grid grid-cols-3 gap-2">
+      <div className="ride-options">
         <button 
           type="button"
           onClick={() => { setSubType('XE_OM'); setVehicleClass(''); }}
-          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'XE_OM' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'XE_OM' ? 'bg-blue-600 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Bike size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Gọi Xe Ôm</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Gọi Xe Ôm</span>
         </button>
         <button 
           type="button"
           onClick={() => { setSubType('LAI_HO_XE_MAY'); setVehicleClass('TAY_GA'); }}
-          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'LAI_HO_XE_MAY' ? 'bg-teal-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'LAI_HO_XE_MAY' ? 'bg-teal-600 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Key size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Lái Hộ Xe Máy</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Lái Hộ Xe Máy</span>
         </button>
         <button 
           type="button"
           onClick={() => { setSubType('LAI_HO_OTO'); setVehicleClass(''); }}
-          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'LAI_HO_OTO' ? 'bg-indigo-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'LAI_HO_OTO' ? 'bg-indigo-600 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Car size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Lái Hộ Ôtô</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Lái Hộ Ôtô</span>
         </button>
       </div>
 
       {subType === 'LAI_HO_XE_MAY' && (
         <div className="bg-white p-3 rounded-2xl border border-teal-100 animate-fadeIn">
-          <label className="text-[10px] font-bold text-teal-600 uppercase tracking-wider block mb-2 text-center">LOẠI XE BẠN ĐANG MANG</label>
+          <label className="text-xs font-bold text-teal-600 uppercase tracking-wider block mb-2 text-center">LOẠI XE BẠN ĐANG MANG</label>
           <div className="flex gap-2">
             {['TAY_GA', 'XE_SO', 'CON_TAY'].map(type => (
               <button 
@@ -188,7 +188,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
 
       {subType === 'LAI_HO_OTO' && (
         <div className="bg-white p-3 rounded-2xl border border-indigo-100 animate-fadeIn">
-          <label className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block mb-2 text-center">DÒNG XE BẠN ĐANG ĐI</label>
+          <label className="text-xs font-bold text-indigo-600 uppercase tracking-wider block mb-2 text-center">DÒNG XE BẠN ĐANG ĐI</label>
           <div>
             <input 
               type="text" 
@@ -213,7 +213,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
             <div className="w-0.5 h-10 bg-gray-200 mt-1"></div>
           </div>
           <div className="flex-1 border-b border-gray-100 pb-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
               ĐIỂM ĐÓN (BẠN ĐANG Ở ĐÂU)
             </label>
             <div className="flex flex-col gap-2 relative">
@@ -246,7 +246,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
             </div>
           </div>
           <div className="flex-1">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
               ĐIỂM ĐẾN (BẠN MUỐN ĐI ĐÂU)
             </label>
             <div className="flex flex-col gap-2 relative mt-1">
@@ -267,7 +267,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
 
       {/* GHI CHÚ CHUYẾN ĐI */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 space-y-3">
-        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">GHI CHÚ CHUYẾN ĐI</label>
+        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block">GHI CHÚ CHUYẾN ĐI</label>
         <div>
           <textarea 
             rows="2"
@@ -310,7 +310,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
         <button 
           disabled={loading}
           type="submit"
-          className="w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
+          className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

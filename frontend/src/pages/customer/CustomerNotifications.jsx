@@ -114,8 +114,8 @@ const CustomerNotifications = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 pb-24 font-sans relative">
-      <div className="bg-white px-4 py-3 safe-pt sticky top-0 z-40 flex items-center justify-center border-b border-gray-100 shadow-sm">
+    <div className="notification-page ui-page flex flex-col bg-gray-50 font-sans relative">
+      <div className="ui-page-header bg-white px-4 py-3 safe-pt sticky top-0 z-40 flex items-center justify-center border-b border-gray-100 shadow-none">
         <span className="font-bold text-gray-800 text-lg">Thông báo</span>
       </div>
 
@@ -126,7 +126,7 @@ const CustomerNotifications = () => {
             onClick={() => handleNotificationClick(noti)}
             className={`bg-white rounded-2xl p-4 border transition-all ${
               noti.orderId ? 'cursor-pointer active:scale-[0.99] hover:border-blue-200' : ''
-            } ${noti.read ? 'border-gray-100 opacity-85' : 'border-blue-200 shadow-sm'}`}
+            } ${noti.read ? 'border-gray-100 opacity-85' : 'border-blue-200 shadow-none'}`}
           >
             <div className="flex gap-3 items-start">
               <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${noti.bg}`}>
@@ -148,7 +148,7 @@ const CustomerNotifications = () => {
                   <video src={getFullImageUrl(noti.videoUrl)} className="w-full h-auto max-h-48 object-contain rounded-lg mb-2 border border-blue-50 bg-black" muted autoPlay playsInline loop controls></video>
                 )}
 
-                <span className="text-[10px] text-gray-400 font-medium">{noti.time}</span>
+                <span className="text-xs text-gray-400 font-medium">{noti.time}</span>
               </div>
             </div>
           </div>

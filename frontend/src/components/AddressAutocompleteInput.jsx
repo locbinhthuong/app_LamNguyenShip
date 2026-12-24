@@ -330,7 +330,7 @@ export default function AddressAutocompleteInput({
       </div>
 
       {isFocused && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden z-[9999] flex flex-col animate-[slideDown_0.2s_ease-out]">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-none overflow-hidden z-[9999] flex flex-col animate-[slideDown_0.2s_ease-out]">
           
           {isSearching && (
             <div className="flex items-center justify-center p-4">
@@ -341,7 +341,7 @@ export default function AddressAutocompleteInput({
           {/* LỊCH SỬ TÌM KIẾM (Chỉ hiện khi chưa nhập gì và có lịch sử) */}
           {!isSearching && query.trim().length < 2 && recentSearches.length > 0 && (
             <div className="max-h-60 overflow-y-auto bg-white">
-              <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50 border-b border-slate-100">
+              <div className="px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-50 border-b border-slate-100">
                 Tìm kiếm gần đây
               </div>
               {recentSearches.map((item, idx) => (

@@ -21,7 +21,7 @@ const AnnouncementSlider = ({ title, items, type, onSelect }) => {
           <div 
             key={ann._id} 
             onClick={() => onSelect(ann)}
-            className={`w-48 md:w-64 bg-white rounded-2xl border ${borderColor} flex-shrink-0 overflow-hidden flex flex-col cursor-pointer hover:shadow-md transition-all active:scale-95`}
+            className={`w-48 md:w-64 bg-white rounded-2xl border ${borderColor} flex-shrink-0 overflow-hidden flex flex-col cursor-pointer hover:shadow-none transition-all active:scale-95`}
           >
             {ann.imageUrl ? (
               <img src={getFullImageUrl(ann.imageUrl)} className="w-full h-40 object-cover bg-gray-100" alt={title} />
@@ -30,7 +30,7 @@ const AnnouncementSlider = ({ title, items, type, onSelect }) => {
             ) : (
               <div className={`w-full h-40 bg-gradient-to-br ${gradientClass} p-4 flex flex-col justify-center text-white relative overflow-hidden`}>
                 <Icon size={32} className="opacity-30 absolute right-2 bottom-2" />
-                <h4 className="font-black text-base line-clamp-2 relative z-10">{ann.title}</h4>
+                <h4 className="font-bold text-base line-clamp-2 relative z-10">{ann.title}</h4>
               </div>
             )}
             <div className="p-3">

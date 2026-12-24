@@ -190,14 +190,14 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
     <form onSubmit={(e) => e.preventDefault()} className="space-y-6 pb-12">
       
       {/* THÔNG TIN LẤY HÀNG (SHOP) */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] relative overflow-hidden">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-none relative overflow-hidden">
         <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-        <h4 className="text-xs font-extrabold text-gray-800 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+        <h4 className="text-xs font-bold text-gray-800 uppercase tracking-widest mb-4 flex items-center gap-1.5">
           <MapPin size={16} className="text-blue-500" /> ĐIỂM LẤY HÀNG CHUNG
         </h4>
         <div className="space-y-4">
           <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">ĐỊA CHỈ LẤY HÀNG</label>
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">ĐỊA CHỈ LẤY HÀNG</label>
             <AddressAutocompleteInput 
               value={pickup.address}
               onChangeText={txt => setPickup(prev => ({...prev, address: txt}))}
@@ -208,7 +208,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
             />
           </div>
           <div>
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">SĐT LIÊN HỆ LẤY HÀNG</label>
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">SĐT LIÊN HỆ LẤY HÀNG</label>
             <input 
               type="tel"
               placeholder="SĐT Cửa Hàng"
@@ -223,10 +223,10 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
       {/* DANH SÁCH ĐIỂM GIAO */}
       <div className="space-y-4">
         {deliveries.map((delivery, index) => (
-          <div key={delivery.id} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] relative">
+          <div key={delivery.id} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-none relative">
             <div className="flex items-center justify-between mb-4 border-b border-gray-50 pb-3">
-              <h4 className="text-xs font-extrabold text-gray-800 uppercase tracking-widest flex items-center gap-1.5">
-                <div className="w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-[10px]">{index + 1}</div>
+              <h4 className="text-xs font-bold text-gray-800 uppercase tracking-widest flex items-center gap-1.5">
+                <div className="w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs">{index + 1}</div>
                 ĐIỂM GIAO SỐ {index + 1}
               </h4>
               {deliveries.length > 1 && (
@@ -300,7 +300,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
               {/* Thu hộ và Ghi chú */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
                     <DollarSign size={12} className="text-yellow-500" /> THU HỘ (COD)
                   </label>
                   <CurrencyInput 
@@ -312,7 +312,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
                     <DollarSign size={12} className="text-red-500" /> PHỤ THU
                   </label>
                   <CurrencyInput 
@@ -324,7 +324,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1 flex items-center gap-1">
                     <Package size={12} className="text-blue-500" /> GHI CHÚ
                   </label>
                   <input 
@@ -339,7 +339,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
 
               {/* NGƯỜI TRẢ PHÍ SHIP */}
               <div className="mt-2">
-                <label className="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
                   NGƯỜI TRẢ PHÍ SHIP
                 </label>
                 <div className="flex gap-2">
@@ -383,21 +383,21 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
       <div className="mt-8 bg-blue-50 border border-blue-100 p-4 rounded-2xl">
         <div className="flex justify-between items-center mb-1">
           <span className="text-xs font-bold text-blue-800">Tổng điểm giao:</span>
-          <span className="text-sm font-extrabold text-blue-900">{deliveries.length} điểm</span>
+          <span className="text-sm font-bold text-blue-900">{deliveries.length} điểm</span>
         </div>
         <div className="flex justify-between items-center mb-1">
           <span className="text-xs font-bold text-blue-800">Tổng phí dự kiến:</span>
-          <span className="text-sm font-extrabold text-blue-900">{(totalFee + totalSurcharge).toLocaleString('vi-VN')}đ</span>
+          <span className="text-sm font-bold text-blue-900">{(totalFee + totalSurcharge).toLocaleString('vi-VN')}đ</span>
         </div>
         {totalSurcharge > 0 && (
           <div className="flex justify-between items-center mb-1">
             <span className="text-[11px] font-bold text-red-500">Trong đó phụ phí:</span>
-            <span className="text-xs font-extrabold text-red-600">+{totalSurcharge.toLocaleString('vi-VN')}đ</span>
+            <span className="text-xs font-bold text-red-600">+{totalSurcharge.toLocaleString('vi-VN')}đ</span>
           </div>
         )}
         <div className="flex justify-between items-center mb-4 pb-4 border-b border-blue-200/50">
           <span className="text-xs font-bold text-blue-800">Tổng tiền thu hộ (COD):</span>
-          <span className="text-sm font-extrabold text-yellow-600">{totalCod.toLocaleString('vi-VN')}đ</span>
+          <span className="text-sm font-bold text-yellow-600">{totalCod.toLocaleString('vi-VN')}đ</span>
         </div>
         
         <div className="flex flex-col gap-3">
@@ -405,7 +405,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
             type="button"
             disabled={loading}
             onClick={(e) => handleSubmit(e, 'SINGLE_DRIVER')}
-            className="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold text-[15px] sm:text-base py-4 rounded-xl shadow-[0_8px_20px_rgba(37,99,235,0.24)] active:scale-[0.98] transition-transform duration-300 ease-out disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
+            className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-[15px] sm:text-base py-4 rounded-xl shadow-none active:scale-[0.98] transition-transform duration-300 ease-out disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -424,7 +424,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
             type="button"
             disabled={loading}
             onClick={(e) => handleSubmit(e, 'MULTI_DRIVER')}
-            className="w-full bg-sky-50 border-2 border-sky-200 active:bg-sky-100 text-sky-700 font-extrabold text-[15px] sm:text-base py-4 rounded-xl active:scale-[0.98] transition-transform duration-300 ease-out disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
+            className="w-full bg-sky-50 border-2 border-sky-200 active:bg-sky-100 text-sky-700 font-bold text-[15px] sm:text-base py-4 rounded-xl active:scale-[0.98] transition-transform duration-300 ease-out disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

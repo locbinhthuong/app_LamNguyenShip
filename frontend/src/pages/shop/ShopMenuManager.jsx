@@ -166,7 +166,7 @@ const ShopMenuManager = () => {
   if (!isApproved) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 max-w-md w-full text-center">
+        <div className="bg-white rounded-2xl shadow-none border border-gray-100 p-8 max-w-md w-full text-center">
           <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
             <Lock size={32} />
           </div>
@@ -188,7 +188,7 @@ const ShopMenuManager = () => {
   return (
     <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans min-h-screen">
       {/* HEADER */}
-      <div className="shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt sticky top-0 z-40 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.02)] border-b border-gray-100/50">
+      <div className="ui-page-header shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt sticky top-0 z-40 flex items-center justify-between shadow-none border-b border-gray-100/50">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-600 active:scale-[0.85] transition-transform duration-300 ease-out bg-gray-50 rounded-full hover:bg-gray-100">
           <ArrowLeft size={22} />
         </button>
@@ -200,7 +200,7 @@ const ShopMenuManager = () => {
       <div className="p-4 flex-1">
         <button 
           onClick={() => handleOpenModal()}
-          className="w-full bg-blue-600 text-white rounded-xl py-3.5 flex items-center justify-center gap-2 font-bold mb-6 shadow-md hover:bg-blue-700 active:scale-[0.98] transition-all"
+          className="w-full bg-blue-600 text-white rounded-xl py-3.5 flex items-center justify-center gap-2 font-bold mb-6 shadow-none hover:bg-blue-700 active:scale-[0.98] transition-all"
         >
           <Plus size={20} /> Thêm Món Mới
         </button>
@@ -214,10 +214,10 @@ const ShopMenuManager = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {menuItems.map(item => (
-              <div key={item._id} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex gap-4 relative overflow-hidden">
+              <div key={item._id} className="bg-white rounded-xl p-4 shadow-none border border-gray-100 flex gap-4 relative overflow-hidden">
                 {!item.isAvailable && (
                   <div className="absolute inset-0 bg-white/60 z-30 flex items-center justify-center backdrop-blur-[1px] pointer-events-none">
-                    <span className="bg-red-500 text-white px-4 py-1.5 rounded-full font-bold text-sm shadow-md">Hết Hàng</span>
+                    <span className="bg-red-500 text-white px-4 py-1.5 rounded-full font-bold text-sm shadow-none">Hết Hàng</span>
                   </div>
                 )}
                 
@@ -272,10 +272,10 @@ const ShopMenuManager = () => {
       {/* MODAL THÊM / SỬA MÓN */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-none">
             <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
               <h3 className="font-bold text-lg">{editingItem ? 'Sửa Món Ăn' : 'Thêm Món Mới'}</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700 bg-white p-1 rounded-full shadow-sm">
+              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700 bg-white p-1 rounded-full shadow-none">
                 ✕
               </button>
             </div>
@@ -286,7 +286,7 @@ const ShopMenuManager = () => {
                 <label className="block text-sm font-bold text-gray-700 mb-2">Ảnh món ăn (Tối đa 3 ảnh)</label>
                 <div className="flex flex-wrap gap-3">
                   {formData.images.map((imgUrl, index) => (
-                    <div key={index} className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 shadow-sm group">
+                    <div key={index} className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 shadow-none group">
                       <img src={getFullImageUrl(imgUrl)} alt="Preview" className="w-full h-full object-cover" />
                       <button 
                         type="button"
@@ -301,7 +301,7 @@ const ShopMenuManager = () => {
                   {formData.images.length < 3 && (
                     <label className="w-20 h-20 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-100 transition-colors">
                       <ImageIcon className="text-blue-400 mb-1" size={20} />
-                      <span className="text-[10px] font-medium text-blue-600">Thêm Ảnh</span>
+                      <span className="text-xs font-medium text-blue-600">Thêm Ảnh</span>
                       <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} />
                     </label>
                   )}
@@ -373,7 +373,7 @@ const ShopMenuManager = () => {
               <div className="pt-4 pb-2">
                 <button 
                   type="submit"
-                  className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-700 active:scale-[0.98] transition-all"
+                  className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-none hover:bg-blue-700 active:scale-[0.98] transition-all"
                 >
                   {editingItem ? 'Lưu Thay Đổi' : 'Thêm Món Này'}
                 </button>

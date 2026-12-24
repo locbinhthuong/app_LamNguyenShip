@@ -118,7 +118,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 pb-12">
+    <form onSubmit={handleSubmit} className="booking-form space-y-4">
       
       {/* THÔNG TIN HÀNH TRÌNH */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 flex flex-col gap-4">
@@ -132,7 +132,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
             <div className="w-0.5 h-10 bg-gray-200 mt-1"></div>
           </div>
           <div className="flex-1 border-b border-gray-100 pb-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
               MUA Ở ĐÂU (ĐỂ TRỐNG NẾU MUA NHIỀU NƠI)
             </label>
             <div className="flex flex-col gap-2 relative">
@@ -156,7 +156,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
             </div>
           </div>
           <div className="flex-1">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
               GIAO ĐẾN ĐÂU (CÓ THỂ ĐỂ TRỐNG)
             </label>
             <div className="flex flex-col gap-2 relative mt-1">
@@ -185,7 +185,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
 
       {/* GHI CHÚ MUA HỘ MÓN GÌ */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 space-y-3">
-        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">GHI CHÚ / MUA MÓN GÌ?</label>
+        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block">GHI CHÚ / MUA MÓN GÌ?</label>
         <div>
           <textarea 
             rows="3"
@@ -242,7 +242,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
         <button 
           disabled={loading}
           type="submit"
-          className="w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
+          className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

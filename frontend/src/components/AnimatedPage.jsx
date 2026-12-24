@@ -105,7 +105,7 @@ export default function AnimatedPage({ children, direction = 1 }) {
       onPointerDown={handlePointerDown}
       style={{ touchAction: 'pan-y', pointerEvents: isPresent ? 'auto' : 'none' }}
     >
-      <div className="w-full h-full overflow-y-auto no-scrollbar pb-24 bg-gray-50">
+      <div className="app-page-scroll no-scrollbar">
         {children}
       </div>
     </motion.div>

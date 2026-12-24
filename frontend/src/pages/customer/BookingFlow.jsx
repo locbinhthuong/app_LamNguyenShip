@@ -71,9 +71,9 @@ export default function BookingFlow() {
   };
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans overflow-hidden md:border-x border-gray-100 md:shadow-sm">
+    <div className="ui-page booking-page flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans overflow-hidden md:border-x border-gray-100 md:shadow-none">
       {/* HEADER TỪ CHỐI VUỐT */}
-      <div className="shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt z-40 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.02)] border-b border-gray-100/50">
+      <div className="ui-page-header shrink-0 bg-white/90 backdrop-blur-md px-5 py-4 safe-pt z-40 flex items-center justify-between shadow-none border-b border-gray-100/50">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-600 active:scale-[0.85] transition-transform duration-300 ease-out bg-gray-50 rounded-full hover:bg-gray-100">
           <ArrowLeft size={22} />
         </button>
@@ -86,7 +86,7 @@ export default function BookingFlow() {
       </div>
 
       {/* NỘI DUNG FORM */}
-      <div className="flex-1 min-h-0 w-full overflow-y-auto p-4 animate-fadeIn">
+      <div className="booking-content flex-1 min-h-0 w-full overflow-y-auto p-4 animate-fadeIn">
         {activeTab === 'GIAO_HANG' && (
           <DeliveryForm 
             onBooking={handleBookingSubmit} 

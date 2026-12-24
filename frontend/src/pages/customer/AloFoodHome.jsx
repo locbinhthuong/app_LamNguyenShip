@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, Star, Clock, MapPin, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, Search, Star, Clock, MapPin, BadgeCheck, Utensils } from 'lucide-react';
 import { api, getFullImageUrl } from '../../services/api';
 
 const AloFoodHome = () => {
@@ -65,11 +65,12 @@ const AloFoodHome = () => {
   return (
     <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto bg-gray-50 font-sans overflow-hidden">
       {/* HEADER */}
-      <div className="shrink-0 bg-red-500 px-5 py-4 safe-pt sticky top-0 z-40 flex items-center shadow-md">
+      <div className="food-header shrink-0 bg-red-500 px-5 py-4 safe-pt sticky top-0 z-40 flex items-center shadow-none">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-white active:scale-[0.85] transition-transform duration-300">
           <ArrowLeft size={24} />
         </button>
-        <div className="flex-1 ml-2 bg-white/20 rounded-full flex items-center px-3 py-1.5 backdrop-blur-sm">
+        <h1>AloFood</h1>
+        <div className="food-search">
           <Search size={18} className="text-white opacity-80" />
           <input 
             type="text" 
@@ -82,12 +83,12 @@ const AloFoodHome = () => {
       </div>
 
       {/* CATEGORIES */}
-      <div className="bg-white p-3 shadow-sm flex gap-2 overflow-x-auto no-scrollbar border-b border-gray-100">
+      <div className="food-categories bg-white p-3 shadow-none flex gap-2 overflow-x-auto no-scrollbar border-b border-gray-100">
         {categories.map(cat => (
           <button 
             key={cat}
             onClick={() => setActiveCategory(cat === activeCategory ? '' : cat)}
-            className={`px-4 py-1.5 rounded-full whitespace-nowrap text-sm font-bold transition-colors ${activeCategory === cat || (cat === 'Tất cả' && !activeCategory) ? 'bg-red-500 text-white shadow-md' : 'bg-gray-100 text-gray-600'}`}
+            className={`px-4 py-1.5 rounded-full whitespace-nowrap text-sm font-bold transition-colors ${activeCategory === cat || (cat === 'Tất cả' && !activeCategory) ? 'bg-red-500 text-white shadow-none' : 'bg-gray-100 text-gray-600'}`}
           >
             {cat}
           </button>
@@ -107,7 +108,7 @@ const AloFoodHome = () => {
               <div 
                 key={item._id} 
                 onClick={() => navigate(`/alofood/restaurant/${item.shopId._id}`)}
-                className="flex-shrink-0 w-36 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer active:scale-95 transition-transform"
+                className="flex-shrink-0 w-36 bg-white rounded-xl shadow-none border border-gray-100 overflow-hidden cursor-pointer active:scale-95 transition-transform"
               >
                 <div className="h-28 bg-gray-100 relative">
                   {item.images && item.images.length > 0 ? (
@@ -115,9 +116,9 @@ const AloFoodHome = () => {
                   ) : item.image ? (
                     <img src={getFullImageUrl(item.image)} alt={item.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-gray-200"></div>
+                    <div className="food-placeholder w-full h-full"><Utensils size={28} /></div>
                   )}
-                  <div className="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">
+                  <div className="absolute top-2 left-2 bg-black/60 text-white text-xs font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">
                     Đã bán {item.soldCount || 0}
                   </div>
                 </div>
@@ -126,7 +127,7 @@ const AloFoodHome = () => {
                     {item.name}
                   </h3>
                   <p className="font-bold text-red-500 text-sm mb-1">{item.price.toLocaleString('vi-VN')}đ</p>
-                  <p className="text-[10px] text-gray-500 line-clamp-1 flex items-center gap-1">
+                  <p className="text-xs text-gray-500 line-clamp-1 flex items-center gap-1">
                     {item.shopId?.shopName}
                     {item.shopId?.isApprovedShop && <BadgeCheck size={12} className="text-blue-500 shrink-0" />}
                   </p>
@@ -146,7 +147,7 @@ const AloFoodHome = () => {
             <p className="text-gray-500 font-medium">Không tìm thấy quán ăn nào phù hợp</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="food-list">
             {restaurants.map(shop => (
               <div 
                 key={shop._id} 
@@ -154,15 +155,13 @@ const AloFoodHome = () => {
                   const navState = (activeCategory && activeCategory !== 'Tất cả') ? { state: { category: activeCategory } } : {};
                   navigate(`/alofood/restaurant/${shop._id}`, navState);
                 }}
-                className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 cursor-pointer active:scale-[0.98] transition-transform flex flex-col"
+                className="food-restaurant bg-white rounded-2xl overflow-hidden border border-gray-100 cursor-pointer active:scale-[0.98] transition-transform flex"
               >
                 <div className="h-40 sm:h-36 bg-gray-200 relative shrink-0">
                 {shop.coverImage ? (
                   <img src={getFullImageUrl(shop.coverImage)} alt={shop.shopName} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-r from-red-400 to-orange-400 flex items-center justify-center text-white font-bold text-xl">
-                    {shop.shopName}
-                  </div>
+                  <div className="food-placeholder w-full h-full"><Utensils size={28} /></div>
                 )}
                 {!shop.isOpen && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

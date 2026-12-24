@@ -82,33 +82,33 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 pb-12">
+    <form onSubmit={handleSubmit} className="booking-form space-y-4">
       
       {/* LOẠI DỊCH VỤ */}
       <div className="bg-white p-2 rounded-2xl border border-gray-100 flex gap-2">
         <button 
           type="button"
           onClick={() => setSubType('GAP_TRUC_TIEP')}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'GAP_TRUC_TIEP' ? 'bg-indigo-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'GAP_TRUC_TIEP' ? 'bg-indigo-600 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Handshake size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Gặp Trực Tiếp</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Gặp Trực Tiếp</span>
         </button>
         <button 
           type="button"
           onClick={() => setSubType('NAP_TIEN')}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'NAP_TIEN' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'NAP_TIEN' ? 'bg-blue-600 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Landmark size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Nạp Tiền (CK)</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Nạp Tiền (CK)</span>
         </button>
         <button 
           type="button"
           onClick={() => setSubType('RUT_TIEN')}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'RUT_TIEN' ? 'bg-orange-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
+          className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 rounded-xl transition-colors ${subType === 'RUT_TIEN' ? 'bg-orange-500 text-white shadow-none' : 'text-gray-500 hover:bg-gray-50'}`}
         >
           <Wallet size={20} />
-          <span className="text-[10px] sm:text-xs font-bold text-center">Rút Tiền Mặt</span>
+          <span className="text-xs sm:text-xs font-bold text-center">Rút Tiền Mặt</span>
         </button>
       </div>
 
@@ -135,7 +135,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
               </div>
             </div>
             <div className="flex-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">
                 BẠN ĐANG Ở ĐÂU VÀ MUỐN GẶP Ở ĐÂU?
               </label>
               <div className="flex flex-col gap-2 relative">
@@ -163,7 +163,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
       {/* DATA NẠP / RÚT */}
       {(subType === 'NAP_TIEN' || subType === 'RUT_TIEN') && (
         <div className={`bg-white p-4 rounded-2xl border space-y-3 animate-fadeIn ${subType === 'NAP_TIEN' ? 'border-blue-100' : 'border-orange-100'}`}>
-          <label className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${subType === 'NAP_TIEN' ? 'text-blue-500' : 'text-orange-500'}`}>
+          <label className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${subType === 'NAP_TIEN' ? 'text-blue-500' : 'text-orange-500'}`}>
              {subType === 'NAP_TIEN' ? <Landmark size={14} /> : <DollarSign size={14} />} 
              CUNG CẤP TÀI KHOẢN {subType === 'NAP_TIEN' ? 'NHẬN TIỀN' : 'RÚT TIỀN'}
           </label>
@@ -213,17 +213,17 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
 
       {/* FLOAT BUTTON / UI TỔNG ĐÀI THEO LOẠI */}
       {subType === 'GAP_TRUC_TIEP' ? (
-        <div className="bg-white p-6 rounded-2xl border border-indigo-100 flex flex-col items-center justify-center text-center space-y-4 mb-4 mt-6 animate-fadeIn">
-          <div className="w-32 h-32 mb-2 bg-indigo-50 rounded-2xl p-2 border border-indigo-100 flex items-center justify-center shadow-inner">
+        <div className="coordination-contact bg-white p-6 rounded-2xl border border-indigo-100 flex flex-col items-center justify-center text-center space-y-4 mb-4 mt-6 animate-fadeIn">
+          <div className="w-32 h-32 mb-2 bg-indigo-50 rounded-2xl p-2 border border-indigo-100 flex items-center justify-center shadow-none">
              <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://zalo.me/0765120777" alt="Zalo QR" className="w-full h-full object-contain rounded-xl" />
           </div>
           <p className="text-indigo-900 font-bold text-lg mb-1 tracking-tight">Điều Phối Alos</p>
           <p className="text-slate-500 text-sm mb-4 leading-relaxed px-2 font-medium">Quét mã QR qua Zalo hoặc bấm gọi trực tiếp để kết nối nhanh nhất với bộ phận điều phối.</p>
           <div className="flex gap-3 w-full">
-            <a href="tel:0765120777" className="flex-1 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold rounded-xl py-3.5 shadow-lg shadow-indigo-500/30 active:scale-95 transition-transform flex items-center justify-center gap-2">
+            <a href="tel:0765120777" className="ui-action flex-1 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold rounded-xl py-3.5 shadow-none active:scale-95 transition-transform flex items-center justify-center gap-2">
               <span className="text-xl">📞</span> Trực Tiếp
             </a>
-            <a href="https://zalo.me/0765120777" target="_blank" rel="noopener noreferrer" className="flex-1 bg-gradient-to-r from-blue-400 to-blue-500 text-white font-bold rounded-xl py-3.5 shadow-lg shadow-blue-500/30 active:scale-95 transition-transform flex items-center justify-center gap-2">
+            <a href="https://zalo.me/0765120777" target="_blank" rel="noopener noreferrer" className="ui-action flex-1 bg-gradient-to-r from-blue-400 to-blue-500 text-white font-bold rounded-xl py-3.5 shadow-none active:scale-95 transition-transform flex items-center justify-center gap-2">
               <span className="text-xl">💬</span> Zalo
             </a>
           </div>
@@ -233,7 +233,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
         <button 
           disabled={loading}
           type="submit"
-          className="w-full bg-indigo-600 active:bg-indigo-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-lg shadow-indigo-200 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
+          className="ui-action w-full bg-indigo-600 active:bg-indigo-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

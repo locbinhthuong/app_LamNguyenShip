@@ -198,7 +198,7 @@ const ShopStatistics = () => {
     return (
       <div 
         key={order._id} 
-        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-sm"
+        className="bg-white p-4 rounded-2xl border border-gray-100 relative overflow-hidden cursor-pointer active:scale-[0.98] transition-all mb-4 shadow-none"
         onClick={() => navigate(`/shop/order/${order._id}`)}
       >
         <div className={`absolute top-0 left-0 w-1.5 h-full ${statusCfg.bg.replace('bg-', 'bg-').replace('-50', '-500')}`}></div>
@@ -213,9 +213,9 @@ const ShopStatistics = () => {
                order.serviceType === 'ALOFOOD' ? 'AloFood' :
                'Mua Hộ'}
             </span>
-            <span className="text-[10px] text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+            <span className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
           </div>
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${statusCfg.bg} ${statusCfg.color}`}>
+          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${statusCfg.bg} ${statusCfg.color}`}>
             {statusCfg.icon}
             {statusCfg.text}
           </div>
@@ -240,7 +240,7 @@ const ShopStatistics = () => {
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-100 text-xs">
+        <div className="bg-white p-3 rounded-lg shadow-none border border-gray-100 text-xs">
           <p className="font-bold text-gray-800 mb-1">{label}</p>
           <p className="text-blue-600 font-bold mb-0.5">{serviceTab === 'alofood' ? 'Doanh thu' : 'Tiền thu hộ'}: {payload[0].value.toLocaleString('vi-VN')}đ</p>
           {payload[1] && <p className="text-emerald-500 font-bold mb-0.5">Tiền ship: {payload[1].value.toLocaleString('vi-VN')}đ</p>}
@@ -253,7 +253,7 @@ const ShopStatistics = () => {
 
   return (
     <div className="flex flex-col min-h-screen w-full bg-gray-50 font-sans overflow-hidden">
-      <div className="shrink-0 bg-white safe-pt relative z-40 border-b border-gray-100 shadow-sm">
+      <div className="ui-page-header shrink-0 bg-white safe-pt relative z-40 border-b border-gray-100 shadow-none">
         <div className="px-4 py-3 flex items-center justify-center border-b border-gray-50">
           <span className="font-bold text-gray-800 text-lg">Thống Kê</span>
         </div>
@@ -293,7 +293,7 @@ const ShopStatistics = () => {
       <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
         
         {/* Bộ lọc thống kê */}
-        <div className="bg-white rounded-xl p-1.5 flex gap-1 mb-6 shadow-sm border border-gray-100 max-w-sm mx-auto md:mx-0">
+        <div className="bg-white rounded-xl p-1.5 flex gap-1 mb-6 shadow-none border border-gray-100 max-w-sm mx-auto md:mx-0">
           <button onClick={() => setStatFilter('day')} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors ${statFilter === 'day' ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50'}`}>Theo Ngày</button>
           <button onClick={() => setStatFilter('week')} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors ${statFilter === 'week' ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50'}`}>Theo Tuần</button>
           <button onClick={() => setStatFilter('month')} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors ${statFilter === 'month' ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50'}`}>Theo Tháng</button>
@@ -303,37 +303,37 @@ const ShopStatistics = () => {
           <>
             {/* Các thẻ tổng quan */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl p-4 text-white shadow-lg shadow-blue-500/30">
+              <div className="shop-metric shop-metric-cod bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl p-4 text-white shadow-none">
                 <div className="flex items-center gap-2 mb-2 opacity-80">
                   <DollarSign size={18} />
                   <span className="text-xs font-medium uppercase tracking-wider">{serviceTab === 'alofood' ? 'Doanh thu bán hàng' : 'Tổng thu hộ (COD)'}</span>
                 </div>
-                <div className="text-2xl md:text-3xl font-black">
+                <div className="text-2xl md:text-3xl font-bold">
                   {statsData.totalRevenue.toLocaleString('vi-VN')}đ
                 </div>
               </div>
-              <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl p-4 text-white shadow-lg shadow-emerald-500/30 cursor-pointer active:scale-95 transition-transform" onClick={() => setShowShippingModal(true)}>
+              <div className="shop-metric shop-metric-income bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl p-4 text-white shadow-none shadow-emerald-500/30 cursor-pointer active:scale-95 transition-transform" onClick={() => setShowShippingModal(true)}>
                 <div className="flex items-center gap-2 mb-2 opacity-80">
                   <DollarSign size={18} />
                   <span className="text-xs font-medium uppercase tracking-wider">Doanh thu tiền ship</span>
                 </div>
-                <div className="text-2xl md:text-3xl font-black">
+                <div className="text-2xl md:text-3xl font-bold">
                   {statsData.totalShipping.toLocaleString('vi-VN')}đ
                 </div>
               </div>
-              <div className="bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl p-4 text-white shadow-lg shadow-orange-500/30">
+              <div className="shop-metric shop-metric-count bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl p-4 text-white shadow-none">
                 <div className="flex items-center gap-2 mb-2 opacity-80">
                   <Package size={18} />
                   <span className="text-xs font-medium uppercase tracking-wider">Số đơn giao thành công</span>
                 </div>
-                <div className="text-2xl md:text-3xl font-black">
+                <div className="text-2xl md:text-3xl font-bold">
                   {statsData.totalOrders}
                 </div>
               </div>
             </div>
 
             {/* Biểu đồ */}
-            <div className="bg-white rounded-3xl p-4 md:p-6 shadow-sm border border-gray-100 mb-8">
+            <div className="bg-white rounded-2xl p-4 md:p-6 shadow-none border border-gray-100 mb-8">
               <h3 className="text-sm font-bold text-gray-600 mb-6 flex items-center gap-2"><TrendingUp size={16} /> Biểu đồ biến động</h3>
               <div className="w-full h-64 md:h-80">
                 <ResponsiveContainer width="100%" height="100%">
@@ -358,20 +358,20 @@ const ShopStatistics = () => {
           <>
             {/* Tình trạng đơn hàng */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <div onClick={() => setSelectedStatus('placed')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'placed' ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/30' : 'bg-sky-50 border border-sky-100 hover:bg-sky-100'}`}>
-                <span className={`text-2xl font-black ${selectedStatus === 'placed' ? 'text-white' : 'text-sky-600'}`}>{statsData.statusCounts.placed}</span>
+              <div onClick={() => setSelectedStatus('placed')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'placed' ? 'bg-sky-500 text-white shadow-none shadow-sky-500/30' : 'bg-sky-50 border border-sky-100 hover:bg-sky-100'}`}>
+                <span className={`text-2xl font-bold ${selectedStatus === 'placed' ? 'text-white' : 'text-sky-600'}`}>{statsData.statusCounts.placed}</span>
                 <span className={`text-[11px] font-bold uppercase mt-1 text-center ${selectedStatus === 'placed' ? 'text-sky-100' : 'text-sky-500'}`}>Đã Đặt / Tìm Xế</span>
               </div>
-              <div onClick={() => setSelectedStatus('delivering')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'delivering' ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30' : 'bg-amber-50 border border-amber-100 hover:bg-amber-100'}`}>
-                <span className={`text-2xl font-black ${selectedStatus === 'delivering' ? 'text-white' : 'text-amber-600'}`}>{statsData.statusCounts.delivering}</span>
+              <div onClick={() => setSelectedStatus('delivering')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'delivering' ? 'bg-amber-500 text-white shadow-none shadow-amber-500/30' : 'bg-amber-50 border border-amber-100 hover:bg-amber-100'}`}>
+                <span className={`text-2xl font-bold ${selectedStatus === 'delivering' ? 'text-white' : 'text-amber-600'}`}>{statsData.statusCounts.delivering}</span>
                 <span className={`text-[11px] font-bold uppercase mt-1 ${selectedStatus === 'delivering' ? 'text-amber-100' : 'text-amber-500'}`}>Đang Giao</span>
               </div>
-              <div onClick={() => setSelectedStatus('completed')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'completed' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-emerald-50 border border-emerald-100 hover:bg-emerald-100'}`}>
-                <span className={`text-2xl font-black ${selectedStatus === 'completed' ? 'text-white' : 'text-emerald-600'}`}>{statsData.statusCounts.completed}</span>
+              <div onClick={() => setSelectedStatus('completed')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'completed' ? 'bg-emerald-500 text-white shadow-none shadow-emerald-500/30' : 'bg-emerald-50 border border-emerald-100 hover:bg-emerald-100'}`}>
+                <span className={`text-2xl font-bold ${selectedStatus === 'completed' ? 'text-white' : 'text-emerald-600'}`}>{statsData.statusCounts.completed}</span>
                 <span className={`text-[11px] font-bold uppercase mt-1 ${selectedStatus === 'completed' ? 'text-emerald-100' : 'text-emerald-500'}`}>Hoàn Thành</span>
               </div>
-              <div onClick={() => setSelectedStatus('cancelled')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'cancelled' ? 'bg-red-500 text-white shadow-lg shadow-red-500/30' : 'bg-red-50 border border-red-100 hover:bg-red-100'}`}>
-                <span className={`text-2xl font-black ${selectedStatus === 'cancelled' ? 'text-white' : 'text-red-600'}`}>{statsData.statusCounts.cancelled}</span>
+              <div onClick={() => setSelectedStatus('cancelled')} className={`cursor-pointer p-4 rounded-2xl flex flex-col items-center justify-center transition-all active:scale-95 ${selectedStatus === 'cancelled' ? 'bg-red-500 text-white shadow-none' : 'bg-red-50 border border-red-100 hover:bg-red-100'}`}>
+                <span className={`text-2xl font-bold ${selectedStatus === 'cancelled' ? 'text-white' : 'text-red-600'}`}>{statsData.statusCounts.cancelled}</span>
                 <span className={`text-[11px] font-bold uppercase mt-1 ${selectedStatus === 'cancelled' ? 'text-red-100' : 'text-red-500'}`}>Đã Hủy</span>
               </div>
             </div>
@@ -382,7 +382,7 @@ const ShopStatistics = () => {
               {loading ? (
                 <div className="text-center text-gray-500 mt-10">Đang tải...</div>
               ) : filteredOrders.length === 0 ? (
-                <div className="text-center text-gray-500 mt-10 flex flex-col items-center bg-white p-8 rounded-2xl shadow-sm border border-gray-50">
+                <div className="text-center text-gray-500 mt-10 flex flex-col items-center bg-white p-8 rounded-2xl shadow-none border border-gray-50">
                   <span className="text-4xl mb-3">📦</span>
                   <p>Không có đơn hàng nào.</p>
                 </div>
@@ -400,9 +400,9 @@ const ShopStatistics = () => {
       {/* SHIPPING REVENUE BREAKDOWN MODAL */}
       {showShippingModal && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex flex-col justify-end md:justify-center md:items-center">
-          <div className="bg-white w-full md:w-[400px] rounded-t-3xl md:rounded-3xl p-6 shadow-2xl animate-slide-up">
+          <div className="bg-white w-full md:w-[400px] rounded-t-3xl md:rounded-2xl p-6 shadow-none animate-slide-up">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="font-black text-gray-800 text-lg">Chi Tiết Tiền Ship</h3>
+              <h3 className="font-bold text-gray-800 text-lg">Chi Tiết Tiền Ship</h3>
               <button onClick={() => setShowShippingModal(false)} className="p-2 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200">
                 <XCircle size={20} />
               </button>
@@ -411,15 +411,15 @@ const ShopStatistics = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center bg-gray-50 p-4 rounded-2xl border border-gray-100">
                 <span className="font-bold text-gray-500 text-sm">Tổng tiền ship</span>
-                <span className="font-black text-emerald-600 text-lg">{statsData.totalShipping.toLocaleString('vi-VN')}đ</span>
+                <span className="font-bold text-emerald-600 text-lg">{statsData.totalShipping.toLocaleString('vi-VN')}đ</span>
               </div>
               <div className="flex justify-between items-center bg-blue-50 p-4 rounded-2xl border border-blue-100">
                 <span className="font-bold text-blue-700 text-sm">Ship Khách Trả</span>
-                <span className="font-black text-blue-700 text-lg">{statsData.customerPaidShipping.toLocaleString('vi-VN')}đ</span>
+                <span className="font-bold text-blue-700 text-lg">{statsData.customerPaidShipping.toLocaleString('vi-VN')}đ</span>
               </div>
               <div className="flex justify-between items-center bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
                 <span className="font-bold text-emerald-700 text-sm">Ship Shop Trả</span>
-                <span className="font-black text-emerald-700 text-lg">{statsData.shopPaidShipping.toLocaleString('vi-VN')}đ</span>
+                <span className="font-bold text-emerald-700 text-lg">{statsData.shopPaidShipping.toLocaleString('vi-VN')}đ</span>
               </div>
             </div>
             

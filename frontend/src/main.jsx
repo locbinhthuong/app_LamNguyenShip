@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import './ui-theme.css';
 import { ToastProvider } from './context/ToastContext';
 
 // Bỏ qua lỗi hiển thị từ Extension MetaMask của trình duyệt
