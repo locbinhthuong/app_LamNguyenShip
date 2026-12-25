@@ -566,6 +566,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
             {/* BUTTON TẠO ĐƠN */}
             <div className="mt-4">
               <button
+                data-voucher-submit
                 onClick={handleBookingClick}
                 disabled={loading || !parcelQuote.valid || parcelQuote.loading}
                 type="button"

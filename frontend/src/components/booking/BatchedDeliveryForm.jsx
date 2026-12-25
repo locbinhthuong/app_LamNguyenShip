@@ -402,6 +402,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
         
         <div className="flex flex-col gap-3">
           <button 
+            data-voucher-submit
             type="button"
             disabled={loading}
             onClick={(e) => handleSubmit(e, 'SINGLE_DRIVER')}

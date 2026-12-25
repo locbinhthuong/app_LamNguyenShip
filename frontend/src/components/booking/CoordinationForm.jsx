@@ -231,6 +231,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
       ) : (
         <div className="mt-6">
         <button 
+          data-voucher-submit
           disabled={loading}
           type="submit"
           className="ui-action w-full bg-indigo-600 active:bg-indigo-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
