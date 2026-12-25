@@ -259,15 +259,9 @@ export default function ShopProfile() {
       <div className="p-4 sm:p-6 space-y-6">
 
         {/* COVER IMAGE */}
-        <div className="relative h-32 sm:h-40 bg-gray-300 rounded-2xl overflow-hidden -mb-10 border border-slate-100 shadow-none">
-          {shopCoverImage ? (
-            <img src={getFullImageUrl(shopCoverImage)} alt="Cover" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full bg-gray-100"></div>
-          )}
-        </div>
-
-        <MembershipBenefits />
+        {shopCoverImage && <div className="relative h-32 sm:h-40 rounded-2xl overflow-hidden -mb-10 border border-slate-100">
+          <img src={getFullImageUrl(shopCoverImage)} alt="Ảnh bìa cửa hàng" className="w-full h-full object-cover" />
+        </div>}
         {/* SHOP INFO CARD */}
         <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-none flex items-center gap-4 relative z-10 mx-2">
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 border-4 border-white shadow-none overflow-hidden relative shrink-0">
@@ -283,6 +277,8 @@ export default function ShopProfile() {
             <p className="text-xs text-slate-400 mt-1 line-clamp-1">{shopAddress}</p>
           </div>
         </div>
+
+        <MembershipBenefits />
 
         {/* CÀI ĐẶT TÀI KHOẢN */}
         <div>

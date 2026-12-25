@@ -424,7 +424,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
       </div>
 
       {/* BẢN ĐỒ CHIẾM HẾT MÀN HÌNH CÒN LẠI */}
-      <div className="flex-1 relative">
+      <div className="flex-1 min-h-0 relative">
         <MapContainer 
           center={mapCenter} 
           zoom={16} 
@@ -484,7 +484,7 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
       </div>
 
       {/* FOOTER: XÁC NHẬN VỊ TRÍ */}
-      <div className="bg-white p-5 shadow-none z-[1000] sticky bottom-0 border-t border-gray-100">
+      <div className="bg-white p-5 shadow-none z-[1000] shrink-0 border-t border-gray-100">
         <div className="flex items-start gap-3 mb-5">
           <MapPin size={24} className="text-blue-600 mt-1 flex-shrink-0" />
           <div className="flex-1">

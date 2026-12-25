@@ -426,7 +426,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
               <div className="flex-1">
                 <div className={`text-[13px] leading-relaxed font-bold ${estimatedFee !== null ? 'text-blue-800' : 'text-gray-500'}`}>
                   {estimatedFee !== null ? (
-                    <>Cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{(estimatedFee + (parcelQuote.packageDetails?.bulkyFee || 0)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
+                    <>Tổng cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{(estimatedFee + (parcelQuote.packageDetails?.bulkyFee || 0) + extraSurchargeAPI + (Number(form.extraSurcharge)||0)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
                       {mode === 'pickup' && (
                         <div className="text-emerald-700 text-xs mt-1 font-bold">
                           🛒 Đã cộng thêm 5.000đ phí mua hộ vào cước đơn hàng
