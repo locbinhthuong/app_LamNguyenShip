@@ -7,12 +7,12 @@ function validateVoucher(body){
  const code=String(body.code||'').trim().toUpperCase(),title=String(body.title||'').trim();
  if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!title||title.length>120)throw invalid('Nhập mã 3–40 ký tự và tên ưu đãi tối đa 120 ký tự.');
  if(!['FIXED','PERCENT'].includes(body.kind))throw invalid('Loại giảm giá không hợp lệ.');
- const value=money(body.value,'Giá trị giảm'),maxDiscount=money(body.maxDiscount||0,'Giảm tối đa'),minShipping=money(body.minShipping||0,'Phí ship tối thiểu');
+ const value=money(body.value,'Giá trị giảm'),maxDiscount=money(body.maxDiscount||0,'Giảm tối đa'),minShipping=money(body.minShipping||0,'Phí ship tối thiểu'),usageLimit=money(body.usageLimit??0,'Số lượt sử dụng tối đa');
  if(!value||(body.kind==='PERCENT'&&value>100))throw invalid('Giá trị giảm phải lớn hơn 0; phần trăm tối đa 100.');
  for(const [key,allowed] of [['services',SERVICES],['tiers',TIERS]])if(!Array.isArray(body[key])||!body[key].length||body[key].some(v=>!allowed.includes(v)))throw invalid('Chọn ít nhất một dịch vụ và một hạng thành viên hợp lệ.');
  const startsAt=new Date(body.startsAt),endsAt=new Date(body.endsAt);
  if(!Number.isFinite(+startsAt)||!Number.isFinite(+endsAt)||endsAt<=startsAt)throw invalid('Ngày kết thúc phải sau ngày bắt đầu.');
- return {code,title,kind:body.kind,value,maxDiscount,minShipping,services:[...new Set(body.services)],tiers:[...new Set(body.tiers)],startsAt,endsAt,active:body.active===true};
+ return {code,title,kind:body.kind,value,maxDiscount,minShipping,usageLimit,services:[...new Set(body.services)],tiers:[...new Set(body.tiers)],startsAt,endsAt,active:body.active===true};
 }
 function discountFor(terms,shipping){
  const fee=Math.max(0,Number(shipping)||0);if(!terms||fee<terms.minShipping)return 0;
@@ -26,6 +26,7 @@ async function attachVoucher(order,code,user){
  if(!terms||terms.startsAt>new Date()||terms.endsAt<=new Date())throw invalid('Mã ưu đãi không tồn tại, chưa đến hạn hoặc đã hết hạn.');
  if(!user?._id)throw invalid('Vui lòng đăng nhập để dùng mã.',401);
  await require('./voucherUsage').assertAvailable(user._id,terms.code);
+ await require('./voucherUsage').assertCapacity(terms.code);
  const {memberTier}=await import('../../shared/membership.mjs');
  if(!terms.services.includes(order.serviceType)||!terms.tiers.includes(memberTier(user.membershipPoints||0)))throw invalid('Mã chưa áp dụng cho dịch vụ hoặc hạng thành viên của bạn.');
  const {orderSettlement}=await import('../../shared/orderSettlement.mjs');
