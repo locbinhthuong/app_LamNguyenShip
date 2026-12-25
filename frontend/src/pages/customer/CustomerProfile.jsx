@@ -177,24 +177,14 @@ const CustomerProfile = () => {
 
       <div className="px-4 py-4 space-y-4 relative z-10">
         {/* Cập nhật thông tin card */}
-        <div 
-          onClick={openEditModal}
-          className="bg-white rounded-[16px] p-4 border border-gray-100 flex items-center justify-between cursor-pointer active:scale-[0.98] shadow-none transition-transform"
-        >
-           <div className="flex items-center gap-3">
-             <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500">
-               <User size={16} />
-             </div>
-             <span className="font-semibold text-gray-800 text-[15px]">Cập nhật thông tin</span>
-           </div>
-           <ChevronRight size={18} className="text-gray-400" />
-        </div>
-
       <MembershipBenefits />
         {/* Hệ thống */}
         <div className="pt-2">
           <h3 className="font-bold text-gray-500 text-[11px] uppercase tracking-wider mb-3 px-1">Hệ thống</h3>
           <div className="bg-white rounded-[16px] border border-gray-100 overflow-hidden shadow-none">
+            <div onClick={openEditModal} className="p-4 flex items-center justify-between border-b border-gray-100 cursor-pointer active:bg-gray-50 transition-colors">
+              <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500"><User size={16} /></div><span className="font-medium text-gray-800 text-[15px]">Cập nhật thông tin</span></div><ChevronRight size={18} className="text-gray-400" />
+            </div>
             <div onClick={() => fetchTerms('TERMS_CUSTOMER_USAGE', 'Điều khoản sử dụng')} className="p-4 flex items-center justify-between border-b border-gray-100 cursor-pointer active:bg-gray-50 transition-colors">
                <div className="flex items-center gap-3">
                  <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-500">

@@ -285,7 +285,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
         <p className="text-xs text-blue-800 leading-relaxed font-medium flex-1">
           {estimatedFee !== null ? (
             <>
-              Cước tạm tính: <strong className="text-lg text-blue-600">{estimatedFee.toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
+              Cước tạm tính: <strong className="text-lg text-blue-600">{(estimatedFee + extraSurcharge).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
               {extraSurcharge > 0 && (
                 <div className="text-red-500 text-xs mt-1">
                   <strong>+ {extraSurcharge.toLocaleString('vi-VN')}đ</strong> {surchargeNote}

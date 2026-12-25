@@ -245,7 +245,6 @@ export default function ShopProfile() {
   return (
     <div className="shop-profile-page ui-page w-full flex flex-col min-h-screen bg-slate-50 font-sans pb-24 shadow-none overflow-x-hidden relative">
 
-      <MembershipBenefits />
       {/* HEADER */}
       <div className="ui-page-header shrink-0 bg-white px-4 py-3 safe-pt z-40 flex items-center justify-between shadow-none border-b border-slate-100">
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-slate-600 active:scale-90 transition-transform">
@@ -268,6 +267,7 @@ export default function ShopProfile() {
           )}
         </div>
 
+        <MembershipBenefits />
         {/* SHOP INFO CARD */}
         <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-none flex items-center gap-4 relative z-10 mx-2">
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 border-4 border-white shadow-none overflow-hidden relative shrink-0">

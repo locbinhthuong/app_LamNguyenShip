@@ -207,7 +207,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
           {estimatedFee !== null ? (
             <>
               <div>
-                Cước tạm tính: <strong className="text-lg text-blue-600">{estimatedFee.toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
+                Cước tạm tính: <strong className="text-lg text-blue-600">{(estimatedFee + extraSurcharge).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
               </div>
               <div className="text-emerald-700 font-bold text-xs mt-1">
                 🛒 Đã cộng thêm 5.000đ phí mua hộ vào cước đơn hàng.
