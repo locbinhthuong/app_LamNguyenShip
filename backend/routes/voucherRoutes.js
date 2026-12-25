@@ -14,6 +14,13 @@ router.post('/admin/bulk',verifyToken,onlyAdmin,run(async(req,res)=>{
  res.json({success:true,data:{created,skipped,failed}});
 }));
 router.put('/admin/:id',verifyToken,onlyAdmin,run(async(req,res)=>{const payload=validateVoucher(req.body);const old=await Voucher.findById(req.params.id);if(old&&old.code!==payload.code)throw new Error('Không đổi mã đã tạo. Hãy tạo mã mới để giữ đúng lịch sử sử dụng.');const data=await Voucher.findByIdAndUpdate(req.params.id,{$set:payload},{new:true,runValidators:true});res.status(data?200:404).json({success:!!data,data,message:data?'Đã lưu':'Không tìm thấy mã'})}));
+router.delete('/admin/:id',verifyToken,onlyAdmin,run(async(req,res)=>{
+ const voucher=await Voucher.findById(req.params.id);if(!voucher)return res.status(404).json({success:false,message:'Không tìm thấy mã.'});
+ const used=await require('../utils/voucherUsage').unavailableCodesForCode(voucher.code);
+ if(used.length)throw Object.assign(new Error(`Mã đã được dùng trong ${used.length} tài khoản. Hãy tắt mã để giữ lịch sử đơn.`),{status:409});
+ await Promise.all([require('../models/Announcement').updateMany({voucherCodes:voucher.code},{$pull:{voucherCodes:voucher.code}}),Voucher.deleteOne({_id:voucher._id})]);
+ res.json({success:true,message:'Đã xóa voucher và gỡ mã khỏi các bài khuyến mãi.'});
+}));
 router.get('/mine',verifyToken,onlyCustomer,run(async(req,res)=>{
  const {memberTier}=await import('../../shared/membership.mjs');const points=req.customer.membershipPoints||0,tier=memberTier(points);
  const used=await require('../utils/voucherUsage').unavailableCodes(req.customer._id);

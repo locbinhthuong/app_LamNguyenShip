@@ -26,6 +26,15 @@ async function unavailableCodes(customerId) {
   return [...new Set([...uses, ...historical])];
 }
 
+async function unavailableCodesForCode(code) {
+  const Order = require('../models/Order');
+  const [uses, orders] = await Promise.all([
+    VoucherUse.distinct('customerId', { code }),
+    Order.distinct('customerId', { 'voucher.code': code, customerId: { $ne: null } })
+  ]);
+  return [...new Set([...uses.map(String), ...orders.map(String)])];
+}
+
 async function assertAvailable(customerId, code) {
   const Order = require('../models/Order');
   const key = keyFor(customerId, code);
@@ -74,4 +83,4 @@ async function saveWithVoucher(order, code, user) {
   return order;
 }
 
-module.exports = { unavailableCodes, assertAvailable, saveWithVoucher };
+module.exports = { unavailableCodes, unavailableCodesForCode, assertAvailable, saveWithVoucher };
