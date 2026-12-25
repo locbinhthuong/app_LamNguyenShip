@@ -30,7 +30,11 @@ async function attachVoucher(order,code,user){
  if(!terms.services.includes(order.serviceType)||!terms.tiers.includes(memberTier(user.membershipPoints||0)))throw invalid('Mã chưa áp dụng cho dịch vụ hoặc hạng thành viên của bạn.');
  const {orderSettlement}=await import('../../shared/orderSettlement.mjs');
  const shipping=order.serviceType==='DON_GHEP'?(order.batchedDeliveries||[]).reduce((sum,s)=>sum+Number(s.fee||0),0):Number(order.deliveryFee||0);
- if(shipping>0&&shipping<terms.minShipping)throw invalid('Phí ship chưa đạt điều kiện áp mã.');
+ // Eligibility uses the full customer shipping charge, including late-night,
+ // rain and selected parcel extras. Discount calculation still follows the
+ // existing settlement rules and can never exceed the shipping total.
+ const eligibleShipping=orderSettlement(order).grossShippingFee;
+ if(eligibleShipping>0&&eligibleShipping<terms.minShipping)throw invalid(`Phí ship hiện là ${eligibleShipping.toLocaleString('vi-VN')}đ; mã cần tối thiểu ${terms.minShipping.toLocaleString('vi-VN')}đ.`);
  order.voucher={code:terms.code,title:terms.title,kind:terms.kind,value:terms.value,maxDiscount:terms.maxDiscount,minShipping:terms.minShipping,discount:discountFor(terms,shipping),sponsor:'ALOSHIPP'};
 }
 // Reuse the server's existing tariff calculation, never accept a client discount or
