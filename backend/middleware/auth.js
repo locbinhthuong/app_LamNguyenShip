@@ -293,6 +293,32 @@ const onlyCustomer = async (req, res, next) => {
   next();
 };
 
+// Chỉ cho phép tài khoản cửa hàng thực hiện thao tác quản lý AloFood.
+const onlyShop = async (req, res, next) => {
+  if (String(req.user?.role || '').toUpperCase() !== 'SHOP') {
+    return res.status(403).json({
+      success: false,
+      message: 'Chỉ cửa hàng mới được thực hiện thao tác này'
+    });
+  }
+
+  try {
+    const shop = await User.findById(req.user.id);
+    if (!shop) {
+      return res.status(404).json({ success: false, message: 'Tài khoản cửa hàng không tồn tại' });
+    }
+    if (!shop.isActive) {
+      return res.status(403).json({ success: false, message: 'Tài khoản cửa hàng đã bị khóa' });
+    }
+
+    req.shop = shop;
+    next();
+  } catch (error) {
+    console.error('Error checking shop access:', error);
+    return res.status(500).json({ success: false, message: 'Lỗi xác thực tài khoản cửa hàng' });
+  }
+};
+
 // Cho phép tất cả user đăng nhập (Customer, Shop, Driver, Admin)
 const anyAuthenticatedUser = async (req, res, next) => {
   // Có token là ok, jwt middleware đã parse req.user
@@ -397,5 +423,6 @@ module.exports = {
   onlyAdmin,
   driverOrAdmin,
   onlyCustomer,
+  onlyShop,
   anyAuthenticatedUser
 };

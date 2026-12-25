@@ -85,10 +85,9 @@ export default function OrderDetail() {
   const [deliveryRoadRoute, setDeliveryRoadRoute] = useState([]);
   const [driverRoadRoute, setDriverRoadRoute] = useState([]);
 
-  // Nhận biết người xem là Shop hay Khách hàng
-  const cData = JSON.parse(localStorage.getItem('customerData') || '{}');
-  const userRole = localStorage.getItem('customerRole') || cData.role || 'CUSTOMER';
-  const isShopViewer = location.pathname.startsWith('/shop') || userRole === 'SHOP';
+  // Luồng thao tác phải theo màn hình đang mở. Tài khoản SHOP được phép
+  // chuyển sang chế độ khách hàng, nên role gốc không quyết định nút của màn này.
+  const isShopViewer = location.pathname.startsWith('/shop/order/');
 
   const fetchDetail = async () => {
     try {
