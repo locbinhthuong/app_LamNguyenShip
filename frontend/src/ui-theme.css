@@ -134,6 +134,9 @@ body.customer-ui { background: var(--ui-bg); color: var(--ui-ink); font-size: 14
 .coordination-contact { padding: 16px; margin-top: 12px; }
 .coordination-contact > div:first-child { width: 96px; height: 96px; }
 .location-picker { background: var(--ui-bg); }
+.location-picker .location-map-stage { flex: 1 1 0%; min-height: 0; position: relative; overflow: hidden; }
+.location-picker .location-map-canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; min-height: 0; }
+.location-picker .location-map-canvas .leaflet-pane { z-index: 400; }
 .location-picker .location-confirm { background: white; border-top: 1px solid var(--ui-line); box-shadow: none; }
 
 /* AloFood's menu, basket and checkout keep the same data and controls. */

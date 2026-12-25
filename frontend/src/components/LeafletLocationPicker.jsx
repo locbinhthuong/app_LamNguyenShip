@@ -29,10 +29,13 @@ const MapController = ({ setMapCenter, setIsDragging }) => {
   const map = useMap();
 
   useEffect(() => {
-    const refreshSize = () => requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+    const refreshSize = () => {
+      requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+      window.setTimeout(() => map.invalidateSize({ pan: false }), 160);
+    };
     refreshSize();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshSize) : null;
-    if (observer) observer.observe(map.getContainer());
+    if (observer) observer.observe(map.getContainer().parentElement || map.getContainer());
     window.addEventListener('resize', refreshSize);
     map.on('movestart', () => setIsDragging(true));
     map.on('moveend', () => {
@@ -431,13 +434,13 @@ const LocationPicker = ({ isOpen, onClose, onSelect, initialPosition, initialSea
       </div>
 
       {/* BẢN ĐỒ CHIẾM HẾT MÀN HÌNH CÒN LẠI */}
-      <div className="flex-1 min-h-0 relative overflow-hidden bg-slate-100">
+      <div className="location-map-stage flex-1 min-h-0 relative overflow-hidden bg-slate-100">
         <MapContainer 
           center={mapCenter} 
           zoom={16} 
           zoomControl={false} 
-          className="h-full w-full"
-          style={{ height: '100%', width: '100%' }}
+          className="location-map-canvas"
+          style={{ position: 'absolute', inset: 0, height: 'auto', width: 'auto' }}
         >
           <TileLayer
             attribution='&copy; Google Maps'
