@@ -1,4 +1,4 @@
-import useVoucherBooking from '../../components/booking/useVoucherBooking';
+import useVoucherBooking, { useVoucherForm } from '../../components/booking/useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MapPin, CheckCircle, Loader2 } from 'lucide-react';
@@ -205,14 +205,11 @@ const AloFoodCheckout = () => {
     setShowEditInfo(true);
   };
 
-  const handlePlaceOrder = async () => {
-    if (!deliveryCoordinates || !deliveryCoordinates.lat) {
-      showToast('Vui lòng chọn địa chỉ giao hàng trên bản đồ!', 'warning');
+  const prepareOrder = receive => {
+    if (loading || loadingFee || !deliveryCoordinates?.lat) {
+      showToast('Vui lòng chọn địa chỉ và đợi tính phí giao hàng.', 'warning');
       return;
     }
-    
-    setSubmitting(true);
-    try {
       const payload = {
         shopId: id,
         cartItems,
@@ -230,7 +227,13 @@ const AloFoodCheckout = () => {
         rainFeeIncluded: feeEstimated
       };
 
-      await voucherBooking.run({...payload,serviceType:'ALOFOOD'}, async finalPayload => {
+    return receive({ ...payload, serviceType: 'ALOFOOD' });
+  };
+  useVoucherForm(voucherBooking, prepareOrder, [id, cartItems, foodTotal, deliveryFee, distance, totalAmount, deliveryAddress, deliveryCoordinates, customerName, customerPhone, note, scheduledTime, extraSurcharge, feeEstimated, loading, loadingFee]);
+  const handlePlaceOrder = async () => {
+    setSubmitting(true);
+    try {
+      await prepareOrder(payload => voucherBooking.run(payload, async finalPayload => {
       const res = await api.post('/alofood/order', finalPayload);
       if (res.data.success) {
         // Clear cart
@@ -239,13 +242,12 @@ const AloFoodCheckout = () => {
         const createdOrderId = res.data.data?._id;
         navigate(createdOrderId ? `/customer/order/${createdOrderId}` : '/customer/activity');
       }
-      });
+      }));
     } catch (error) {
       showToast('Lỗi đặt đơn: ' + (error.response?.data?.message || 'Vui lòng thử lại sau.'), 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    } finally { setSubmitting(false); }
   };
+  const payableTotal = foodTotal + (voucherBooking.settlement?.shippingFee ?? (deliveryFee + extraSurcharge));
 
   if (loading) return <div className="p-10 text-center">Đang chuẩn bị...</div>;
 
@@ -369,7 +371,7 @@ const AloFoodCheckout = () => {
             )}
             <div className="flex justify-between font-bold text-gray-900 pt-2 border-t border-gray-100">
               <span>Tổng thanh toán</span>
-              <span className="text-red-500 text-lg">{totalAmount.toLocaleString('vi-VN')}đ</span>
+              <span className="text-red-500 text-lg">{payableTotal.toLocaleString('vi-VN')}đ</span>
             </div>
           </div>
         </div>
@@ -391,7 +393,7 @@ const AloFoodCheckout = () => {
         >
           <span className="text-sm">{loadingFee ? 'Đang tính phí giao hàng...' : 'Đặt món (Tiền mặt)'}</span>
           <span className="text-lg flex items-center gap-2">
-            {loadingFee ? <Loader2 className="animate-spin" size={20} /> : `${totalAmount.toLocaleString('vi-VN')}đ`}
+            {loadingFee ? <Loader2 className="animate-spin" size={20} /> : `${payableTotal.toLocaleString('vi-VN')}đ`}
             <ArrowLeft className="rotate-180" size={18} />
           </span>
         </button>

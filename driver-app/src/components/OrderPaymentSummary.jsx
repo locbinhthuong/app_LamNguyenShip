@@ -1,4 +1,4 @@
-import { money, orderFee, orderStatus, serviceLabel } from '../utils/orderPresentation';
+import { money, parcelFeeLabel, voucherCreditLabel, orderFee, orderStatus, serviceLabel } from '../utils/orderPresentation';
 import { orderSettlement, supportsShippingPayer } from '../../../shared/orderSettlement.mjs';
 import ShippingPayerBadge from './ShippingPayerBadge';
 
@@ -22,15 +22,15 @@ export default function OrderPaymentSummary({ order, onViewCompletion }) {
   return <section className="driver-card driver-fee-summary" aria-label="Chi phí và thanh toán">
     <div className="driver-section-heading"><span className={`driver-badge status-${order.status.toLowerCase()}`}>{orderStatus[order.status] || order.status}</span><span>{serviceLabel(order)}</span></div>
     <dl className={showAmount ? '' : 'driver-fee-single'}>
-      <div><dt>{order.serviceType === 'DAT_XE' ? 'Cước xe' : order.serviceType === 'DIEU_PHOI' ? 'Phí thợ' : 'Phí giao hàng'}</dt><dd>{fee > 0 ? money(fee) : 'Thỏa thuận'}</dd></div>
+      <div><dt>{order.serviceType === 'DAT_XE' ? 'Cước xe' : order.serviceType === 'DIEU_PHOI' ? 'Phí thợ' : 'Cước trước giảm (gồm phụ phí)'}</dt><dd>{fee > 0 ? money(fee) : 'Thỏa thuận'}</dd></div>
       {showAmount && <div><dt>{amountLabel}</dt><dd>{amount}</dd></div>}
     </dl>
     <ShippingPayerBadge order={order} />
-    {settlement.shippingDiscount > 0 && <div className="driver-payment-bonuses"><p><span>Voucher {order.voucher.code}, giảm tiền thu</span><strong>−{money(settlement.shippingDiscount)}</strong></p><p><span>AloShipp bù vào ví khi hoàn thành</span><strong>+{money(settlement.platformSubsidy)}</strong></p></div>}
+    {settlement.shippingDiscount > 0 && <div className="driver-payment-bonuses"><p><span>Voucher {order.voucher.code}, giảm tiền thu</span><strong>−{money(settlement.shippingDiscount)}</strong></p><p><span>{voucherCreditLabel(order)}</span><strong>+{money(order.status === 'CANCELLED' ? 0 : settlement.platformSubsidy)}</strong></p></div>}
     {!hasSettlement && settlement.shippingDiscount > 0 && <p className="driver-customer-total">Cước khách trả sau voucher: {money(settlement.shippingFee)}</p>}
     <ul className="driver-fee-notes">
       {order.serviceType === 'MUA_HO' && <li>Đã cộng phí mua hộ: 5.000 đ</li>}
-      {order.packageDetails?.bulkyFee > 0 && <li>Đã cộng phí loại hàng: {money(order.packageDetails.bulkyFee)}</li>}
+      {order.packageDetails?.bulkyFee > 0 && <li>Đã cộng phụ phí {parcelFeeLabel(order)}: {money(order.packageDetails.bulkyFee)}</li>}
       {order.rideDetails?.surcharge > 0 && <li>Đã cộng phí phụ/lái hộ: {money(order.rideDetails.surcharge)}</li>}
       {order.extraSurcharge > 0 && <li>Đã cộng phụ thu thêm: {money(order.extraSurcharge)}</li>}
       {order.financialDetails?.surcharge > 0 && <li>Đã cộng phụ phí giao dịch: {money(order.financialDetails.surcharge)}</li>}

@@ -1,10 +1,11 @@
+import { useVoucherForm } from './useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { MapPin, ShoppingBag, Navigation } from 'lucide-react';
 import LocationPicker from '../LocationPicker';
 import AddressAutocompleteInput from '../AddressAutocompleteInput';
 import { estimateFee } from '../../services/api';
 
-export default function PurchaseForm({ onBooking, loading, defaultLocation, defaultPhone, customerData }) {
+export default function PurchaseForm({ onBooking, voucher, loading, defaultLocation, defaultPhone, customerData }) {
   const [form, setForm] = useState({
     customerName: customerData?.name || '',
     customerPhone: defaultPhone || '',
@@ -81,21 +82,21 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
         setRainFee(0);
       }
     };
-    
+
     const timer = setTimeout(() => {
       fetchEstimate();
     }, 500);
-    
+
     return () => clearTimeout(timer);
   }, [form.pickupCoordinates, form.deliveryCoordinates]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e, receive = onBooking) => {
     e.preventDefault();
     // Không cần bắt buộc điểm lấy hoặc điểm giao, để trống cũng được
     // Không cần validate tên/SĐT nữa vì Backend/App đã tự móc ra từ phiên Đăng nhập
     // if (!form.customerName.trim() || !form.customerPhone.trim()) { ... }
 
-    onBooking({
+    return receive({
       serviceType: 'MUA_HO',
       customerName: customerData?.name || 'Khách Vãng Lai',
       customerPhone: defaultPhone || 'Chưa rõ',
@@ -116,13 +117,15 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
       }
     });
   };
+  useVoucherForm(voucher, receive => handleSubmit({ preventDefault() {} }, receive), [form, estimatedFee, extraSurcharge, defaultPhone, customerData]);
+
 
   return (
     <form onSubmit={handleSubmit} className="booking-form space-y-4">
-      
+
       {/* THÔNG TIN HÀNH TRÌNH */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 flex flex-col gap-4">
-        
+
         {/* ĐIỂM MUA HÀNG (QUÁN) */}
         <div className="flex items-start gap-4">
           <div className="flex flex-col items-center mt-1">
@@ -196,7 +199,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
           ></textarea>
         </div>
       </div>
-      
+
       {/* THÔNG TIN KHÁCH HÀNG */}
       {/* ĐÃ ẨN KHỐI THÔNG TIN KHÁCH HÀNG - LẤY TỰ ĐỘNG TỪ ACCOUNT */}
 
@@ -207,7 +210,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
           {estimatedFee !== null ? (
             <>
               <div>
-                Cước tạm tính: <strong className="text-lg text-blue-600">{(estimatedFee + extraSurcharge).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
+                Cước tạm tính: <strong className="text-lg text-blue-600">{(voucher?.settlement?.shippingFee ?? (estimatedFee + extraSurcharge)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
               </div>
               <div className="text-emerald-700 font-bold text-xs mt-1">
                 🛒 Đã cộng thêm 5.000đ phí mua hộ vào cước đơn hàng.
@@ -240,7 +243,7 @@ export default function PurchaseForm({ onBooking, loading, defaultLocation, defa
       {/* SUBMIT BUTTON */}
       <div className="mt-6">
         <button 
-          data-voucher-submit
+
           disabled={loading}
           type="submit"
           className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"

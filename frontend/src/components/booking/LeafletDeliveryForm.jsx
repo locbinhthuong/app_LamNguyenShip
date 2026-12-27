@@ -1,3 +1,4 @@
+import { useVoucherForm } from './useVoucherBooking';
 import ParcelSelector, { initialParcelQuote } from './ParcelSelector';
 import React, { useState, useEffect, useRef } from 'react';
 import { Navigation, Package, DollarSign, MapPin as MapPinIcon, Check, Map as MapOutlineIcon, X, Layers } from 'lucide-react';
@@ -59,7 +60,7 @@ const MapPickerListener = ({ mode, onLocationChange }) => {
   return null;
 };
 
-export default function DeliveryForm({ onBooking, loading, defaultLocation, defaultPhone, mode = 'delivery' }) {
+export default function DeliveryForm({ onBooking, voucher, loading, defaultLocation, defaultPhone, mode = 'delivery' }) {
   const [form, setForm] = useState({
     senderName: '',
     customerPhone: defaultPhone || '',
@@ -176,12 +177,12 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
     }
   }, [form.pickupCoordinates, form.deliveryCoordinates, mapSelectMode, mode]);
 
-  const handleBookingClick = (e) => {
+  const handleBookingClick = (e, receive = onBooking) => {
     e.preventDefault();
 
     if (!parcelQuote.valid || parcelQuote.packageDetails?.kind !== parcel.kind) return;
     const isPurchaseOrder = mode === 'pickup';
-    onBooking({
+    return receive({
       serviceType: isPurchaseOrder ? 'MUA_HO' : 'GIAO_HANG',
       senderName: form.senderName.trim(),
       customerPhone: defaultPhone || 'Khách Vãng Lai',
@@ -202,6 +203,8 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
       feePaidBy: form.feePaidBy
     });
   };
+  useVoucherForm(voucher, receive => handleBookingClick({ preventDefault() {} }, receive), [form, parcel, parcelQuote, estimatedFee, extraSurchargeAPI, mode, defaultPhone]);
+
 
   const openMapSelect = (mode) => {
     setMapSelectMode(mode);
@@ -426,7 +429,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
               <div className="flex-1">
                 <div className={`text-[13px] leading-relaxed font-bold ${estimatedFee !== null ? 'text-blue-800' : 'text-gray-500'}`}>
                   {estimatedFee !== null ? (
-                    <>Tổng cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{(estimatedFee + (parcelQuote.packageDetails?.bulkyFee || 0) + extraSurchargeAPI + (Number(form.extraSurcharge)||0)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
+                    <>Tổng cước tạm tính: <strong className="text-lg text-blue-600 block sm:inline sm:ml-1 mt-1 sm:mt-0">{(voucher?.settlement?.shippingFee ?? (estimatedFee + (parcelQuote.packageDetails?.bulkyFee || 0) + extraSurchargeAPI + (Number(form.extraSurcharge)||0))).toLocaleString('vi-VN')}đ</strong> {distanceKm ? <span className="text-blue-500 font-bold opacity-80 ml-1">({distanceKm.toFixed(1)}km)</span> : ''}
                       {mode === 'pickup' && (
                         <div className="text-emerald-700 text-xs mt-1 font-bold">
                           🛒 Đã cộng thêm 5.000đ phí mua hộ vào cước đơn hàng
@@ -566,7 +569,7 @@ export default function DeliveryForm({ onBooking, loading, defaultLocation, defa
             {/* BUTTON TẠO ĐƠN */}
             <div className="mt-4">
               <button
-                data-voucher-submit
+
                 onClick={handleBookingClick}
                 disabled={loading || !parcelQuote.valid || parcelQuote.loading}
                 type="button"

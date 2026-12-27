@@ -1,3 +1,4 @@
+import DriverCashBreakdown from './DriverCashBreakdown';
 import ShippingPayerBadge from './ShippingPayerBadge';
 import { money, orderFee } from '../utils/orderPresentation';
 import React, { useState, useEffect } from 'react';
@@ -150,13 +151,14 @@ export default function NearestOrderPopup() {
           </div>
           
           <div className="flex items-center justify-between border-b pb-3">
-             <div className="text-xs text-surface-500 font-medium uppercase">Phí ship</div>
+             <div className="text-xs text-surface-500 font-medium uppercase">Cước trước giảm (gồm phụ phí)</div>
                <div className="font-bold text-xl text-green-600 flex flex-col items-end">
                  {orderFee(order) > 0 ? money(orderFee(order)) : 'Thỏa thuận'}
                  <ShippingPayerBadge order={order} />
                </div>
           </div>
           
+          <DriverCashBreakdown order={order} />
           <div className="space-y-3 pt-2">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 w-6 h-6 rounded-full bg-surface-100 flex items-center justify-center shrink-0">

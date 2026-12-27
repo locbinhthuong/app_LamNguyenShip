@@ -1,3 +1,4 @@
+import DriverCashBreakdown from './DriverCashBreakdown';
 import ShippingPayerBadge from './ShippingPayerBadge';
 import { money, orderFee } from '../utils/orderPresentation';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -463,6 +464,7 @@ export default function DriverOrderMap({
             </div>
 
             <ShippingPayerBadge order={currentOrder} />
+            <DriverCashBreakdown order={currentOrder} />
             {/* Dòng 3: Cước Ship & COD */}
             <div className="flex items-center justify-between px-1.5 py-1 bg-surface-50/60 rounded-xl border border-surface-100">
               <div>

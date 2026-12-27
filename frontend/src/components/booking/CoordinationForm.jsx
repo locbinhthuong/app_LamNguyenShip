@@ -1,3 +1,4 @@
+import { useVoucherForm } from './useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { MapPin, Navigation, Wallet, Landmark, Handshake, CreditCard, DollarSign } from 'lucide-react';
 import LocationPicker from '../LocationPicker';
@@ -5,7 +6,7 @@ import CurrencyInput from '../CurrencyInput';
 import AddressAutocompleteInput from '../AddressAutocompleteInput';
 import { useToast } from '../../context/ToastContext';
 
-export default function CoordinationForm({ onBooking, loading, defaultLocation, defaultPhone, customerData }) {
+export default function CoordinationForm({ onBooking, voucher, loading, defaultLocation, defaultPhone, customerData }) {
   const { showToast } = useToast();
   const [subType, setSubType] = useState('GAP_TRUC_TIEP'); // NAP_TIEN, RUT_TIEN, GAP_TRUC_TIEP
 
@@ -33,7 +34,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
     }
   }, [defaultLocation]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e, receive = onBooking) => {
     e.preventDefault();
     if (!form.pickupAddress.trim()) {
       showToast('Vui lòng chọn hoặc nhập Vị Trí Giao Dịch!', 'warning');
@@ -57,7 +58,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
     if (subType === 'RUT_TIEN') title = `[RÚT TIỀN MẶT]`;
     if (subType === 'GAP_TRUC_TIEP') title = `[GẶP ĐIỀU PHỐI VIÊN]`;
 
-    onBooking({
+    return receive({
       serviceType: 'DIEU_PHOI',
       subServiceType: subType, // NAP_TIEN, RUT_TIEN, GAP_TRUC_TIEP
       customerName: customerData?.name || form.customerName,
@@ -80,10 +81,12 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
       }
     });
   };
+  useVoucherForm(voucher, receive => handleSubmit({ preventDefault() {} }, receive), [form, subType, defaultPhone, customerData]);
+
 
   return (
     <form onSubmit={handleSubmit} className="booking-form space-y-4">
-      
+
       {/* LOẠI DỊCH VỤ */}
       <div className="bg-white p-2 rounded-2xl border border-gray-100 flex gap-2">
         <button 
@@ -231,7 +234,7 @@ export default function CoordinationForm({ onBooking, loading, defaultLocation, 
       ) : (
         <div className="mt-6">
         <button 
-          data-voucher-submit
+
           disabled={loading}
           type="submit"
           className="ui-action w-full bg-indigo-600 active:bg-indigo-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"

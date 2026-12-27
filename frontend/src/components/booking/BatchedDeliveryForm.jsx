@@ -1,3 +1,4 @@
+import { useVoucherForm } from './useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { MapPin, Plus, Trash2, Package, Check, DollarSign, Navigation } from 'lucide-react';
 import LocationPicker from '../LocationPicker';
@@ -6,7 +7,8 @@ import CurrencyInput from '../CurrencyInput';
 import { estimateFee } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
-export default function BatchedDeliveryForm({ onBooking, loading, defaultLocation, defaultPhone, shopName }) {
+export default function BatchedDeliveryForm({ onBooking, voucher, loading, defaultLocation, defaultPhone, shopName }) {
+  const [voucherMode, setVoucherMode] = useState('SINGLE_DRIVER');
   const { showToast } = useToast();
   const [pickup, setPickup] = useState({
     address: defaultLocation?.address || '',
@@ -98,7 +100,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
     });
   };
 
-  const handleSubmit = (e, mode) => {
+  const handleSubmit = (e, mode, receive = onBooking) => {
     e.preventDefault();
 
     if (!pickup.address || !pickup.phone) {
@@ -150,7 +152,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
         })),
       };
 
-      onBooking(payload);
+      return receive(payload);
     } else {
       // MULTI_DRIVER
       const payloads = deliveries.map((d, index) => ({
@@ -178,9 +180,11 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
         }
       }));
 
-      onBooking({ isMultiple: true, orders: payloads });
+      return receive({ isMultiple: true, orders: payloads });
     }
   };
+  useVoucherForm(voucher, receive => handleSubmit({ preventDefault() {} }, voucherMode, receive), [pickup, deliveries, shopName, voucherMode]);
+
 
   const totalFee = deliveries.reduce((sum, d) => sum + (d.fee || 0), 0);
   const totalSurcharge = deliveries.reduce((sum, d) => sum + (d.extraSurcharge ? parseInt(d.extraSurcharge) : 0) + (d.extraSurchargeAPI || 0), 0);
@@ -188,7 +192,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="space-y-6 pb-12">
-      
+
       {/* THÔNG TIN LẤY HÀNG (SHOP) */}
       <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-none relative overflow-hidden">
         <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
@@ -387,7 +391,7 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
         </div>
         <div className="flex justify-between items-center mb-1">
           <span className="text-xs font-bold text-blue-800">Tổng phí dự kiến:</span>
-          <span className="text-sm font-bold text-blue-900">{(totalFee + totalSurcharge).toLocaleString('vi-VN')}đ</span>
+          <span className="text-sm font-bold text-blue-900">{(voucher?.settlement?.shippingFee ?? (totalFee + totalSurcharge)).toLocaleString('vi-VN')}đ</span>
         </div>
         {totalSurcharge > 0 && (
           <div className="flex justify-between items-center mb-1">
@@ -399,10 +403,16 @@ export default function BatchedDeliveryForm({ onBooking, loading, defaultLocatio
           <span className="text-xs font-bold text-blue-800">Tổng tiền thu hộ (COD):</span>
           <span className="text-sm font-bold text-yellow-600">{totalCod.toLocaleString('vi-VN')}đ</span>
         </div>
-        
+
         <div className="flex flex-col gap-3">
+          {voucher?.hasCode && <label className="text-sm">Dùng mã cho hình thức giao
+            <select aria-label="Hình thức giao dùng voucher" value={voucherMode} onChange={e => setVoucherMode(e.target.value)} className="w-full border rounded-lg p-2">
+              <option value="SINGLE_DRIVER">Một tài xế giao nhiều điểm</option>
+              <option value="MULTI_DRIVER">Tạo đơn riêng từng điểm</option>
+            </select>
+          </label>}
           <button 
-            data-voucher-submit
+
             type="button"
             disabled={loading}
             onClick={(e) => handleSubmit(e, 'SINGLE_DRIVER')}

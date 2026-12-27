@@ -18,3 +18,6 @@ export const mapsUrl = (address, coordinates) => {
   const valid = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0 && lat !== 10.045 && lat !== 10.050;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(valid ? `${lat},${lng}` : address || '')}`;
 };
+
+export const parcelFeeLabel = order => ({ CAKE: 'bánh kem', FLOWERS: 'bó hoa', BULKY: 'cồng kềnh' }[order.packageDetails?.kind] || 'loại hàng');
+export const voucherCreditLabel = order => order.status === 'CANCELLED' ? 'Đơn hủy · không bù ví' : order.voucherCreditSettled ? 'Đã bù vào ví' : order.status === 'COMPLETED' ? 'Đang chờ bù vào ví' : 'AloShipp bù ví khi hoàn thành';

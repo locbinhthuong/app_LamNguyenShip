@@ -92,6 +92,7 @@ export default function BookingFlow() {
         {voucherBooking.element}
         {activeTab === 'GIAO_HANG' && (
           <DeliveryForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
@@ -101,6 +102,7 @@ export default function BookingFlow() {
         
         {activeTab === 'DAT_XE' && (
           <RideForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
@@ -111,6 +113,7 @@ export default function BookingFlow() {
         
         {activeTab === 'MUA_HO' && (
           <PurchaseForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
@@ -121,6 +124,7 @@ export default function BookingFlow() {
         
         {activeTab === 'DIEU_PHOI' && (
           <CoordinationForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 

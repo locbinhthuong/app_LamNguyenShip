@@ -1,3 +1,4 @@
+import { useVoucherForm } from './useVoucherBooking';
 import React, { useState, useEffect } from 'react';
 import { MapPin, Navigation, Bike, Car, Key, Shield } from 'lucide-react';
 import LocationPicker from '../LocationPicker';
@@ -5,7 +6,7 @@ import AddressAutocompleteInput from '../AddressAutocompleteInput';
 import { estimateFee } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 
-export default function RideForm({ onBooking, loading, defaultLocation, defaultPhone, customerData }) {
+export default function RideForm({ onBooking, voucher, loading, defaultLocation, defaultPhone, customerData }) {
   const { showToast } = useToast();
   const [subType, setSubType] = useState('XE_OM'); // XE_OM, LAI_HO_XE_MAY, LAI_HO_OTO
   const [vehicleClass, setVehicleClass] = useState('TAY_GA'); // TAY_GA, XE_SO, CON_TAY
@@ -98,15 +99,15 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
         setRainFee(0);
       }
     };
-    
+
     const timer = setTimeout(() => {
       fetchEstimate();
     }, 500);
-    
+
     return () => clearTimeout(timer);
   }, [form.pickupCoordinates, form.deliveryCoordinates, subType]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e, receive = onBooking) => {
     e.preventDefault();
     const resolvedPhone = form.customerPhone.trim() || defaultPhone || customerData?.phone || localStorage.getItem('userPhone') || '';
     if (!resolvedPhone) {
@@ -114,7 +115,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
       return;
     }
 
-    onBooking({
+    return receive({
       serviceType: 'DAT_XE',
       subServiceType: subType, // XE_OM, LAI_HO_XE_MAY, LAI_HO_OTO
       customerName: form.customerName.trim() || customerData?.name || 'Khách Hàng',
@@ -137,10 +138,12 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
       }
     });
   };
+  useVoucherForm(voucher, receive => handleSubmit({ preventDefault() {} }, receive), [form, subType, vehicleClass, estimatedFee, extraSurcharge, defaultPhone, customerData]);
+
 
   return (
     <form onSubmit={handleSubmit} className="booking-form space-y-4">
-      
+
       {/* LOẠI DỊCH VỤ */}
       <div className="ride-options">
         <button 
@@ -203,7 +206,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
 
       {/* THÔNG TIN HÀNH TRÌNH */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 flex flex-col gap-4">
-        
+
         {/* ĐIỂM ĐÓN */}
         <div className="flex items-start gap-4">
           <div className="flex flex-col items-center mt-1">
@@ -285,7 +288,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
         <p className="text-xs text-blue-800 leading-relaxed font-medium flex-1">
           {estimatedFee !== null ? (
             <>
-              Cước tạm tính: <strong className="text-lg text-blue-600">{(estimatedFee + extraSurcharge).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
+              Cước tạm tính: <strong className="text-lg text-blue-600">{(voucher?.settlement?.shippingFee ?? (estimatedFee + extraSurcharge)).toLocaleString('vi-VN')}đ</strong> {distanceKm ? `(~${distanceKm.toFixed(1)}km)` : ''}.
               {extraSurcharge > 0 && (
                 <div className="text-red-500 text-xs mt-1">
                   <strong>+ {extraSurcharge.toLocaleString('vi-VN')}đ</strong> {surchargeNote}
@@ -308,7 +311,7 @@ export default function RideForm({ onBooking, loading, defaultLocation, defaultP
       {/* SUBMIT BUTTON */}
       <div className="mt-6">
         <button 
-          data-voucher-submit
+
           disabled={loading}
           type="submit"
           className="ui-action w-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm sm:text-base py-3 sm:py-4 rounded-xl sm:rounded-2xl shadow-none active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"

@@ -1,3 +1,5 @@
+import DriverCashBreakdown from '../components/DriverCashBreakdown';
+import { orderSettlement } from '../../../shared/orderSettlement.mjs';
 import DeliveryProofDialog from '../components/DeliveryProofDialog';
 import ShippingPayerBadge from '../components/ShippingPayerBadge';
 import { orderFee } from '../utils/orderPresentation';
@@ -163,8 +165,8 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
             ))}
           </ul>
           <div className="mt-2 pt-2 border-t border-orange-200 text-sm font-bold text-orange-800 flex justify-between">
-            <span>Tiền ứng cho quán:</span>
-            <span>{order.alofoodDetails.foodTotal?.toLocaleString()}đ</span>
+            <span>{orderSettlement(order).shopAmount < 0 ? 'Thu từ quán:' : 'Ứng cho quán:'}</span>
+            <span>{Math.abs(orderSettlement(order).shopAmount).toLocaleString()}đ</span>
           </div>
         </div>
       )}
@@ -175,11 +177,11 @@ function OrderCard({ order, onAccept, loading, isFulltimeDriver = false }) {
         </div>
       )}
 
+      <DriverCashBreakdown order={order} />
       <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
-          <span>💵 GIÁ CƯỚC: +{orderFee(order).toLocaleString()}đ</span>
+          <span>💵 CƯỚC TRƯỚC GIẢM: +{orderFee(order).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
-          {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
           {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
         </span>
         {order.adminBonus > 0 && (
@@ -347,8 +349,8 @@ function ActiveOrderCard({ order, onAction, loading }) {
             ))}
           </ul>
           <div className="mt-2 pt-2 border-t border-orange-200 text-sm font-bold text-orange-800 flex justify-between">
-            <span>Tiền ứng cho quán:</span>
-            <span>{order.alofoodDetails.foodTotal?.toLocaleString()}đ</span>
+            <span>{orderSettlement(order).shopAmount < 0 ? 'Thu từ quán:' : 'Ứng cho quán:'}</span>
+            <span>{Math.abs(orderSettlement(order).shopAmount).toLocaleString()}đ</span>
           </div>
         </div>
       )}
@@ -359,11 +361,11 @@ function ActiveOrderCard({ order, onAction, loading }) {
         </div>
       )}
 
+      <DriverCashBreakdown order={order} />
       <div className="flex flex-col items-center gap-1.5 mt-2 border-t border-surface-100 pt-3">
         <span className="text-green-600 font-black text-sm w-full text-center tracking-wide flex flex-col items-center">
-          <span>💵 GIÁ CƯỚC: +{orderFee(order).toLocaleString()}đ</span>
+          <span>💵 CƯỚC TRƯỚC GIẢM: +{orderFee(order).toLocaleString()}đ</span>
           {order.serviceType === 'MUA_HO' && <span className="text-[10px] text-emerald-700 font-bold tracking-normal mt-0.5">( đã cộng phí mua hộ: 5.000đ )</span>}
-          {order.packageDetails?.bulkyFee > 0 && <span className="text-[10px] text-orange-600 font-bold tracking-normal mt-0.5">( đã cộng phí cồng kềnh: {order.packageDetails.bulkyFee.toLocaleString()}đ )</span>}
           {order.rideDetails?.surcharge > 0 && <span className="text-[10px] text-brand-600 font-bold tracking-normal mt-0.5">( đã cộng phí lái hộ: {order.rideDetails.surcharge.toLocaleString()}đ )</span>}
         </span>
       </div>

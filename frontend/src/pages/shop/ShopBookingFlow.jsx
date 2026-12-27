@@ -161,6 +161,7 @@ export default function ShopBookingFlow() {
       case 'delivery':
         return (
           <DeliveryForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
@@ -171,6 +172,7 @@ export default function ShopBookingFlow() {
       case 'pickup':
         return (
           <DeliveryForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
@@ -181,6 +183,7 @@ export default function ShopBookingFlow() {
       case 'batched':
         return (
           <BatchedDeliveryForm 
+            voucher={voucherBooking}
             onBooking={payload => voucherBooking.run(payload, handleBookingSubmit)}
             loading={loading} 
             defaultLocation={defaultLocation} 
