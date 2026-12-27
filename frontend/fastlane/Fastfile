@@ -1,0 +1,6 @@
+desc 'Upload the customer build and verify availability in existing TestFlight groups'
+lane :customer_testflight do
+  Dir.chdir(ENV.fetch('GITHUB_WORKSPACE')) do
+    load '.github/scripts/customer-testflight.rb'
+  end
+end

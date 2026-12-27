@@ -65,7 +65,7 @@ function App() {
   useEffect(() => {
     const splashScreen = document.getElementById('splash-screen');
     let removeTimer;
-    // Reveal the animated web launch screen over the matching native artwork.
+    // Reveal the existing Tet screen immediately; native launch is plain cream.
     if (Capacitor.isNativePlatform()) SplashScreen.hide().catch(() => {});
     const splashTimer = setTimeout(() => {
       window.dispatchEvent(new Event('customer-app-ready'));

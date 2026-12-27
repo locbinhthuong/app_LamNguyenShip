@@ -7,6 +7,7 @@ on:
     paths:
       - 'frontend/**'
       - '.github/workflows/build-customer.yml'
+      - '.github/scripts/customer-testflight.rb'
   workflow_dispatch:
 
 jobs:
@@ -58,6 +59,7 @@ jobs:
   build-ios:
     name: Build iOS App
     runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -77,6 +79,24 @@ jobs:
           npm install @capacitor/ios@8.3.1 --legacy-peer-deps
           npx cap add ios || true
           npx cap sync ios
+
+      - name: Verify native launch resources
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path('frontend')
+          source = json.loads((root / 'capacitor.config.json').read_text())
+          bundled = json.loads((root / 'ios/App/App/capacitor.config.json').read_text())
+          assert bundled['plugins']['SplashScreen'] == source['plugins']['SplashScreen']
+          assert bundled['plugins']['SplashScreen']['launchShowDuration'] == 0
+          launch = ET.parse(root / 'ios/App/App/Base.lproj/LaunchScreen.storyboard')
+          assert not launch.findall('.//imageView'), 'Duplicate native launch logo'
+          html = (root / 'ios/App/App/public/index.html').read_text()
+          assert 'splash-screen' in html and 'splash-flowers' in html
+          print('Native splash has no logo; bundled Tet launch screen and current config verified.')
+          PY
 
       - name: Install the Apple certificate and provisioning profile
         env:
@@ -151,13 +171,18 @@ jobs:
           path: ${{ runner.temp }}/export/*.ipa
           retention-days: 7
 
-      - name: Upload to App Store Connect
+      - name: Upload and verify TestFlight availability
         env:
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_OPT_OUT_USAGE: '1'
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
         run: |
           IPA_PATH=$(find $RUNNER_TEMP/export -name "*.ipa" | head -n 1)
+          export IPA_PATH
+          export API_KEY_PATH="$RUNNER_TEMP/customer-appstore-api-key.json"
+          trap 'rm -f "$API_KEY_PATH"' EXIT
           
           echo "Uploading $IPA_PATH to App Store Connect using fastlane..."
           cat <<EOF > generate_api_key.rb
@@ -167,17 +192,21 @@ jobs:
           raw_secret = ENV['APP_STORE_CONNECT_API_KEY_P8_BASE64']
           key_content = raw_secret.include?('BEGIN PRIVATE KEY') ? raw_secret : Base64.decode64(raw_secret)
           
-          File.write('api_key.json', {
+          File.write(ENV.fetch('API_KEY_PATH'), {
             key_id: ENV['APP_STORE_CONNECT_API_KEY_KEY_ID'],
             issuer_id: ENV['APP_STORE_CONNECT_API_KEY_ISSUER_ID'],
             key: key_content,
             in_house: false
           }.to_json)
 
-          FileUtils.mkdir_p(File.expand_path('~/.appstoreconnect/private_keys'))
-          File.write(File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{ENV['APP_STORE_CONNECT_API_KEY_KEY_ID']}.p8"), key_content)
           EOF
           ruby generate_api_key.rb
-          
-          fastlane pilot upload --api_key_path api_key.json --ipa "$IPA_PATH" --skip_waiting_for_build_processing true || \
-          xcrun altool --upload-package "$IPA_PATH" --type ios --apple-id "6764319400" --bundle-id "vn.lamnguyenship.customer" --bundle-short-version-string "1.11.4" --bundle-version "95" --apiKey "$APP_STORE_CONNECT_API_KEY_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_API_KEY_ISSUER_ID"
+          cd frontend
+          fastlane customer_testflight
+
+      - name: Upload TestFlight confirmation
+        uses: actions/upload-artifact@v4
+        with:
+          name: Customer-TestFlight-Confirmation
+          path: customer-testflight-result.json
+          if-no-files-found: error
