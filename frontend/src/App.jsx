@@ -47,9 +47,10 @@ const compareVersions = (v1, v2) => {
 };
 
 const IndexRoute = () => {
-  const userRole = localStorage.getItem('customerRole');
-  const activeMode = localStorage.getItem('activeMode') || userRole;
-  if (activeMode === 'SHOP') {
+  const token = localStorage.getItem('customerToken');
+  const userRole = token ? localStorage.getItem('customerRole') : null;
+  const activeMode = token ? (localStorage.getItem('activeMode') || userRole) : null;
+  if (token && userRole === 'SHOP' && activeMode === 'SHOP') {
     return <Navigate to="/shop" replace />;
   }
   return <CustomerDashboard />;

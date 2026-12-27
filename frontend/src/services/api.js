@@ -31,6 +31,7 @@ api.interceptors.response.use(
       if (localStorage.getItem('customerToken')) {
         localStorage.removeItem('customerToken');
         localStorage.removeItem('customerRole');
+        localStorage.removeItem('activeMode');
         
         window.dispatchEvent(new CustomEvent('api_unauthorized', { 
           detail: { message: 'Phiên đăng nhập đã hết hạn hoặc được đăng nhập ở thiết bị khác. Vui lòng đăng nhập lại!' } 
