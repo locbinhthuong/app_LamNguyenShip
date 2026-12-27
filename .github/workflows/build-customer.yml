@@ -58,7 +58,8 @@ jobs:
 
   build-ios:
     name: Build iOS App
-    runs-on: macos-26
+    # Use the Intel pool while GitHub's macOS arm64 queue is capacity constrained.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - name: Checkout Code

@@ -26,7 +26,7 @@ async function nativeBridge(context, platform, storage) {
       nativePromise: async (plugin, method) => {
         window.nativeCalls.push(`${plugin}.${method}`);
         if (method === 'checkPermissions') return { receive: 'denied' };
-        if (method === 'getInfo') return { version: '1.11.5', build: '96' };
+        if (method === 'getInfo') return { version: '1.11.5', build: '97' };
         return {};
       },
     };
@@ -81,6 +81,27 @@ async function nativeBridge(context, platform, storage) {
         assert.equal(new URL(page.url()).pathname, '/');
       } else await page.locator('.home-service').first().waitFor();
       console.log(`PASS ios: ${scenario.role}/${scenario.mode}${scenario.expired ? ' expired -> guest home' : ''}`);
+      passed++;
+      await context.close();
+    }
+    for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 400 }]) {
+      const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+      await setup(context, { guest: true });
+      await nativeBridge(context, 'ios', { activeMode: 'SHOP' });
+      const page = await context.newPage();
+      await page.goto('https://customer-ui.test/login');
+      await page.locator('#splash-screen').waitFor({ state: 'detached' });
+      await page.locator('.tet-auth-page').evaluate(el => {
+        if (getComputedStyle(el).overflowY !== 'auto') throw Error('Login must allow touch scrolling');
+        el.scrollTop = el.scrollHeight;
+      });
+      const home = page.getByRole('link', { name: 'Trang chủ', exact: true });
+      const box = await home.boundingBox();
+      assert(box.y >= 0 && box.y + box.height <= viewport.height, 'Home must be reachable without scrolling the hidden app root');
+      assert(await home.evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }));
+      await home.tap();
+      await page.locator('.home-service').first().waitFor();
+      console.log(`PASS ios: reachable Home at ${viewport.width}x${viewport.height}`);
       passed++;
       await context.close();
     }

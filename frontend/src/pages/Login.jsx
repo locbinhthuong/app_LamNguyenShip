@@ -75,7 +75,7 @@ const Login = () => {
   };
 
   return (
-    <div className="tet-auth-page flex flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden">
+    <div className="tet-auth-page flex flex-col items-center flex-1 min-h-0 p-4 bg-gradient-to-b from-blue-50 to-white relative overflow-x-hidden overflow-y-auto">
       {/* Background decoration */}
       <div className="absolute top-[-10%] left-[-10%] w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
       <div className="absolute top-[20%] right-[-10%] w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
@@ -84,7 +84,7 @@ const Login = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-none border border-white relative z-10"
+        className="w-full max-w-sm my-auto shrink-0 bg-white/80 backdrop-blur-xl p-8 rounded-2xl shadow-none border border-white relative z-10"
       >
         <div className="text-center mb-8">
           <motion.div 
