@@ -41,30 +41,26 @@ loop do
   puts "TestFlight #{version} (#{build_number}): #{state}; internal=#{internal_state || 'pending'}"
   raise "Apple rejected build: #{state}" if %w[FAILED INVALID].include?(state)
   raise 'Build has expired' if build&.expired
-  if state == 'VALID' && %w[READY_FOR_BETA_TESTING IN_BETA_TESTING].include?(internal_state)
+  if state == 'VALID' && internal_state == 'IN_BETA_TESTING'
     break
   end
   raise "TestFlight processing timed out: #{state}/#{internal_state}" if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
   sleep 30
 end
 
-# Use the app's existing internal tester groups; never create testers or submit
-# a public App Store release as part of a TestFlight build.
-app = Spaceship::ConnectAPI::App.get(app_id: app_id)
-groups = app.get_beta_groups.select(&:is_internal_group)
-raise 'Build processed but the app has no internal TestFlight group' if groups.empty?
-build.add_beta_groups(beta_groups: groups)
-build = Spaceship::ConnectAPI::Build.get(build_id: build.id)
+# Apple manages automatic internal distribution. Its IN_BETA_TESTING state is
+# the confirmation; POSTing internal groups to build.betaGroups is rejected.
+# Keep this verification read-only after the binary has been uploaded.
 report = {
   app_id: app_id, version: version, build: build_number, build_id: build.id,
   processing_state: build.processing_state,
   internal_state: build.build_beta_detail&.internal_build_state,
-  internal_group_count: groups.length, commit: ENV['GITHUB_SHA']
+  commit: ENV['GITHUB_SHA']
 }
 File.write('customer-testflight-result.json', JSON.pretty_generate(report))
-puts "TestFlight verified: #{version} (#{build_number}), #{groups.length} existing internal group(s)."
+puts "TestFlight verified: #{version} (#{build_number}), VALID / IN_BETA_TESTING."
 if ENV['GITHUB_STEP_SUMMARY']
   File.open(ENV['GITHUB_STEP_SUMMARY'], 'a') do |file|
-    file.puts "## Customer TestFlight\n\nVersion **#{version} (#{build_number})** processed by Apple and assigned to #{groups.length} existing internal testing group(s).\n\nCommit: `#{ENV['GITHUB_SHA']}`"
+    file.puts "## Customer TestFlight\n\nVersion **#{version} (#{build_number})** confirmed by Apple: **VALID / IN_BETA_TESTING**.\n\nCommit: `#{ENV['GITHUB_SHA']}`"
   end
 end
