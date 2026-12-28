@@ -128,6 +128,12 @@ const getLastWeekRangeVN = () => {
   return { startOfLastWeek, endOfLastWeek };
 };
 
+// Tier points belong only to the completion week, never the creation/edit week.
+const completedOrdersInRange = (start, end = new Date(start.getTime() + 7 * 86400000)) => ({
+  status: 'COMPLETED',
+  deliveredAt: { $gte: start, $lt: end }
+});
+
 /**
  * Đồng bộ dữ liệu điểm tuần và cấp bậc của tài xế từ các đơn hàng thực tế
  */
@@ -140,27 +146,17 @@ const syncDriverWeeklyStats = async (driver) => {
   const { startOfLastWeek, endOfLastWeek } = getLastWeekRangeVN();
 
   // Đếm số đơn hoàn thành thực tế trong tuần này
-  // Phù hợp với cách tính của MyOrders (deliveredAt hoặc updatedAt hoặc createdAt)
+  // Ngày sửa hoặc tạo đơn không quyết định tuần nhận điểm cấp bậc.
   const thisWeekOrdersCount = await Order.countDocuments({
     assignedTo: driver._id,
-    status: 'COMPLETED',
-    $or: [
-      { deliveredAt: { $gte: startOfThisWeek } },
-      { updatedAt: { $gte: startOfThisWeek } },
-      { createdAt: { $gte: startOfThisWeek } }
-    ]
+    ...completedOrdersInRange(startOfThisWeek)
   });
 
   // Nếu sang tuần mới hoặc chưa từng lưu tuần
   if (!driver.currentWeek || driver.currentWeek !== currentWeekStr) {
     const lastWeekOrdersCount = await Order.countDocuments({
       assignedTo: driver._id,
-      status: 'COMPLETED',
-      $or: [
-        { deliveredAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } },
-        { updatedAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } },
-        { createdAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } }
-      ]
+      ...completedOrdersInRange(startOfLastWeek, startOfThisWeek)
     });
     driver.lastWeekPoints = lastWeekOrdersCount;
     driver.lastWeekTier = getTierConfig(lastWeekOrdersCount).tier;
@@ -169,12 +165,7 @@ const syncDriverWeeklyStats = async (driver) => {
     // Nếu tuần trước chưa tính
     const lastWeekOrdersCount = await Order.countDocuments({
       assignedTo: driver._id,
-      status: 'COMPLETED',
-      $or: [
-        { deliveredAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } },
-        { updatedAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } },
-        { createdAt: { $gte: startOfLastWeek, $lte: endOfLastWeek } }
-      ]
+      ...completedOrdersInRange(startOfLastWeek, startOfThisWeek)
     });
     if (lastWeekOrdersCount > 0) {
       driver.lastWeekPoints = lastWeekOrdersCount;
@@ -267,12 +258,7 @@ const reconcileUnpaid12PercentDebt = async (io = null) => {
       // Đếm số đơn hoàn thành thực tế trong tuần này của tài xế để lấy đúng cấp hạng (Cấp 1: 20%, Cấp 2: 15%, Cấp 3: 10%)
       const thisWeekOrdersCount = await Order.countDocuments({
         assignedTo: driver._id,
-        status: 'COMPLETED',
-        $or: [
-          { deliveredAt: { $gte: startOfThisWeek } },
-          { updatedAt: { $gte: startOfThisWeek } },
-          { createdAt: { $gte: startOfThisWeek } }
-        ]
+        ...completedOrdersInRange(startOfThisWeek)
       });
 
       const tierCfg = getTierConfig(thisWeekOrdersCount);
@@ -381,6 +367,7 @@ module.exports = {
   getCurrentWeekVN,
   getWeekTimeRemainingVN,
   getStartOfWeekVN,
+  completedOrdersInRange,
   getLastWeekRangeVN,
   getTierConfig,
   syncDriverWeeklyStats,

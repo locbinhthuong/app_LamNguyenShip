@@ -77,7 +77,7 @@ const driverController = {
       }
       const Order = require('../models/Order');
 
-      const { getStartOfWeekVN, getCurrentWeekVN, getTierConfig, syncDriverWeeklyStats, reconcileUnpaid12PercentDebt } = require('../utils/weekHelper');
+      const { getStartOfWeekVN, getCurrentWeekVN, getTierConfig, syncDriverWeeklyStats, reconcileUnpaid12PercentDebt, completedOrdersInRange } = require('../utils/weekHelper');
       const DriverSchedule = require('../models/DriverSchedule');
       const { getWeekKey, getDayOfWeekVN, getDayKeyFromDayOfWeek, getEffectiveDriverTypeFromSchedule } = require('../utils/scheduleUtils');
       await reconcileUnpaid12PercentDebt(req.io);
@@ -108,12 +108,7 @@ const driverController = {
           {
             $match: {
               assignedTo: { $in: drivers.map(d => d._id) },
-              status: 'COMPLETED',
-              $or: [
-                { deliveredAt: { $gte: startOfThisWeek } },
-                { updatedAt: { $gte: startOfThisWeek } },
-                { createdAt: { $gte: startOfThisWeek } }
-              ]
+              ...completedOrdersInRange(startOfThisWeek)
             }
           },
           {
